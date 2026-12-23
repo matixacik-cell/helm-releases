@@ -12,7 +12,7 @@
 #   HELM_TOGETHER_URL / HELM_TOGETHER_KEY  Work together's public client config, baked into the app
 # Set up once with `sh scripts/cloud-release-setup.sh` in the helm repo.
 name: release
-run-name: Helm ${{ inputs.version }} (${{ inputs.ref }})
+run-name: Tinihero ${{ inputs.version }} (${{ inputs.ref }})
 
 on:
   workflow_dispatch:
@@ -59,7 +59,7 @@ jobs:
           for id in $(jq -r --arg t "$tag" '.[] | select(.tag_name == $t and .draft) | .id' releases.json); do
             gh api -X DELETE "repos/$REPO/releases/$id"
           done
-          gh release create "$tag" --repo "$REPO" --draft --title "Helm $VERSION" --notes "Helm $VERSION"
+          gh release create "$tag" --repo "$REPO" --draft --title "Tinihero $VERSION" --notes "Tinihero $VERSION"
 
   mac:
     name: Mac (arm64)
@@ -99,7 +99,7 @@ jobs:
           REPO: ${{ github.repository }}
         run: |
           cd release-out
-          gh release upload "v$VERSION" --repo "$REPO" --clobber "Helm-$VERSION-arm64-mac.zip" "Helm-$VERSION-arm64.dmg"
+          gh release upload "v$VERSION" --repo "$REPO" --clobber "Tinihero-$VERSION-arm64-mac.zip" "Tinihero-$VERSION-arm64.dmg"
 
   windows:
     name: Windows (x64)
@@ -146,7 +146,7 @@ jobs:
           REPO: ${{ github.repository }}
         run: |
           cd release-out
-          gh release upload "v$VERSION" --repo "$REPO" --clobber "Helm-Setup-$VERSION.exe" "Helm-Setup-$VERSION.exe.blockmap" latest.yml
+          gh release upload "v$VERSION" --repo "$REPO" --clobber "Tinihero-Setup-$VERSION.exe" "Tinihero-Setup-$VERSION.exe.blockmap" latest.yml
 
   publish:
     name: Sign + publish
