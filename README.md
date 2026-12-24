@@ -32,9 +32,7 @@ Put this headline in place of the one above, and fill in the link to the code.
 
 <p align="center">Take the <code>.dmg</code> file for a Mac with an Apple chip, or the <code>.exe</code> file for 64-bit Windows.<br><a href="#opening-it-the-first-time">Opening it the first time</a></p>
 
-<!-- WEBSITE: switch on when tinihero.com is live
 <p align="center"><a href="https://tinihero.com">tinihero.com</a></p>
--->
 
 ## Start with a Chinese model
 
