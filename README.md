@@ -25,9 +25,9 @@ Put this headline in place of the one above, and fill in the link to the code.
 </p>
 
 <p align="center">
-  <a href="https://github.com/matixacik-cell/helm-releases/releases/latest"><img src="assets/download-mac.png" height="46" alt="Download for Mac"></a>
+  <a href="https://github.com/matixacik-cell/tinihero/releases/latest"><img src="assets/download-mac.png" height="46" alt="Download for Mac"></a>
   &nbsp;
-  <a href="https://github.com/matixacik-cell/helm-releases/releases/latest"><img src="assets/download-windows.png" height="46" alt="Download for Windows"></a>
+  <a href="https://github.com/matixacik-cell/tinihero/releases/latest"><img src="assets/download-windows.png" height="46" alt="Download for Windows"></a>
 </p>
 
 <p align="center">Take the <code>.dmg</code> file for a Mac with an Apple chip, or the <code>.exe</code> file for 64-bit Windows.<br><a href="#opening-it-the-first-time">Opening it the first time</a></p>
