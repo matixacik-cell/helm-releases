@@ -1,0 +1,10 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "composite": true,
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "jsx": "react-jsx",
+    "types": ["vite/client"]
+  },
+  "include": ["../src/renderer/features/**/*", "../src/shared/browser.ts", "../src/shared/annotate.ts", "../src/renderer/src/components/ui/Shimmer.tsx", "../src/renderer/src/components/ui/ActivityShimmer.tsx", "../src/renderer/src/components/RunningGlyph.tsx", "../src/renderer/src/lib/shimmer.ts", "../src/renderer/src/lib/keys.ts", "../src/renderer/src/lib/link-popup.ts", "../src/renderer/src/lib/links.ts", "../src/renderer/src/lib/platform.ts", "../src/renderer/features/browser/harness/**/*"]
+}

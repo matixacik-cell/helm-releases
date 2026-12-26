@@ -2,7 +2,7 @@
  * Smoke test against the REAL Supabase project (skipped unless asked). After creating it:
  *
  *   HELM_TOGETHER_SMOKE=1 HELM_TOGETHER_URL=https://<ref>.supabase.co HELM_TOGETHER_KEY=<publishable key> \
- *     npx vitest run src/main/together/supabase.smoke.test.ts
+ *     npx vitest run --config config/vitest.config.mts src/main/together/supabase.smoke.test.ts
  *
  * Two clients join one random room: each sees the other (presence), an update arrives,
  * a broadcast arrives, leaving removes the person. Nothing is stored; the room is gone after.

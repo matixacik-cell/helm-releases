@@ -5,7 +5,7 @@
  * base, no connectors. The brain's own prompt and tool definitions come on top: scripts/measure-context.mjs
  * measures those with the real programs against local stand-ins.
  *
- *   HELM_CONTEXT_TABLE=1 npx vitest run src/main/engines/context-budget.test.ts   prints the table
+ *   HELM_CONTEXT_TABLE=1 npx vitest run --config config/vitest.config.mts src/main/engines/context-budget.test.ts   prints the table
  *   HELM_CONTEXT_DUMP=<dir> ...                                                    writes each brain's prompt
  */
 import { mkdirSync, writeFileSync } from 'node:fs'

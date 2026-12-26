@@ -128,7 +128,7 @@ export function checkFile(file, buf, { words = [], allow = [] } = {}) {
   }
   for (const r of RULES) {
     // The pinned licences include 26 published author contacts. Any change to that list requires review.
-    if (file === 'THIRD_PARTY_NOTICES.md' && r.id === 'email') {
+    if (file === 'docs/THIRD_PARTY_NOTICES.md' && r.id === 'email') {
       const credits = [...text.matchAll(r.re)].filter((m) => !r.skip?.(m)).map((m) => m[0]).sort()
       if (createHash('sha256').update(credits.join('\n')).digest('hex') === '1fa0b533d4ffcc0f6ab99295d1c04ff498919f7db9dad30c52e293801157a6ef') continue
     }

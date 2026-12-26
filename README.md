@@ -138,6 +138,6 @@ The build goes in `out/`. To build the optional native tools, install Rust and r
 
 ## Licence
 
-Tinihero uses the [Apache License 2.0](LICENSE). See [third-party notices](THIRD_PARTY_NOTICES.md) for libraries, icons and skills.
+Tinihero uses the [Apache License 2.0](LICENSE). See [third-party notices](docs/THIRD_PARTY_NOTICES.md) for libraries, icons and skills.
 
 <sub>Photos from Unsplash by Tyssul Patel, Paul Earle, Tanvi Malik, Ales Krivec and Greg Shield. The app pictures are captures of Tinihero with made-up names.</sub>

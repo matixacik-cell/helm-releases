@@ -1,5 +1,5 @@
 /**
- * Test setup (vitest.guard-parity.config.mts): judgeShell keeps its TypeScript answer, and the same
+ * Test setup (config/vitest.guard-parity.config.mts): judgeShell keeps its TypeScript answer, and the same
  * command goes through helm-tools with exactly what TypeScript was told about the disk.
  * Any difference, any "not sure" and any question TypeScript never asked fails the test.
  */

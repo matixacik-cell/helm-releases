@@ -56,7 +56,7 @@ describe('what the packager is told', () => {
     const named = pack.indexOf('renameMacProgram(')
     expect(named).toBeGreaterThan(0)
     expect(named).toBeLessThan(pack.indexOf('sealApp(app)'))
-    expect(read('electron-builder.yml')).not.toMatch(/Helm (Computer|Dictation)/)
+    expect(read('config/electron-builder.yml')).not.toMatch(/Helm (Computer|Dictation)/)
   })
   it('a new Windows install gets its own folder and the uninstaller clears both task folders', () => {
     const nsh = read('build/installer.nsh')

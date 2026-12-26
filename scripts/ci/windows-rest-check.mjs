@@ -534,7 +534,7 @@ export async function restChecks({ openHelm, check, must, until, want, root, exe
   // ---------------------------------------------------------------- the unit tests of these parts, on this system
   if (want('rest-units')) {
     await check('Unit tests of connectors, memory, files, the Buddy and the skill market', async () => {
-      const r = spawnSync(process.execPath, ['node_modules/vitest/vitest.mjs', 'run', '--maxWorkers=2', 'src/main/connectors', 'src/main/memory', 'src/main/documents', 'src/main/buddy', 'src/main/skills', 'src/main/chrome', 'src/main/hidden-app'], { cwd: root, encoding: 'utf8', timeout: 240_000, windowsHide: true })
+      const r = spawnSync(process.execPath, ['node_modules/vitest/vitest.mjs', 'run', '--config', 'config/vitest.config.mts', '--maxWorkers=2', 'src/main/connectors', 'src/main/memory', 'src/main/documents', 'src/main/buddy', 'src/main/skills', 'src/main/chrome', 'src/main/hidden-app'], { cwd: root, encoding: 'utf8', timeout: 240_000, windowsHide: true })
       const text = `${r.stdout}\n${r.stderr}`.replace(/\x1b\[[0-9;]*m/g, '')
       const left = isWin ? spawnSync('powershell', ['-NoProfile', '-Command', "Get-CimInstance Win32_Process | Where-Object { $_.Name -ne 'powershell.exe' -and $_.CommandLine -match 'fake-mcp|fake-npx' } | ForEach-Object { $_.ProcessId.ToString() + ' ' + $_.CommandLine }"], { encoding: 'utf8', timeout: 30_000, windowsHide: true }).stdout : ''
       writeFileSync(join(logs, 'rest-units.log'), `${text}\nstill running after the tests: ${left.trim() || 'nothing'}\n`)

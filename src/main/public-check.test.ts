@@ -17,7 +17,7 @@ describe('the public check', () => {
     expect(key[0]!.text).toBeUndefined() // never repeats a key
   })
   it('allows only the reviewed licence contacts and still checks the notices for private data', () => {
-    const file = 'THIRD_PARTY_NOTICES.md'
+    const file = 'docs/THIRD_PARTY_NOTICES.md'
     const text = readFileSync(file, 'utf8')
     expect(rules(text, file)).toEqual([])
     expect(rules(join(text, '\nsomeone', '@', 'mailhost.net'), file)).toContain('email')

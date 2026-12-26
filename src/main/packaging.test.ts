@@ -7,8 +7,8 @@ import { describe, expect, it } from 'vitest'
  * only exclusions then means "everything" (the whole repo, docs, sources and test fixtures went
  * into app.asar that way). Keep ONE top-level list.
  */
-describe('electron-builder.yml', () => {
-  const yml = readFileSync(join(__dirname, '..', '..', 'electron-builder.yml'), 'utf8')
+describe('config/electron-builder.yml', () => {
+  const yml = readFileSync(join(__dirname, '..', '..', 'config/electron-builder.yml'), 'utf8')
 
   it('has exactly one files list, at the top level', () => {
     const lines = yml.split(/\r?\n/).filter((l) => /^\s*files:\s*$/.test(l))

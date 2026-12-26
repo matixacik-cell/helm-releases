@@ -12,9 +12,10 @@
     "skipLibCheck": true,
     "resolveJsonModule": true,
     "noEmit": true,
+    "rootDir": "..",
     "paths": {
-      "@shared/*": ["./src/shared/*"],
-      "@renderer/*": ["./src/renderer/src/*"]
+      "@shared/*": ["../src/shared/*"],
+      "@renderer/*": ["../src/renderer/src/*"]
     }
   }
 }

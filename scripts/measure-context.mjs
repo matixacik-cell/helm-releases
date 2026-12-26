@@ -55,7 +55,7 @@ const { startFakeAnthropic } = await import(join(repo, 'scripts/lib/fake-anthrop
 const { startFakeOpenAI } = await import(join(repo, 'scripts/lib/fake-openai.mjs'))
 const openai = only.includes('pi') ? await startFakeOpenAI({ keepBodies: true, model: 'measure-model' }) : null
 const dump = join(scratch, 'dump')
-const v = spawnSync(process.execPath, [join(repo, 'node_modules/vitest/vitest.mjs'), 'run', '--maxWorkers=2', 'src/main/engines/context-dump.test.ts'], {
+const v = spawnSync(process.execPath, [join(repo, 'node_modules/vitest/vitest.mjs'), 'run', '--config', 'config/vitest.config.mts', '--maxWorkers=2', 'src/main/engines/context-dump.test.ts'], {
   cwd: repo,
   env: { ...process.env, HELM_CONTEXT_DUMP: dump, ...(openai ? { HELM_CONTEXT_PI_URL: openai.url } : {}) },
   encoding: 'utf8',

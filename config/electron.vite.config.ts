@@ -3,9 +3,10 @@ import { defineConfig } from 'electron-vite'
 import type { Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
-import { PUBLIC_CONFIG_NAME, publicClientConfig } from './scripts/lib/public-config.mjs'
+import { PUBLIC_CONFIG_NAME, publicClientConfig } from '../scripts/lib/public-config.mjs'
 
-const shared = { '@shared': resolve(__dirname, 'src/shared') }
+const projectRoot = resolve(__dirname, '..')
+const shared = { '@shared': resolve(projectRoot, 'src/shared') }
 
 /**
  * Work together's public client config (Supabase URL + publishable key), written as ONE file
@@ -53,31 +54,31 @@ export default defineConfig({
       externalizeDeps: { exclude: ['fflate', 'pdfmake', 'ssh2'] },
       rollupOptions: {
         input: {
-          index: resolve(__dirname, 'src/main/index.ts'),
-          'chat-search-worker': resolve(__dirname, 'src/main/chat-search/worker.ts'),
-          'token-activity-worker': resolve(__dirname, 'src/main/token-activity/worker.ts'),
-          'document-cli': resolve(__dirname, 'src/main/documents/cli.ts')
+          index: resolve(projectRoot, 'src/main/index.ts'),
+          'chat-search-worker': resolve(projectRoot, 'src/main/chat-search/worker.ts'),
+          'token-activity-worker': resolve(projectRoot, 'src/main/token-activity/worker.ts'),
+          'document-cli': resolve(projectRoot, 'src/main/documents/cli.ts')
         }
       }
     },
     // Settings > About links to the source checkout's docs folder (if it is still there).
     // Release builds (HELM_RELEASE=1) leave it empty: no local paths ship.
-    define: { __HELM_SOURCE_DIR__: JSON.stringify(process.env.HELM_RELEASE === '1' ? '' : __dirname) }
+    define: { __HELM_SOURCE_DIR__: JSON.stringify(process.env.HELM_RELEASE === '1' ? '' : projectRoot) }
   },
   preload: {
     resolve: { alias: shared },
     // Two preloads: the app window's (window.helm) and the Dynamic Island's (window.helmIsland).
     // Each one standalone (no shared chunk): a sandboxed preload cannot require its own files.
-    build: { isolatedEntries: true, rollupOptions: { input: { index: resolve(__dirname, 'src/preload/index.ts'), island: resolve(__dirname, 'src/preload/island.ts'), dock: resolve(__dirname, 'src/preload/dock.ts'), login: resolve(__dirname, 'src/preload/login.ts'), voice: resolve(__dirname, 'src/preload/voice.ts') } } }
+    build: { isolatedEntries: true, rollupOptions: { input: { index: resolve(projectRoot, 'src/preload/index.ts'), island: resolve(projectRoot, 'src/preload/island.ts'), dock: resolve(projectRoot, 'src/preload/dock.ts'), login: resolve(projectRoot, 'src/preload/login.ts'), voice: resolve(projectRoot, 'src/preload/voice.ts') } } }
   },
   renderer: {
-    root: resolve(__dirname, 'src/renderer'),
-    resolve: { alias: { ...shared, '@renderer': resolve(__dirname, 'src/renderer/src') } },
+    root: resolve(projectRoot, 'src/renderer'),
+    resolve: { alias: { ...shared, '@renderer': resolve(projectRoot, 'src/renderer/src') } },
     plugins: [
       react(),
       tailwindcss()
     ],
     // Two pages: the app (index.html) and the Dynamic Island (island.html, src/main/island).
-    build: { rollupOptions: { input: { index: resolve(__dirname, 'src/renderer/index.html'), island: resolve(__dirname, 'src/renderer/island.html'), dock: resolve(__dirname, 'src/renderer/dock.html'), login: resolve(__dirname, 'src/renderer/login.html'), voice: resolve(__dirname, 'src/renderer/voice.html') } } }
+    build: { rollupOptions: { input: { index: resolve(projectRoot, 'src/renderer/index.html'), island: resolve(projectRoot, 'src/renderer/island.html'), dock: resolve(projectRoot, 'src/renderer/dock.html'), login: resolve(projectRoot, 'src/renderer/login.html'), voice: resolve(projectRoot, 'src/renderer/voice.html') } } }
   }
 })

@@ -2,7 +2,7 @@
  * The short-code handover against the REAL Supabase project (skipped unless asked), logging what crosses
  * each socket: event names only, never a code, a key or a room's name.
  *
- *   HELM_TOGETHER_REAL=1 HELM_TOGETHER_URL=... HELM_TOGETHER_KEY=... node scripts/safe-run.mjs npx vitest run src/main/together/handover.real.test.ts
+ *   HELM_TOGETHER_REAL=1 HELM_TOGETHER_URL=... HELM_TOGETHER_KEY=... node scripts/safe-run.mjs npx vitest run --config config/vitest.config.mts src/main/together/handover.real.test.ts
  *
  * Knobs: HELM_HANDOVER_SCENARIOS=fresh,settled,restart,link, HELM_HANDOVER_RUNS, HELM_HANDOVER_ASK_MS,
  * HELM_HANDOVER_SETTLE_MS, HELM_HANDOVER_VERBOSE=1 (every message), HELM_HANDOVER_LOG=<file>.

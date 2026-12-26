@@ -35,7 +35,7 @@ const suffix = scale !== 1 ? `@${scale}x` : ''
 const outDir = join(root, 'test-output', 'screenshots')
 
 if (!flags.includes('--no-build')) {
-  const build = spawnSync('npx', ['electron-vite', 'build'], { cwd: root, stdio: 'inherit' })
+  const build = spawnSync('npx', ['electron-vite', 'build', '--config', 'config/electron.vite.config.ts'], { cwd: root, stdio: 'inherit' })
   if (build.status !== 0) process.exit(build.status ?? 1)
 }
 

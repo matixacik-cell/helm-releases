@@ -1,7 +1,7 @@
 /**
  * Work together's public client config: the ONE thing from a build environment that ships in
  * the app (Supabase project URL + publishable key; both are made to live in client apps).
- * electron.vite.config.ts writes it to out/main/public-client-config.json; release-check.mjs
+ * config/electron.vite.config.ts writes it to out/main/public-client-config.json; release-check.mjs
  * allows those two values in that file only. Nothing else is ever read here: above all, no
  * DEEPSEEK_GATE_* and no .env file.
  */

@@ -12,12 +12,12 @@ const nodeBuiltins = [...builtinModules, ...builtinModules.map((m) => `node:${m}
 export default defineConfig({
   resolve: {
     alias: {
-      '@shared': fileURLToPath(new URL('./src/shared', import.meta.url)),
-      '@renderer': fileURLToPath(new URL('./src/renderer/src', import.meta.url))
+      '@shared': fileURLToPath(new URL('../src/shared', import.meta.url)),
+      '@renderer': fileURLToPath(new URL('../src/renderer/src', import.meta.url))
     }
   },
   build: {
-    ssr: fileURLToPath(new URL('./src/runner/main.ts', import.meta.url)),
+    ssr: fileURLToPath(new URL('../src/runner/main.ts', import.meta.url)),
     outDir: 'out/runner',
     emptyOutDir: true,
     target: 'node22',

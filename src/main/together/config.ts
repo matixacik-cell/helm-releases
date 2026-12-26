@@ -1,7 +1,7 @@
 /**
  * Where Work together's live channel comes from: the environment first (the userData .env is
  * loaded into it by env-file.ts, and tests set it directly), then the public config baked at
- * package time (out/main/public-client-config.json, electron.vite.config.ts), else not set up.
+ * package time (out/main/public-client-config.json, config/electron.vite.config.ts), else not set up.
  * A pair is used whole: a URL from one place never meets a key from another.
  */
 import { readFileSync } from 'node:fs'

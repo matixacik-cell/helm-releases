@@ -34,7 +34,7 @@ describe('site template covers', () => {
   }
 
   it('the generator never ships: electron-builder packs only out/ (the bundled images), not scripts/', () => {
-    const yml = readFileSync(join(ROOT, 'electron-builder.yml'), 'utf8')
+    const yml = readFileSync(join(ROOT, 'config/electron-builder.yml'), 'utf8')
     expect(yml).not.toMatch(/^\s*-\s*['"]?scripts\/site-templates/m)
   })
 })

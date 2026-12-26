@@ -99,7 +99,7 @@ exports.default = async function afterPack(context) {
     if (!existsSync(file)) {
       const publish = context.packager.config.publish
       const url = (Array.isArray(publish) ? publish[0] : publish)?.url
-      if (!url) throw new Error('electron-builder.yml has no publish url for the updater.')
+      if (!url) throw new Error('config/electron-builder.yml has no publish url for the updater.')
       const name = String(context.packager.appInfo.name).toLowerCase()
       writeFileSync(file, `provider: generic\nurl: ${url}\nupdaterCacheDirName: ${name}-updater\n`)
       console.log(`  • wrote app-update.yml  url=${url}`)

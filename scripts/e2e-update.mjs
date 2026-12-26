@@ -67,7 +67,7 @@ function build(version) {
   const r = spawnSync(
     'npx',
     [
-      'electron-builder', '--config', 'electron-builder.yml', '--mac', 'zip', '--arm64', '--publish', 'never',
+      'electron-builder', '--config', 'config/electron-builder.yml', '--mac', 'zip', '--arm64', '--publish', 'never',
       `-c.extraMetadata.version=${version}`, `-c.directories.output=${outDir}`, '-c.mac.artifactName=Tinihero-${version}-arm64-mac.zip'
     ],
     { cwd: root, stdio: ['ignore', 'pipe', 'pipe'], encoding: 'utf8', env: { ...process.env, CSC_IDENTITY_AUTO_DISCOVERY: 'false' } }

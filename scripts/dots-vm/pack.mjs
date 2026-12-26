@@ -23,7 +23,7 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..')
 const out = join(root, 'out', 'dots-vm', 'app')
 const run = (cmd, args) => execFileSync(cmd, args, { cwd: root, stdio: 'inherit' })
 
-if (!process.argv.includes('--no-build')) run(process.execPath, [join(root, 'node_modules', 'vite', 'bin', 'vite.js'), 'build', '-c', 'vite.runner.config.mts'])
+if (!process.argv.includes('--no-build')) run(process.execPath, [join(root, 'node_modules', 'vite', 'bin', 'vite.js'), 'build', '-c', 'config/vite.runner.config.mts'])
 if (!existsSync(join(root, 'build', 'pi', 'dist', 'bundle', 'cli.js'))) run(process.execPath, ['scripts/stage-pi.mjs'])
 
 rmSync(out, { recursive: true, force: true })

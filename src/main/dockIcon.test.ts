@@ -10,10 +10,10 @@ describe('dockIconPath', () => {
     expect(dockIconPath({ dark: true, packaged: false, resourcesPath: '/r', appPath: '/a' })).toBe('/a/build/icon-dark.png')
     expect(dockIconPath({ dark: false, packaged: false, resourcesPath: '/r', appPath: '/a' })).toBe('/a/build/icon.png')
   })
-  it('packaged: Resources/dock, as electron-builder.yml copies them', () => {
+  it('packaged: Resources/dock, as config/electron-builder.yml copies them', () => {
     expect(dockIconPath({ dark: true, packaged: true, resourcesPath: '/r', appPath: '/a' })).toBe('/r/dock/icon-dark.png')
     expect(dockIconPath({ dark: false, packaged: true, resourcesPath: '/r', appPath: '/a' })).toBe('/r/dock/icon-light.png')
-    const yml = readFileSync(join(root, 'electron-builder.yml'), 'utf8')
+    const yml = readFileSync(join(root, 'config/electron-builder.yml'), 'utf8')
     expect(yml).toContain('to: dock/icon-light.png')
     expect(yml).toContain('to: dock/icon-dark.png')
     expect(yml).toContain('CFBundleIconName: Helm')

@@ -81,7 +81,7 @@ writeFileSync(
   JSON.stringify({ name: pj.name, version: pj.version, type: pj.type, piConfig: pj.piConfig, bin: pj.bin, license: pj.license }, null, 2) + '\n'
 )
 // The pinned Pi package omits its LICENSE. Include the upstream grant and dependency notices.
-cpSync(join(root, 'THIRD_PARTY_NOTICES.md'), join(out, 'THIRD_PARTY_NOTICES.md'))
+cpSync(join(root, 'docs/THIRD_PARTY_NOTICES.md'), join(out, 'THIRD_PARTY_NOTICES.md'))
 for (const f of ['LICENSE', 'README.md']) if (existsSync(join(pkgDir, f))) cpSync(join(pkgDir, f), join(out, f))
 for (const [dir, rel] of picked) {
   cpSync(dir, join(out, 'node_modules', rel), {

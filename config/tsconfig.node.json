@@ -8,8 +8,8 @@
   "include": [
     "electron.vite.config.ts",
     "vitest.config.mts",
-    "src/main/**/*",
-    "src/preload/**/*",
-    "src/shared/**/*"
+    "../src/main/**/*",
+    "../src/preload/**/*",
+    "../src/shared/**/*"
   ]
 }

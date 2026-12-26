@@ -6,5 +6,5 @@
     "jsx": "react-jsx",
     "types": ["vite/client"]
   },
-  "include": ["src/renderer/src/**/*", "src/renderer/features/browser/*.ts", "src/renderer/features/browser/*.tsx", "src/preload/*.d.ts", "src/shared/**/*"]
+  "include": ["../src/renderer/src/**/*", "../src/renderer/features/browser/*.ts", "../src/renderer/features/browser/*.tsx", "../src/preload/*.d.ts", "../src/shared/**/*"]
 }

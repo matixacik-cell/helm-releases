@@ -10,7 +10,6 @@ files:
   - package.json
   - out/**
   - LICENSE
-  - THIRD_PARTY_NOTICES.md
   - src/renderer/src/assets/file-types/LICENSE.txt
   - src/renderer/src/components/ui/step-rail/LICENSE.txt
   # The browser tools (helm-browser CLI + MCP server) are run by the AI's own
@@ -59,6 +58,9 @@ files:
   # Never: keys, local data, the staged Pi (it goes in as extraResources below).
   - "!**/.env*"
   - "!build/pi/**"
+  - from: docs
+    to: .
+    filter: [THIRD_PARTY_NOTICES.md]
 asarUnpack:
   # The Node-mode document writer and its bundled code run outside app.asar.
   - out/main/document-cli.js
