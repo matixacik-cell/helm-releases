@@ -80,7 +80,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 26.0.0
-      - name: Rust (the captain's Mac version)
+      - name: Rust (the Mac build version)
         run: |
           rustup toolchain install 1.99.1 --profile minimal
           rustup default 1.99.1
@@ -125,7 +125,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 26.0.0
-      # MatthewsPC's toolchain: Rust GNU 1.99.1 + MSYS2 mingw64 binutils (for the Rust tools).
+      # The Windows toolchain: Rust GNU 1.99.1 + MSYS2 mingw64 binutils (for the Rust tools).
       - name: Rust GNU + MSYS2 binutils
         run: |
           rustup toolchain install 1.99.1-x86_64-pc-windows-gnu --profile minimal
