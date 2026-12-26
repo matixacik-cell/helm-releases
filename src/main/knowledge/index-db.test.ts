@@ -1,0 +1,105 @@
+import { mkdtempSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { INDEX_VERSION, KnowledgeIndex } from './index-db'
+
+const { DatabaseSync } = process.getBuiltinModule('node:sqlite')
+const chunk = (text: string, line = 1) => ({ heading: '', text, line })
+
+describe('KnowledgeIndex', () => {
+  let dir: string
+  let file: string
+  let ix: KnowledgeIndex
+  beforeEach(() => {
+    dir = mkdtempSync(join(tmpdir(), 'helm-index-'))
+    file = join(dir, 'i.sqlite')
+    ix = new KnowledgeIndex(file)
+  })
+  afterEach(() => {
+    ix.close()
+    rmSync(dir, { recursive: true, force: true })
+  })
+  const words = (q: string, bases = ['b1', 'b2']) => ix.search(q, bases).map((h) => `${h.base}/${h.source}`)
+
+  it('replacing a source swaps only its own chunks', () => {
+    ix.replace('b1', 's1', 'T', [chunk('apple'), chunk('pear', 2)], 'st1')
+    ix.replace('b1', 's2', 'T', [chunk('apple banana')], 'st1')
+    ix.replace('b2', 's1', 'T', [chunk('apple cherry')], 'st1')
+    expect(ix.count()).toBe(4)
+    ix.replace('b1', 's1', 'T', [chunk('quince')], 'st2')
+    expect(ix.stamp('b1', 's1')).toBe('st2')
+    expect(ix.count()).toBe(3)
+    expect(words('pear')).toEqual([])
+    expect(words('quince')).toEqual(['b1/s1'])
+    expect(words('banana')).toEqual(['b1/s2'])
+    expect(words('cherry')).toEqual(['b2/s1'])
+  })
+  it('a failed replace changes nothing', () => {
+    ix.replace('b1', 's1', 'T', [chunk('apple')], 'st1')
+    expect(() => ix.replace('b1', 's1', 'T', [{ heading: '', text: 'pear', line: {} as number }], 'st2')).toThrow()
+    expect(words('apple')).toEqual(['b1/s1'])
+    expect(ix.stamp('b1', 's1')).toBe('st1')
+  })
+  it('removeSource, removeBase and prune remove exactly theirs', () => {
+    ix.replace('b1', 's1', 'T', [chunk('one')], 'x')
+    ix.replace('b1', 's2', 'T', [chunk('two')], 'x')
+    ix.replace('b2', 's3', 'T', [chunk('three')], 'x')
+    ix.replace('b2', 's4', 'T', [chunk('four')], 'x')
+    ix.removeSource('b1', 's1')
+    expect(words('one')).toEqual([])
+    expect(ix.stamp('b1', 's1')).toBeUndefined()
+    ix.removeBase('b1')
+    expect(ix.count('b1')).toBe(0)
+    expect(ix.count('b2')).toBe(2)
+    ix.prune(new Map([['b2', new Set(['s4'])]]))
+    expect(words('three')).toEqual([])
+    expect(words('four')).toEqual(['b2/s4'])
+    ix.removeSource('b2', 'never-there')
+    expect(ix.count()).toBe(1)
+  })
+  it('re-indexing a source in a large index does not read the whole table', () => {
+    const many = Array.from({ length: 2000 }, (_, i) => chunk(`word${i} filler text`, i))
+    for (let s = 0; s < 40; s++) ix.replace('b1', `s${s}`, 'T', many, 'x')
+    expect(ix.count()).toBe(80_000)
+    const t = performance.now()
+    for (let i = 0; i < 20; i++) ix.replace('b1', 'tiny', 'T', [chunk('tiny')], `v${i}`)
+    expect(performance.now() - t).toBeLessThan(200)
+  })
+  it('an existing version 1 index moves over without losing anything or re-indexing', () => {
+    ix.close()
+    const old = new DatabaseSync(file)
+    old.exec('DROP TABLE chunk_rows; DROP TABLE sources; DROP TABLE chunks;')
+    old.exec("CREATE VIRTUAL TABLE chunks USING fts5(title, heading, body, base UNINDEXED, source UNINDEXED, line UNINDEXED, tokenize = 'porter unicode61 remove_diacritics 2')")
+    old.exec('CREATE TABLE sources (base TEXT, source TEXT, stamp TEXT, PRIMARY KEY (base, source))')
+    old.exec("UPDATE meta SET value = '1' WHERE key = 'version'")
+    old.exec("INSERT INTO chunks (title, heading, body, base, source, line) VALUES ('T','','apple','b1','s1',1), ('T','','pear','b1','s1',2), ('T','','plum','b2','s2',1)")
+    old.exec("INSERT INTO sources VALUES ('b1','s1','st1'), ('b2','s2','st2')")
+    old.close()
+    ix = new KnowledgeIndex(file)
+    expect(ix.stamp('b1', 's1')).toBe('st1')
+    expect(ix.stamp('b2', 's2')).toBe('st2')
+    expect(ix.count()).toBe(3)
+    expect(words('apple')).toEqual(['b1/s1'])
+    ix.replace('b1', 's1', 'T', [chunk('quince')], 'st3')
+    expect(ix.count()).toBe(2)
+    expect(words('apple')).toEqual([])
+    expect(words('plum')).toEqual(['b2/s2'])
+    ix.close()
+    const after = new DatabaseSync(file)
+    expect((after.prepare("SELECT value FROM meta WHERE key = 'version'").get() as { value: string }).value).toBe(String(INDEX_VERSION))
+    after.close()
+    ix = new KnowledgeIndex(file)
+    expect(ix.count()).toBe(2)
+  })
+  it('an unknown version starts clean', () => {
+    ix.replace('b1', 's1', 'T', [chunk('apple')], 'x')
+    ix.close()
+    const old = new DatabaseSync(file)
+    old.exec("UPDATE meta SET value = '0' WHERE key = 'version'")
+    old.close()
+    ix = new KnowledgeIndex(file)
+    expect(ix.count()).toBe(0)
+    expect(ix.stamp('b1', 's1')).toBeUndefined()
+  })
+})

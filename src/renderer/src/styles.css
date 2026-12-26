@@ -1,0 +1,1443 @@
+@import "tailwindcss";
+
+/* Helm design tokens: dark, native-Mac. Used as Tailwind colors (bg-side, text-fg2...). */
+@import "./theme.css";
+
+/* The one hover (values, who gets it, what keeps its own). */
+@import "./hover.css";
+
+/* The Helm outline look (Settings > Appearance > Look), off unless chosen. */
+@import "./outline.css";
+
+/* Liquid glass: the frosted dock (the one file where blur is allowed). */
+@import "./glass.css";
+@import "./colorways.css";
+@import "./workspace.css";
+@import "./workspace-pages.css";
+@import "./workspace-sites.css";
+@import "./theme-green.css";
+@import "./workspace-popovers.css";
+@import "./components/ui/step-rail/step-rail.css";
+@import "./features/dots/on-shift.css";
+
+:root {
+  color-scheme: dark;
+  --column-max: 794px;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  font-feature-settings: "kern";
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  background: var(--color-frame);
+  color: var(--color-fg);
+}
+
+/* Chrome is not text: no selection, default cursor, like a native app. */
+body {
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: default;
+}
+.selectable,
+.selectable * {
+  user-select: text;
+  -webkit-user-select: text;
+  cursor: auto;
+}
+textarea,
+input {
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+/* Selected text in a chat: a soft accent tint, not the gray default. */
+[data-chat-scroller] ::selection {
+  background-color: var(--color-select);
+}
+
+/* Find in chat: every hit, and the one you are on (CSS Custom Highlights: the page's DOM is untouched). */
+::highlight(helm-find) {
+  background-color: var(--color-find);
+}
+::highlight(helm-find-now) {
+  background-color: var(--color-find-now);
+  color: var(--color-find-ink);
+}
+
+/* Window dragging (title bar areas) */
+.drag {
+  -webkit-app-region: drag;
+}
+.no-drag,
+.drag button,
+.drag input,
+.drag [role="button"] {
+  -webkit-app-region: no-drag;
+}
+
+button {
+  cursor: default;
+}
+
+/*
+ * Windows (data-platform set at boot, src/renderer/src/lib/platform.ts):
+ * - Windows' own caption buttons (minimise, maximise, close) sit over the top
+ *   right 138 px: the rightmost header pads past them (.caption-pad).
+ * - Fonts: Windows 11's own Segoe UI Variable (SF Pro is Mac-only), Cascadia /
+ *   Consolas for code. The Mac keeps its fonts exactly.
+ */
+:root[data-platform='win32'] .caption-pad {
+  padding-right: 146px;
+}
+/* Dots' own headers, where they reach the window's top right corner (the default look keeps a strip above them). */
+:root[data-platform='win32']:not([data-workspace-look]) :is(
+  [data-dots-chat-mode]:not(:has([data-dot-panel], [data-group-members])) :is([data-dots-desktop-header], [data-dots-group-header]),
+  .dots-bot-panel > .drag:first-child,
+  [data-group-members] > .drag:first-child
+) {
+  padding-right: 146px;
+}
+:root[data-platform='win32'] {
+  --font-sans: "Segoe UI Variable Text", "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+  --font-display: "Segoe UI Variable Display", "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "Cascadia Mono", "Cascadia Code", Consolas, ui-monospace, monospace;
+  --font-serif: Georgia, "Cambria", "Times New Roman", serif;
+  /*
+   * Segoe UI has only 300/350/400/600/700, and Chromium draws 500 as Semibold, so every
+   * medium label came out bold. Each Mac weight maps to the Segoe step whose ink is closest
+   * to SF Pro's (measured on Windows 11, hidden, 13 px): the same hierarchy, the same feel.
+   * Every weight in Helm's CSS goes through these (Tailwind's font-* utilities too).
+   */
+  --font-weight-normal: 350;
+  --font-weight-medium: 400;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 600;
+  --font-weight-heavy: 600;
+}
+:root[data-platform='win32'] body {
+  font-weight: var(--font-weight-normal);
+}
+
+/*
+ * One crisp focus outline (keyboard focus only). No glow. In the base layer
+ * so a component's own outline-none wins. Text fields show focus through their
+ * card's border instead, and a card focused by code (approval) shows nothing.
+ */
+@layer base {
+  :focus {
+    outline: none;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-fg);
+    outline-offset: 2px;
+  }
+  textarea:focus-visible,
+  input:focus-visible,
+  [tabindex="-1"]:focus-visible {
+    outline: none;
+  }
+}
+
+/* Quiet, thin scrollbars */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--color-ink) 10%, transparent);
+  border: 3px solid transparent;
+  background-clip: padding-box;
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background-color: color-mix(in srgb, var(--color-ink) 16%, transparent);
+}
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+/* Scrollbar that only shows while hovering the list (macOS overlay feel) */
+.scroll-quiet::-webkit-scrollbar-thumb { background-color: transparent; }
+.scroll-quiet:hover::-webkit-scrollbar-thumb { background-color: color-mix(in srgb, var(--color-ink) 9%, transparent); }
+
+/* Context meter: used part solid, the rest a quiet hatch. */
+.meter-rest {
+  /* A 4px tile with one diagonal hairline (the hatched "free" part), colored by the theme. */
+  background-color: var(--color-hatch);
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='6'%3E%3Cpath d='M0 6 4 0' stroke='%23000' stroke-width='1'/%3E%3C/svg%3E");
+  -webkit-mask-size: 4px 6px;
+}
+
+/* Motion timings: menus 0.14 s, new messages 0.18 s, a new task view 0.22 s. */
+@keyframes helm-pop-in {
+  from { opacity: 0; transform: translateY(var(--pop-from, 4px)) scale(0.96); }
+  to { opacity: 1; transform: none; }
+}
+.pop-in {
+  animation: helm-pop-in 0.14s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+/* Closing: back into the trigger, quicker than it opened. */
+@keyframes helm-pop-out {
+  from { opacity: 1; transform: none; }
+  to { opacity: 0; transform: scale(0.97); }
+}
+.pop-out {
+  animation: helm-pop-out 0.1s cubic-bezier(0.4, 0, 1, 1) both;
+}
+
+@keyframes helm-fade-up {
+  from { opacity: 0; transform: translateY(5px); }
+  to { opacity: 1; transform: none; }
+}
+.fade-up {
+  animation: helm-fade-up var(--control-motion) both;
+}
+
+/*
+ * Switching views: a chat is simply there (no fade). A page or Settings is there
+ * on its first frame too and settles with a 70 ms fade (never a rise, never a
+ * card-by-card stagger), so a switch feels instant. The motion stays inside
+ * chats (new messages, cards, the reply row).
+ */
+@keyframes helm-view-in {
+  from { opacity: 0.55; }
+  to { opacity: 1; }
+}
+.session-enter,
+.view-in {
+  animation: helm-view-in 0.07s ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* The chat scrolls on its own layer; the message box and the status capsule float on theirs. */
+[data-chat-scroller] { will-change: scroll-position; contain: layout style paint; }
+textarea[aria-label="Message"], [data-running-pill] { will-change: transform; }
+/* Off-screen rows are replaced by their spacer in the same frame, even when the
+   reduced-motion rule supplies a nonzero transition duration. */
+[data-row-spacer] { overflow-anchor: none; transition-property: none; }
+
+/* Assistant markdown */
+.md {
+  font-size: 13.5px;
+  line-height: 24px;
+  color: var(--color-fg);
+  overflow-wrap: anywhere;
+}
+.md > * + * { margin-top: 0.7em; }
+/* A later part of a very long answer: its first block is spaced as if it followed on. :where keeps headings' own spacing. */
+:where(.md[data-continues]) > :first-child { margin-top: 0.7em; }
+.md li > p + p { margin-top: 0.5em; }
+.md strong { color: var(--color-fg); font-weight: var(--font-weight-semibold, 600); }
+.md em { color: var(--color-fg); }
+.md a {
+  color: var(--color-link);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--color-link) 50%, transparent);
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.md a:hover { text-decoration-color: var(--color-link); }
+/* Source chips (SourceChip.tsx): flat chips, not underlined blue links. */
+.md a.source-chip { color: var(--color-fg2); text-decoration: none; }
+.md a.source-chip:hover { color: var(--color-fg); }
+.md ul, .md ol { padding-inline-start: 1.5em; }
+.md ul { list-style: disc; }
+.md ol { list-style: decimal; }
+.md ul ul { list-style: circle; }
+.md li > :is(ul, ol) { margin-top: 0.3em; }
+.md li + li { margin-top: 0.3em; }
+.md li::marker { color: var(--color-fg3); }
+.md :is(h1, h2, h3, h4, h5, h6) {
+  color: var(--color-fg);
+  font-weight: var(--font-weight-semibold, 600);
+  line-height: 1.3;
+  letter-spacing: -0.012em;
+  margin-top: 1.2em;
+}
+.md h1 { font-size: 1.3em; }
+.md h2 { font-size: 1.16em; }
+.md :is(h3, h4, h5, h6) { font-size: 1.04em; }
+.md > :is(h1, h2, h3, h4, h5, h6):first-child { margin-top: 0; }
+.md blockquote {
+  margin: 0;
+  padding-inline-start: 12px;
+  border-inline-start: 2px solid var(--color-line3);
+  color: var(--color-fg2);
+}
+.md hr { border: 0; border-top: 1px solid var(--color-line); }
+.md :not(pre) > code {
+  font-family: var(--font-mono);
+  font-size: 0.86em;
+  padding: 0.12em 0.4em;
+  border-radius: 4px;
+  background: var(--color-tile);
+  color: var(--color-fg);
+}
+.md-table { max-width: 100%; overflow-x: auto; border: 1px solid var(--color-line2); border-radius: 8px; }
+.md-table:focus-visible { outline: 2px solid var(--color-link); outline-offset: 2px; }
+.md table { width: max-content; min-width: 100%; border-collapse: collapse; font-size: 0.93em; }
+.md th, .md td { max-width: 24em; border-bottom: 1px solid var(--color-line2); padding: 6px 12px; text-align: start; }
+.md tr:last-child > td { border-bottom: 0; }
+.md th { color: var(--color-fg); font-weight: var(--font-weight-semibold, 600); background: var(--color-raised); }
+.md [data-footnotes] { margin-top: 1em; border-top: 1px solid var(--color-line); padding-top: 0.5em; font-size: 0.9em; }
+
+.reply-card, .reply-dialog {
+  --reply-chart-blue: #83aefa;
+  --reply-chart-violet: #be9bf2;
+  --reply-chart-orange: #f39b67;
+  --reply-chart-pink: #ee96a5;
+  --reply-chart-amber: #e8ba6e;
+  --reply-chart-grey: #aaadb5;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--color-line2);
+  border-radius: 12px;
+  background: var(--color-raised);
+}
+:root[data-theme='light'] :is(.reply-card, .reply-dialog) {
+  --reply-chart-blue: #3266ba;
+  --reply-chart-violet: #784ab7;
+  --reply-chart-orange: #b04b21;
+  --reply-chart-pink: #b9455d;
+  --reply-chart-amber: #986016;
+  --reply-chart-grey: #62656f;
+}
+.reply-card-header {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-height: 41px;
+  padding: 5px 9px 5px 12px;
+  border-bottom: 1px solid var(--color-line2);
+  color: var(--color-fg3);
+}
+.reply-card-header > strong { min-width: 92px; flex: 1; }
+.reply-actions, .reply-preview-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 3px; }
+.reply-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-width: 28px;
+  min-height: 28px;
+  padding-inline: 6px;
+  border-radius: 6px;
+  color: var(--color-fg2);
+  font-size: 12px;
+  font-weight: var(--font-weight-medium, 500);
+}
+.reply-action:hover { color: var(--color-fg); }
+.reply-action:focus-visible, .reply-sheet button:focus-visible, .reply-sheet:focus-visible { outline: 2px solid var(--color-link); outline-offset: -2px; }
+.reply-card-status { padding: 11px 12px; color: var(--color-fg3); }
+.reply-sheet { max-height: 310px; max-width: 100%; overflow: auto; }
+.reply-sheet.is-full { max-height: none; }
+.reply-sheet th { position: sticky; top: 0; z-index: 1; }
+.md .reply-sheet :is(td, th) { min-width: 76px; }
+.md .reply-sheet th { padding: 0; }
+.reply-sheet th button { border-radius: 6px; display: flex; gap: 8px; align-items: center; justify-content: space-between; width: 100%; padding: 6px 12px; text-align: start; }
+.reply-sheet td.reply-number { font-variant-numeric: tabular-nums; }
+.reply-sheet tbody tr:nth-child(even) { background: color-mix(in srgb, var(--color-ink) 4%, transparent); }
+.reply-chart { padding: 12px 14px 8px; }
+.reply-chart > svg { display: block; width: 100%; height: auto; max-height: 420px; }
+.reply-chart > .reply-pie { max-height: 216px; }
+.reply-chart text { fill: var(--color-fg3); font-size: 12px; font-variant-numeric: tabular-nums; }
+.reply-chart .reply-chart-total { fill: var(--color-fg); font-size: 25px; font-weight: var(--font-weight-semibold, 600); }
+.reply-chart-guide { stroke: var(--color-line2); }
+.reply-chart-active { stroke: var(--color-fg4); stroke-dasharray: 4 4; }
+.reply-chart-dot { stroke: var(--color-raised); stroke-width: 1.5; }
+.reply-chart-hit { fill: transparent; }
+.reply-chart-hit:focus-visible { stroke: var(--color-link); outline: none; }
+.reply-chart-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 14px; color: var(--color-fg2); font-size: 12px; }
+.reply-chart-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.reply-chart-legend i { width: 8px; height: 8px; flex-shrink: 0; border-radius: 2px; }
+.reply-chart-value { display: block; min-height: 23px; margin-top: 3px; text-align: center; color: var(--color-fg2); font-size: 12px; }
+.reply-chart-value strong { margin-inline-end: 4px; }
+.reply-drawing { display: block; max-width: calc(100% - 24px); max-height: 390px; margin: 12px auto; object-fit: contain; }
+.reply-preview-controls { padding: 6px 9px; }
+.reply-preview iframe { display: block; width: 100%; border: 0; border-top: 1px solid var(--color-line2); background: var(--color-app); }
+.reply-dialog { position: fixed; inset: 0; width: min(1120px, calc(100vw - 32px)); max-width: none; max-height: calc(100dvh - 40px); margin: auto; color: var(--color-fg); }
+.reply-dialog::backdrop { background: rgb(0 0 0 / 62%); }
+[data-theme='light'] .reply-dialog::backdrop { background: rgb(0 0 0 / 35%); }
+.reply-dialog-body { max-height: calc(100dvh - 82px); overflow: auto; }
+.reply-dialog .reply-drawing { max-height: min(720px, 72dvh); }
+
+/* Settings > Appearance > Compact mode: tighter sidebar rows and turns. */
+:root { --turn-gap: 32px; --row-h: 30px; }
+[data-density='compact'] { --turn-gap: 22px; --row-h: 26px; }
+
+/* ------------------------------------------------ Settings > Appearance on the page */
+
+/* Font style: serif for the conversation (answers + the user's messages). */
+[data-chat-font='serif'] .md,
+[data-chat-font='serif'] [data-chat-text] {
+  font-family: var(--font-serif);
+  font-size: 14.5px;
+}
+[data-chat-font='serif'] .md code,
+[data-chat-font='serif'] .md pre { font-family: var(--font-mono); }
+
+/* Layout = Codex: its conversation text (15.5 on 22.5) and the round blue bubble. */
+/* Codex settings pages : a big title, a grey line under it, then each group as a
+   heading over flat rows with solid lines between them. No cards, no row icons. */
+[data-layout='codex'] .settings-page { max-width: 880px; padding: 32px 20px 72px; }
+[data-layout='codex'] [data-settings-head], [data-layout='codex'] [data-settings-desc], [data-layout='codex'] [data-settings-group-head], [data-layout='codex'] [data-settings-footer] { padding-left: 0; padding-right: 0; }
+[data-layout='codex'] [data-settings-title] { font-family: inherit; font-size: 30px; line-height: 38px; font-weight: var(--font-weight-semibold, 600); letter-spacing: -0.01em; }
+[data-layout='codex'] [data-settings-desc] { margin-top: 3px; font-size: 13px; line-height: 19px; color: var(--color-fg4); max-width: none; }
+[data-layout='codex'] [data-settings-body] { margin-top: 44px; gap: 46px; }
+[data-layout='codex'] [data-settings-group-head] { margin-bottom: 0; padding-bottom: 12px; border-bottom: 1px solid var(--color-line2); }
+[data-layout='codex'] [data-settings-group-title] { font-size: 13.5px; line-height: 20px; font-weight: var(--font-weight-medium, 500); color: var(--color-fg); }
+[data-layout='codex'] [data-settings-card] { border: 0; border-radius: 0; background: transparent; padding: 0; overflow: visible; }
+[data-layout='codex'] [data-settings-card] > * + * { border-top-style: solid; }
+[data-layout='codex'] .settings-row { min-height: 0; padding-top: 15px; padding-bottom: 15px; gap: 24px; }
+[data-layout='codex'] [data-row-icon] { display: none; }
+[data-layout='codex'] [data-row-label] { font-size: 13.5px; line-height: 19px; font-weight: var(--font-weight-medium, 500); }
+[data-layout='codex'] [data-row-hint] { max-width: 600px; margin-top: 2px; font-size: 13px; line-height: 18.5px; color: var(--color-fg4); }
+[data-layout='codex'] [data-select] { height: 30px; border-radius: 10px; background: transparent; font-size: 13.5px; padding-left: 12px; padding-right: 10px; }
+[data-layout='codex'] [data-settings-footer] { font-size: 12.5px; }
+
+/* The Codex layout's menus: bigger rows, 14px text, round corners, keys as plain grey letters. */
+[data-layout='codex'] [data-menu] { border-radius: 14px; padding: 5px; border-color: var(--color-line2); }
+[data-layout='codex'] [data-menu-item] { align-items: center; gap: 10px; border-radius: 9px; padding: 4.5px 10px; min-height: 28.5px; }
+[data-layout='codex'] [data-menu-label] { font-size: 14px; line-height: 19.5px; }
+[data-layout='codex'] [data-menu-hint] { font-size: 13px; line-height: 17px; color: var(--color-fg4); }
+[data-layout='codex'] [data-menu-item]:has([data-menu-hint]:not(.truncate)) { align-items: flex-start; }
+[data-layout='codex'] [data-menu-item]:has([data-menu-hint].truncate) [data-menu-hint] { font-size: 14px; }
+[data-layout='codex'] [data-menu-icon] { width: 18px; height: 18px; margin-top: 0; color: var(--color-fg); }
+[data-layout='codex'] [data-menu-icon] svg { width: 17px; height: 17px; }
+[data-layout='codex'] [data-menu-heading] { font-size: 13.5px; padding: 7px 10px 4px; color: var(--color-fg4); }
+[data-layout='codex'] [data-menu-sep] { margin: 5px 10px; background: var(--color-line2); }
+[data-layout='codex'] [data-menu-kbd] { background: transparent; font-size: 13px; color: var(--color-fg4); min-width: 0; padding: 0; }
+[data-layout='codex'] [data-menu-chevron] { margin-top: 0; width: 16px; height: 16px; }
+[data-layout='codex'] .md { font-size: 15.5px; line-height: 22.5px; }
+[data-layout='codex'] .md > * + * { margin-top: 0.9em; }
+[data-layout='codex'] [data-user-message] [data-chat-text] { font-size: 15.5px; line-height: 22.5px; border-radius: 21px; padding: 10px 16px; }
+
+/* Use the pane's width on both sides of the scrollport so scrollbars never shift the conversation off the composer. */
+[data-layout='codex'] :is([data-chat-id], [data-codex-home]) { container-type: inline-size; }
+.desktop-chat-column {
+  width: calc(100cqw - clamp(32px, 4cqw, 48px));
+  max-width: var(--desktop-column-max, 1200px);
+  margin-inline: auto;
+}
+[data-content-width='wide'] { --desktop-column-max: 1440px; }
+[data-content-width='full'] { --desktop-column-max: none; }
+[data-layout='codex'] .desktop-chat-column [data-answer-text]:not(:is([data-dot-chat], [data-dot-group]) *) { padding-inline: 0; }
+
+/* A buddy pack's colours (components/buddy): each role follows the theme. The body is opaque, it covers what is behind it. */
+.buddy {
+  --buddy-surface: var(--color-app);
+  --buddy-inner: color-mix(in srgb, var(--color-fg4) 9%, var(--buddy-surface));
+  --buddy-shadow: color-mix(in srgb, var(--color-fg4) 15%, var(--buddy-surface));
+  --buddy-line: color-mix(in srgb, var(--color-fg4) 56%, var(--buddy-surface));
+  --buddy-light: color-mix(in srgb, var(--color-fg4) 92%, var(--buddy-surface));
+  --buddy-glow: color-mix(in srgb, var(--color-link) 28%, var(--color-fg2));
+}
+:root[data-colorway='liquid-glass'] .buddy { --buddy-surface: var(--way-surface); }
+[data-theme='light'] .buddy { --buddy-glow: color-mix(in srgb, var(--color-link) 72%, var(--color-fg2)); }
+
+/* File icons: Plain keeps every file glyph and badge gray. */
+[data-file-icons='plain'] [data-file-glyph] { color: var(--color-fg3) !important; }
+[data-file-icons='plain'] [data-file-badge] { background: var(--color-pill) !important; color: var(--color-fg) !important; }
+
+/* Reduce motion (the user's switch): the same as the Mac's own setting. */
+[data-motion='reduce'] *,
+[data-motion='reduce'] *::before,
+[data-motion='reduce'] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+}
+
+/* Dark and light change at once: while the look changes, nothing fades (lib/appearance.ts). */
+html[data-theme-switching] *,
+html[data-theme-switching] *::before,
+html[data-theme-switching] *::after { transition: none !important; }
+
+/* ------------------------------------------------ Settings motion */
+
+/* Page switch: the whole page is there at once with the short view fade (no card-by-card rise). */
+.settings-page { animation: helm-view-in 0.07s ease-out both; }
+
+/* A search result's row: one soft highlight that fades out. */
+@keyframes helm-setting-flash {
+  0%, 35% { background-color: color-mix(in srgb, var(--color-action) 14%, transparent); }
+  100% { background-color: transparent; }
+}
+.setting-flash {
+  animation: helm-setting-flash 1.4s ease-out both;
+  border-radius: 8px;
+  margin-inline: -10px;
+  padding-inline: 10px;
+}
+
+/* Opening Settings swaps the sidebar: the settings list slides in from the left, the app list from the right. */
+@keyframes helm-nav-in-left {
+  from { opacity: 0.4; transform: translateX(-6px); }
+  to { opacity: 1; transform: none; }
+}
+.nav-in-left { animation: helm-nav-in-left 0.12s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+
+/* Sidebar sheet + popups from the ux pass (Edit sidebar menu, Skills side sheet). */
+@keyframes helm-ux-sheet-in { from { opacity: 0; transform: translateY(6px) scale(0.98); } to { opacity: 1; transform: none; } }
+@keyframes helm-ux-sheet-out { from { opacity: 1; } to { opacity: 0; transform: scale(0.985); } }
+@keyframes helm-ux-fade-out { from { opacity: 1; } to { opacity: 0; } }
+@keyframes helm-ux-side-in { from { opacity: 0; transform: translateX(14px); } to { opacity: 1; transform: none; } }
+@keyframes helm-ux-cell-in { from { opacity: 0; transform: scale(0.6); } to { opacity: 1; transform: none; } }
+.ux-sheet-in { animation: helm-ux-sheet-in var(--control-motion) both; }
+/* Work together: the Copy button's check lands with a small settle (once, 160 ms). */
+@keyframes helm-together-pop { from { transform: scale(0.55); opacity: 0.4; } to { transform: none; opacity: 1; } }
+.together-pop { animation: helm-together-pop 0.16s cubic-bezier(0.2, 0.9, 0.3, 1.25) both; }
+@media (prefers-reduced-motion: reduce) { .together-pop { animation: none; } }
+/* Together page depth, no blur: a raised surface has a lit top edge and a hard bottom edge; a well is shaded along its top. */
+.tg-raise { box-shadow: inset 0 1px 0 color-mix(in srgb, var(--color-paper) 6%, transparent), 0 1px 0 color-mix(in srgb, var(--color-shade) 16%, transparent); }
+/* The one presence pill floats at the top right of the chat area: the first message starts below it. */
+[data-chat-area]:has([data-together-pill]) [data-chat-content] { padding-top: 52px; }
+/* The characters (avatar-motion.ts): eyes glide, lids blink, the body turns around its center. */
+.character-shell { transform-origin: 50px 50px; transition: transform 250ms ease-out; }
+.character-eye { transition: transform 250ms ease-out; }
+/* Following the pointer: quicker, with a light spring. */
+.character-tracking .character-eye { transition: transform 150ms cubic-bezier(0.3, 1.55, 0.5, 1); }
+.tg-well { box-shadow: inset 0 1px 0 color-mix(in srgb, var(--color-shade) 14%, transparent); }
+.ux-sheet-out { animation: helm-ux-sheet-out 0.12s ease-in both; }
+.ux-fade-out { animation: helm-ux-fade-out 0.12s ease-in both; }
+.ux-side-in { animation: helm-ux-side-in 0.2s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.ux-cell-in { animation: helm-ux-cell-in 0.24s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+
+/* ------------------------------------------------ Accent words (the colored key word) */
+
+/*
+ * The ONE gradient Helm allows: a subtle two-stop fill from the palette's accent
+ * tokens, clipped to the letters of one key word or short phrase. Only through
+ * <Accent where=...> (components/ui/Accent.tsx), only in page titles, empty
+ * states, Profile's name/streak, the onboarding headline, the Plan pill and the
+ * model chip's brain name. Never on cards, buttons, backgrounds, borders or body
+ * text: src/main/design-rules.test.ts enforces both.
+ */
+.accent-text {
+  background-image: linear-gradient(100deg, var(--color-accent-a) 8%, var(--color-accent-b) 92%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+@media (forced-colors: active) {
+  .accent-text { background-image: none; color: CanvasText; -webkit-text-fill-color: currentColor; }
+}
+
+/* The desktop area scale. Native-size chat composers and sidebar controls have their own scale. */
+[data-area-surface] {
+  --area-width: 940px;
+  --area-gutter: clamp(20px, 3.2vw, 40px);
+  --area-title-size: 44px;
+  --area-title-line: 1.12;
+  --area-body-size: 15px;
+  --area-label-size: 16px;
+  --area-control: 38px;
+  --area-gap: 16px;
+  --area-card-pad: 20px;
+}
+[data-area-surface] [data-area-column] {
+  width: 100%;
+  max-width: var(--area-width);
+  padding: 26px var(--area-gutter) 64px;
+  margin-inline: auto;
+  animation: none;
+}
+[data-area-surface] :is([data-area-column] h1, [data-settings-page] h1, .area-title, [data-settings-title]) {
+  color: var(--color-fg);
+  font-family: var(--font-display);
+  font-size: var(--area-title-size);
+  font-weight: var(--font-weight-heavy, 650);
+  letter-spacing: -0.035em;
+  line-height: var(--area-title-line);
+}
+[data-area-surface] :is([data-area-column], [data-settings-page]) h1 [data-accent] { color: inherit; background: none; -webkit-text-fill-color: currentColor; }
+[data-area-surface] :is([data-area-column] p, .area-subtitle, [data-row-description], [data-settings-desc], [data-row-hint], [data-settings-footer]) {
+  font-size: var(--area-body-size);
+  line-height: 1.48;
+}
+[data-area-surface] .area-subtitle { margin-top: 6px; color: var(--color-fg3); }
+[data-area-surface] :is([data-area-column] h2, [data-area-column] h3, [data-area-row-title], [data-row-label], [data-settings-group-title]) {
+  font-size: var(--area-label-size);
+  line-height: 1.35;
+}
+[data-area-surface] :is([data-area-column], [data-area-header], [data-settings-page], [data-settings-body], [data-settings-head], [data-feature-empty]) [data-area-button],
+[data-area-surface] :is([data-area-column], [data-settings-body]) [data-select],
+[data-area-surface] [data-area-column] :is([role='radio'], [data-market-chip], [data-join-open], [data-share-open]),
+[data-area-surface] [data-area-header] :is([data-extensions-action], [data-extensions-installed]) {
+  min-height: var(--area-control);
+  font-size: var(--area-body-size);
+}
+[data-area-surface] [data-area-button]:not([aria-label]) { border-radius: 12px; }
+[data-area-surface] [data-area-column] > :is(header, div):has(h1) { padding-inline: 0; }
+[data-area-surface] .area-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-block: 24px 18px;
+}
+[data-area-surface] .area-search {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex: 1 1 220px;
+  min-height: var(--area-control);
+  padding-inline: 13px;
+  border: 1px solid var(--color-line3);
+  border-radius: 12px;
+  color: var(--color-fg3);
+  background: var(--color-field);
+}
+[data-theme='light'] .area-search input::placeholder { color: var(--color-fg4); }
+[data-area-surface] .area-search:focus-within { border-color: var(--color-focus); }
+[data-area-surface] .area-search input {
+  flex: 1;
+  min-width: 0;
+  color: var(--color-fg);
+  background: transparent;
+  outline: none;
+  font-size: var(--area-body-size);
+}
+[data-area-surface] :is(.area-grid, [data-area-extension-grid]) {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+  gap: var(--area-gap);
+}
+[data-area-surface] [data-area-card] {
+  border-radius: 16px;
+  padding: var(--area-card-pad);
+}
+[data-area-surface] [data-area-selected] { border-color: var(--color-focus); }
+[data-area-surface] [data-area-header] {
+  width: min(100%, var(--area-width));
+  height: auto;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 14px;
+  margin-inline: auto;
+  padding: 54px var(--area-gutter) 0;
+}
+[data-area-surface] [data-area-header] > .no-drag { flex-wrap: wrap; }
+[data-area-surface] [data-feature-empty] {
+  min-height: 260px;
+  margin-block: 24px;
+  justify-content: center;
+  background: color-mix(in srgb, var(--color-raised) 35%, transparent);
+}
+[data-area-surface] [data-feature-empty-icon] { width: 54px; height: 54px; border-radius: 14px; }
+[data-area-surface] [data-feature-empty-icon] svg { width: 25px; height: 25px; }
+[data-layout='codex'] :is(.session-enter, .view-in, .settings-page) { animation: none; }
+
+.desktop-panel-width { transition: width var(--quick-motion); }
+/* When the task monitor opens by itself it may not push the text the user is reading: where the window has the room,
+   the chat keeps its column exactly where it was. (Full width chat: that length is not a number, so no padding.) */
+.monitor-neighbour { transition: padding-left var(--quick-motion); }
+.monitor-neighbour.keeps-still { padding-left: clamp(0px, 100% - var(--desktop-column-max, 1200px) - 48px, 304px); }
+.composer-input-height { transition: height var(--quick-motion); }
+
+/* Shared model picker shell. A menu open/close only fades, so even its exit keeps the same bounds. */
+.menu-motion.model-picker-menu { transform: none; overflow: hidden; }
+.model-picker-pane { opacity: 0; transition: opacity var(--quick-motion); }
+.model-picker-pane[data-active] { opacity: 1; z-index: 1; }
+@starting-style {
+  .model-picker-pane[data-entering] { opacity: 0; }
+}
+.model-picker-row { height: 44px; padding-block: 4px; }
+.model-picker-row :is([data-menu-label], [data-menu-hint]) { overflow: hidden; white-space: nowrap; }
+.model-picker-row [data-menu-hint] { mask-image: linear-gradient(to right, black calc(100% - 14px), transparent); }
+
+.dot-details {
+  display: none;
+  width: 0;
+  transition: width var(--quick-motion), display var(--quick-motion) allow-discrete;
+}
+.dot-details[data-open='true'] { display: block; width: min(320px, 42%); }
+@starting-style {
+  .dot-details[data-open='true'] { width: 0; }
+}
+
+[data-area-surface] [data-settings-page] {
+  max-width: var(--area-width);
+  padding-inline: var(--area-gutter);
+}
+[data-area-surface] [data-settings-surface] .settings-row { min-height: 60px; padding-block: 12px; }
+[data-area-surface] [data-settings-surface] [data-row-hint] { color: var(--color-fg3); }
+[data-area-surface] [data-settings-surface] [data-row-label] { font-size: 14px; }
+
+.helm-mode-switch {
+  position: absolute;
+  top: 52px;
+  left: 8px;
+  z-index: 20;
+  display: grid;
+  grid-template-columns: 56px 56px;
+  align-items: center;
+  gap: 9px;
+  height: 34px;
+  border-radius: 8px;
+  text-align: left;
+  touch-action: none;
+  user-select: none;
+  --mode-track: #1c1c1e;
+  --mode-thumb: #3a3a3c;
+  --mode-ink: #f5f5f6;
+  --mode-edge: rgb(255 255 255 / 10%);
+  --mode-shadow: rgb(0 0 0 / 35%);
+  --mode-duration: 350ms;
+  --mode-icon-delay: 80ms;
+  --mode-icon-turn: 18deg;
+  --mode-drag-motion: 1;
+  --mode-position: 0px;
+}
+.helm-mode-switch[data-mode-switch='dots'] { --mode-position: var(--mode-travel); }
+.helm-mode-switch[data-bare] { grid-template-columns: 56px; }
+/* No slab behind the switch and its title: only the track answers the pointer. */
+.helm-mode-switch, .helm-mode-switch:hover, .helm-mode-switch:active { background: transparent; }
+.helm-mode-switch[data-bare] .helm-mode-names { display: none; }
+.helm-mode-switch[data-compact] { scale: 0.82; transform-origin: left center; }
+
+[data-theme='light'] .helm-mode-switch {
+  --mode-track: #e6e6e9;
+  --mode-thumb: #fff;
+  --mode-ink: #222226;
+  --mode-edge: rgb(0 0 0 / 8%);
+  --mode-shadow: rgb(0 0 0 / 18%);
+}
+
+.helm-mode-track {
+  position: relative;
+  display: block;
+  width: 56px;
+  height: 30px;
+  border: 1px solid var(--mode-edge);
+  border-radius: 999px;
+  background: var(--mode-track);
+  color: var(--mode-ink);
+}
+.helm-mode-switch:focus-visible { outline: none; }
+.helm-mode-switch:focus-visible .helm-mode-track { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.helm-mode-switch:hover .helm-mode-track { border-color: color-mix(in srgb, var(--mode-ink) 24%, transparent); }
+.helm-mode-switch[data-mode-dragging] .helm-mode-track::before { opacity: 0; transition: none; }
+
+.helm-mode-thumb, .helm-mode-end {
+  position: absolute;
+  inset: 1px auto auto 1px;
+  display: grid;
+  width: 26px;
+  height: 26px;
+  place-items: center;
+}
+.helm-mode-end[data-mode-glyph='dots'] { left: calc(1px + var(--mode-travel)); }
+.helm-mode-end {
+  opacity: .4;
+  transition: opacity 130ms ease var(--mode-icon-delay);
+}
+[data-theme='light'] .helm-mode-end { opacity: .6; }
+[data-mode-switch='code'] .helm-mode-end[data-mode-glyph='code'],
+[data-mode-switch='dots'] .helm-mode-end[data-mode-glyph='dots'] { opacity: 0; }
+
+.helm-mode-thumb {
+  border-radius: 50%;
+  background: var(--mode-thumb);
+  box-shadow: 0 1px 5px var(--mode-shadow);
+  transform: translateX(calc(var(--mode-position) + var(--mode-drag-offset) * var(--mode-drag-motion)));
+  transition: transform var(--mode-duration) cubic-bezier(.19,.83,.3,1.055);
+}
+[data-mode-dragging] .helm-mode-thumb { transition: none; }
+
+.helm-mode-thumb > span {
+  grid-area: 1 / 1;
+  display: grid;
+  place-items: center;
+  opacity: 0;
+  transform: rotate(var(--mode-icon-turn));
+  transition: opacity 155ms ease var(--mode-icon-delay), transform var(--mode-duration) ease;
+}
+.helm-mode-names { display: grid; }
+.helm-mode-names, .dots-sidebar-title {
+  color: var(--color-fg);
+  font-family: var(--font-display);
+  font-size: 21px;
+  font-weight: var(--font-weight-bold, 700);
+  letter-spacing: -.01em;
+  line-height: 26px;
+}
+.helm-mode-names > span {
+  grid-area: 1 / 1;
+  opacity: 0;
+  transition: opacity 140ms ease;
+}
+[data-mode-switch='code'] :is(.helm-mode-thumb, .helm-mode-names) > [data-mode-glyph='code'],
+[data-mode-switch='dots'] :is(.helm-mode-thumb, .helm-mode-names) > [data-mode-glyph='dots'] {
+  opacity: 1;
+  transform: rotate(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .helm-mode-switch {
+    --mode-duration: 0ms;
+    --mode-icon-delay: 0ms;
+    --mode-icon-turn: 0deg;
+    --mode-drag-motion: 0;
+  }
+}
+[data-motion='reduce'] .helm-mode-switch {
+  --mode-duration: 0ms;
+  --mode-icon-delay: 0ms;
+  --mode-icon-turn: 0deg;
+  --mode-drag-motion: 0;
+}
+
+/*
+ * Dots mode = the desktop app. Colours sampled: sidebar #0b0b0b, chat #0f0f0f, bubbles/cards/composer #1c1c1c, the
+ * selected row #1e1e1e, names near white, previews and section titles grey. Light keeps the same structure.
+ */
+:is([data-dots-desktop], [data-dot-chat]) {
+  --soft-side: #0b0b0b;
+  --soft-chat: #0f0f0f;
+  --soft-raised: #1c1c1c;
+  --soft-selected: #1e1e1e;
+  --soft-hover: #151515;
+  --soft-round: #1e1e1e;
+  --soft-round-hover: #2a2a2a;
+  --soft-text: #f3f3f3;
+  --soft-dim: #8e8e8e;
+  --soft-label: #6d6d6d;
+  --soft-unread: #3d8bf2;
+  --soft-waiting: #f2a43a;
+  --soft-you: #f0922b;
+  --soft-chip: #282828;
+  --soft-chip-on: #3a3a3a;
+  --soft-row: #262626;
+  --soft-answered: #828282;
+}
+[data-theme='light'] :is([data-dots-desktop], [data-dot-chat]) {
+  --soft-side: #f3f3f4;
+  --soft-chat: #fbfbfb;
+  --soft-raised: #efeff0;
+  --soft-selected: #e6e6e8;
+  --soft-hover: #ececee;
+  --soft-round: #e6e6e8;
+  --soft-round-hover: #dcdcdf;
+  --soft-text: #111112;
+  --soft-dim: #6b6b70;
+  --soft-label: #8a8a8f;
+  --soft-unread: #3a76ee;
+  --soft-waiting: #b8700a;
+  --soft-you: #c2650c;
+  --soft-chip: #e2e2e5;
+  --soft-chip-on: #d2d2d6;
+  --soft-row: #e7e7ea;
+  --soft-answered: #7a7a80;
+}
+/*
+ * Dots and the Code sidebar use the active colorway in all Codex looks.
+ */
+:root[data-layout='codex'][data-colorway] :is([data-dots-desktop], [data-dot-chat], [data-code-sidebar]) {
+  --soft-side: var(--color-frame);
+  --soft-chat: var(--color-app);
+  --soft-raised: var(--color-tile);
+  --soft-selected: var(--color-pill);
+  --soft-hover: color-mix(in srgb, var(--color-ink) 5%, transparent);
+  --soft-round: var(--color-tile);
+  --soft-round-hover: var(--color-pill);
+  --soft-text: var(--color-fg);
+  --soft-dim: var(--color-fg3);
+  --soft-label: var(--color-fg4);
+  --soft-unread: var(--color-unread);
+  --soft-waiting: var(--color-unread);
+  --soft-chip: var(--color-tile);
+  --soft-chip-on: var(--color-pill);
+  --soft-row: var(--color-line2);
+  --soft-answered: var(--color-fg4);
+}
+/* The sections layout: the sidebar is its own panel: its tone, a hairline on its right edge; the dock floats on the content's tone. */
+:root[data-shell='sections'] [data-code-sidebar] { box-shadow: inset -1px 0 0 var(--color-line); }
+/* The sections layout: the Dots sidebar is the 278 pt; Code keeps 248 (components/codex/widths.ts). */
+:root[data-shell='sections'] [data-dots-sidebar] { width: 278px; }
+/* Codex look, Code sidebar: Codex's plain square buttons and its row type. */
+:root[data-shell='sections']:not([data-identity='outline']) [data-code-sidebar] .dots-round-button {
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--color-fg3);
+}
+:root[data-shell='sections']:not([data-identity='outline']) [data-code-sidebar] .dots-round-button:hover { color: var(--color-fg); }
+:root[data-shell='sections']:not([data-identity='outline']) [data-code-sidebar] .dots-round-button[aria-pressed='true'] {
+  background: var(--dock-selected);
+  color: var(--color-fg);
+}
+:root[data-shell='sections']:not([data-identity='outline']) [data-code-sidebar] .dots-row { border-radius: 8px; }
+:root[data-shell='sections']:not([data-identity='outline']) [data-code-sidebar] .dots-row-name { font-weight: var(--font-weight-medium, 500); color: var(--color-fg3); }
+:root[data-shell='sections']:not([data-identity='outline']) [data-code-sidebar] .dots-row:is(:hover, .is-menu) .dots-row-name { color: var(--color-fg2); }
+:root[data-shell='sections']:not([data-identity='outline']) [data-code-sidebar] .dots-row:is(.is-selected, .is-unread) .dots-row-name { color: var(--color-fg); }
+:root[data-shell='sections']:not([data-identity='outline']) [data-code-sidebar] .dots-row.is-unread .dots-row-name { font-weight: var(--font-weight-medium, 500); }
+:root[data-shell='sections']:not([data-identity='outline']) [data-code-sidebar] .dots-row-preview { color: var(--color-fg4); }
+:root[data-shell='sections']:not([data-identity='outline']) [data-code-sidebar] .dots-section-title { font-size: 12.5px; }
+.dots-sidebar { background: var(--soft-side); color: var(--soft-text); }
+/* On the same spot as the other areas' title (.workspace-area-title). */
+.dots-sidebar-title { position: absolute; top: 9px; left: 16px; }
+/*
+ * The sections sidebar's chat rows: one background for the whole row (the
+ * main button never tints on its own), the title fading out under the hover buttons, and a long
+ * title scrolling once into view on hover. Fades are alpha masks (black to transparent), not colour.
+ */
+.dots-row > .row-main { background-color: transparent; }
+.row-title-clip { display: flex; overflow: hidden; white-space: nowrap; margin-left: -8px; padding-left: 8px; }
+.row-title { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dots-row:is(:hover, :has(:focus-visible), .is-menu) .row-title-clip {
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 66px), transparent calc(100% - 44px));
+  mask-image: linear-gradient(to right, #000 calc(100% - 66px), transparent calc(100% - 44px));
+}
+.dots-row .row-title-clip.is-marquee {
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 9px, #000 calc(100% - 66px), transparent calc(100% - 44px));
+  mask-image: linear-gradient(to right, transparent 0, #000 9px, #000 calc(100% - 66px), transparent calc(100% - 44px));
+}
+/* A long title on hover (components/ui/MarqueeText.tsx): a seamless loop at a calm constant speed. */
+.marquee-clip { display: flex; min-width: 0; overflow: hidden; white-space: nowrap; }
+.marquee-track { display: flex; min-width: 0; max-width: 100%; will-change: auto; }
+.marquee-text { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.marquee-clip.is-marquee .marquee-track { flex-shrink: 0; max-width: none; will-change: transform; }
+.marquee-clip.is-marquee .marquee-text { flex-shrink: 0; overflow: visible; text-overflow: clip; }
+.marquee-copy { margin-left: 40px; }
+.marquee-clip.is-marquee {
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 9px, #000 calc(100% - 18px), transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0, #000 9px, #000 calc(100% - 18px), transparent 100%);
+}
+@keyframes marquee-loop {
+  from { transform: translateX(0); }
+  to { transform: translateX(calc(-1 * var(--marquee-dist, 0px))); }
+}
+[data-motion='reduce'] .marquee-track { animation: none !important; transform: none !important; }
+@media (prefers-reduced-motion: reduce) { .marquee-track { animation: none !important; transform: none !important; } }
+/* Selection paints on each item, including while its list scrolls. */
+:root {
+  --dock-selected: color-mix(in srgb, var(--color-ink) 14%, transparent);
+  --item-hover: color-mix(in srgb, var(--color-ink) 5%, transparent);
+  --item-selected: color-mix(in srgb, var(--color-ink) 10%, transparent);
+}
+:root[data-theme='light'] { --item-hover: rgb(0 0 0 / 0.04); }
+
+/* Recent tasks, a chat dragged to a new place: the dragged row at half strength, an accent line where it would land. */
+[data-chat-row][data-dragging] { opacity: 0.5; }
+.row-drop-line { position: absolute; right: 4px; left: 8px; z-index: 10; height: 2px; border-radius: 999px; background: var(--color-action); pointer-events: none; }
+.row-drop-line[data-drop-line='before'] { top: 0; }
+.row-drop-line[data-drop-line='after'] { bottom: 0; }
+[data-dock-item][aria-current='page'] { background: var(--dock-selected); }
+/* The action can be white on dark themes or black on light ones. Use its own
+   contrasting icon ink for the same layer, leaving the button fill intact. */
+.dock-primary, .market-add.is-primary { --sidebar-hover-color: color-mix(in srgb, currentColor var(--nav-hover-strength), transparent); }
+.dock-primary { background: var(--color-action); color: var(--color-action-ink); }
+/* The sections sidebar's top rows (New chat, Automations, Search). */
+.sidebar-action { color: var(--color-fg2); }
+.sidebar-action:hover { color: var(--color-fg); }
+.sidebar-action.is-active { background: var(--dock-selected); color: var(--color-fg); }
+/* The Discovery header's tiles (components/ui/DiscoveryHero.tsx). */
+.discovery-tile { background: var(--color-raised); box-shadow: inset 0 0 0 1px var(--color-line2); }
+/* A chat dragged over a project: the section lights up. */
+.section-drop { background: color-mix(in srgb, var(--color-unread) 12%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-unread) 45%, transparent); }
+.dots-round-button { background: var(--soft-round); color: var(--soft-text); }
+.dots-round-button[aria-pressed='true'] { background: var(--soft-round-hover); }
+.dots-round-button:focus-visible, .dots-row:focus-visible, .dots-pinned-dot:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 1px; }
+.dots-search { background: var(--soft-raised); }
+.dots-name-field { background: var(--soft-raised); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--soft-text) 22%, transparent); }
+.dots-section-title { color: var(--soft-label); }
+:is([data-code-sidebar], [data-dots-sidebar]) :is(.dots-row, .dots-pinned-dot) {
+  --soft-selected: var(--dock-selected);
+}
+.dots-pinned-dot { flex-basis: min(80px, calc((100% - 12px) / 3)); }
+.dots-tile-card {
+  --card-offset: -2px;
+  translate: 0 -50%;
+  transform-origin: left center;
+  color: var(--soft-text);
+  background: var(--soft-raised);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 12%, transparent), 0 7px 20px rgb(0 0 0 / 24%);
+  opacity: 0;
+  transform: translateX(var(--card-offset)) scale(0.98);
+  transition-property: opacity, transform;
+  transition-timing-function: cubic-bezier(0.2, 0.7, 0.25, 1);
+}
+.dots-tile-card[data-left] { --card-offset: 2px; transform-origin: right center; }
+.dots-tile-card[data-shown] { opacity: 1; transform: none; }
+@starting-style {
+  .dots-tile-card[data-shown] { opacity: 0; transform: translateX(var(--card-offset)) scale(0.98); }
+}
+[data-motion='reduce'] .dots-tile-card { transition-property: none; }
+@media (prefers-reduced-motion: reduce) {
+  .dots-tile-card { transition-property: none; }
+}
+.dots-row.is-selected, .dots-pinned-dot.is-selected { background: var(--soft-selected); }
+.dots-pinned-dot.is-selected.is-menu {
+  background: color-mix(in srgb, var(--soft-selected), var(--soft-text) 5%);
+}
+.dots-row-name { color: var(--soft-text); }
+.dots-row-preview, .dots-pinned-name { color: var(--soft-dim); }
+.dots-pinned-dot.is-selected .dots-pinned-name { color: var(--soft-text); }
+.dots-status-dot { box-shadow: 0 0 0 2px var(--soft-side); }
+.dots-status-dot[data-state='unread'] { background: var(--soft-unread); }
+.dots-status-dot[data-state='waiting'] { background: var(--soft-waiting); }
+.dots-status-dot[data-state='working'] { background: var(--soft-dim); }
+.dots-row .dots-status-dot { box-shadow: none; }
+.dots-you-star { background: var(--soft-you); color: #fff; box-shadow: 0 0 0 2px var(--soft-side); }
+.dots-pinned-dot.is-selected .dots-status-dot, .dots-pinned-dot.is-selected .dots-you-star { box-shadow: 0 0 0 2px var(--soft-selected); }
+[data-dots-desktop] [data-dots-view] { background: var(--soft-chat); }
+
+/* the sheet: no open or close motion. */
+.soft-sheet-shade { background: rgb(0 0 0 / 85%); }
+[data-theme='light'] .soft-sheet-shade { background: rgb(0 0 0 / 35%); }
+.soft-sheet { --soft-raised: #1c1c1c; --soft-rule: #232323; --soft-sheet-text: #f3f3f3; background: var(--soft-raised); color: var(--soft-sheet-text); box-shadow: inset 0 0 0 1px #262626; }
+[data-theme='light'] .soft-sheet { --soft-raised: #ffffff; --soft-rule: #ececee; --soft-sheet-text: #111112; box-shadow: inset 0 0 0 1px #e2e2e5; }
+.soft-sheet-rule { border-bottom: 1px solid var(--soft-rule); }
+.soft-sheet-rule.is-top { border-bottom: 0; border-top: 1px solid var(--soft-rule); }
+.soft-sheet-x { color: color-mix(in srgb, currentColor 65%, transparent); }
+.soft-field { background: transparent; color: inherit; box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 12%, transparent); }
+.soft-field::placeholder { color: color-mix(in srgb, currentColor 55%, transparent); }
+[data-theme='light'] .soft-field::placeholder { color: color-mix(in srgb, currentColor 64%, transparent); }
+.soft-field:focus { box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 30%, transparent); }
+.soft-pill { background: color-mix(in srgb, currentColor 9%, transparent); color: inherit; }
+.soft-pill.is-go:enabled { background: #f3f3f3; color: #111; }
+[data-theme='light'] .soft-pill.is-go:enabled { background: #111112; color: #fff; }
+.soft-pill.is-go:enabled:hover { filter: brightness(0.92); }
+.soft-pill:disabled { background: color-mix(in srgb, var(--soft-sheet-text) 6%, transparent); color: color-mix(in srgb, var(--soft-sheet-text) 40%, transparent); cursor: default; transition: none; }
+
+/* the row menu: pops and goes in one frame, 12 pt corners, 27 pt rows. */
+[data-menu][data-look='soft'] { transition: none; border-radius: 12px; padding: 5px; background: #1e1e1e; border-color: #2c2c2c; }
+@starting-style { [data-menu][data-look='soft'][data-state='open'] { opacity: 1; transform: none; } }
+[data-menu][data-look='soft'][data-state='open'] { transition: none; }
+[data-menu][data-look='soft'] [data-menu-item] { padding-block: 4px; min-height: 27px; border-radius: 7px; align-items: center; gap: 8px; }
+[data-menu][data-look='soft'] [data-menu-label] { font-size: 12.5px; line-height: 19px; white-space: nowrap; }
+[data-menu][data-look='soft'] [data-menu-icon] { margin-top: 0; }
+[data-menu][data-look='soft'] [data-menu-icon] svg { width: 14px; height: 14px; }
+[data-menu][data-look='soft'] [data-menu-sep] { margin: 4px 8px; background: #2a2a2a; }
+[data-theme='light'] [data-menu][data-look='soft'] { background: #ffffff; border-color: #e2e2e5; }
+[data-theme='light'] [data-menu][data-look='soft'] [data-menu-sep] { background: #ececee; }
+
+[data-menu].dots-grid-menu {
+  --grid-ink: #f5f5f5;
+  --grid-muted: #b6b6b6;
+  background: #212121;
+  border-color: #373737;
+  border-radius: 15px;
+  padding: 6px;
+  gap: 2px;
+  box-shadow: 0 12px 30px rgb(0 0 0 / 42%), 0 2px 6px rgb(0 0 0 / 24%);
+  transform: translateY(5px);
+}
+[data-theme='light'] [data-menu].dots-grid-menu {
+  --grid-ink: #181818;
+  --grid-muted: #606060;
+  background: #fff;
+  border-color: #e4e4e4;
+  box-shadow: 0 12px 30px rgb(0 0 0 / 15%), 0 2px 6px rgb(0 0 0 / 7%);
+}
+[data-menu].dots-grid-menu[data-state='open'] {
+  transform: none;
+  transition: opacity 160ms ease-out, transform 160ms ease-out;
+}
+@starting-style {
+  [data-menu].dots-grid-menu[data-state='open'] { opacity: 0; transform: translateY(5px); }
+}
+:root[data-motion='reduce'] [data-menu].dots-grid-menu { transition: none; }
+@media (prefers-reduced-motion: reduce) {
+  [data-menu].dots-grid-menu { transition: none; }
+}
+[data-menu].dots-grid-menu [data-menu-item]:has([data-menu-hint]) {
+  align-items: center;
+  min-height: 48px;
+  padding: 5px 8px;
+  gap: 10px;
+  border-radius: 10px;
+  color: var(--grid-ink);
+  cursor: pointer;
+}
+[data-menu].dots-grid-menu [data-menu-icon] {
+  width: 34px;
+  height: 34px;
+  margin: 0;
+  border-radius: 9px;
+  color: inherit;
+  background: color-mix(in srgb, currentColor 9%, transparent);
+}
+[data-menu].dots-grid-menu [data-menu-label] { font-size: 14px; font-weight: 500; line-height: 18px; }
+[data-menu].dots-grid-menu [data-menu-hint] { margin-top: 1px; color: var(--grid-muted); line-height: 16px; }
+
+/* A pressable chip: the text's own size, the shared hover. */
+.dot-mention { white-space: nowrap; font: inherit; font-weight: var(--font-weight-medium, 500); padding: 0 3px; margin: 0 -3px; border-radius: 6px; cursor: pointer; }
+.dot-mention:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 1px; }
+/* A 15 pt bot, 6 pt before the name, sitting on the text's middle. */
+.dot-mention-icon { display: inline-flex; vertical-align: -2px; margin-right: 6px; }
+
+/* the hover tools beside a bot message, and a reaction on its corner. */
+.dot-bubble-tool { color: var(--soft-dim); }
+.dot-bubble-tool:hover { color: var(--soft-text); }
+.dot-reaction[aria-pressed='true'] { background: color-mix(in srgb, currentColor 12%, transparent); }
+[data-dots-chat-mode] [data-answer-text][data-reaction] { position: relative; margin-bottom: 10px; }
+[data-dots-chat-mode] [data-answer-text][data-reaction]::after {
+  content: attr(data-reaction);
+  position: absolute; right: -6px; bottom: -12px;
+  display: grid; place-items: center; min-width: 24px; height: 22px; padding: 0 5px;
+  border-radius: 11px; font-size: 12px; background: var(--soft-raised); box-shadow: 0 0 0 2px var(--soft-chat);
+}
+
+/* the question card (ChoiceCard.tsx). */
+.choice-card { background: var(--soft-raised); }
+/* The global reduced-motion duration would otherwise transition every property,
+   including the change in padding on the first frame of the answer. */
+.choice-card > [data-choice-body], [data-dot-working] { transition-property: none; }
+.choice-row.is-on { background: var(--soft-row); }
+/* Closing: the open card is the surface, the answer's row lies on it and starts lower than the answer is tall. */
+[data-answer-fold='closing'] .choice-card.is-answered { overflow: visible; background: transparent; box-shadow: none; }
+.choice-row:focus-visible { outline: 2px solid var(--color-focus); outline-offset: -2px; }
+.choice-chip { background: var(--soft-chip); color: var(--soft-dim); }
+.choice-chip.is-on { background: var(--soft-chip-on); color: var(--soft-text); }
+.choice-chip.is-answer { background: var(--color-bubble); color: var(--dot-bubble-text, #fff); }
+.choice-title-answered { color: var(--soft-answered); }
+.choice-done { background: var(--soft-text); color: var(--soft-raised); }
+.choice-text { background: var(--soft-chat); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--soft-text) 14%, transparent); }
+.choice-text:focus { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--soft-text) 32%, transparent); }
+
+/* The question card in a dot's chat, the sizes: 20 pt corners, 16 pt
+   inside, 15.5/22 title and 14.75 answers, 24 pt letter chips with 6.5 pt corners, 10.5 pt to the words. */
+[data-dots-chat-mode] .choice-card { border-radius: 20px; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--soft-text, #fff) 6%, transparent); }
+[data-dots-chat-mode] .choice-card.is-answered [data-choice-body] { padding: 16px 16px 16px; }
+[data-dots-chat-mode] .choice-card:not(.is-answered) > [data-choice-body] { padding: 16px 10px 10px; }
+[data-dots-chat-mode] .choice-card [data-choice-title] { font-size: 15.5px; line-height: 22px; font-weight: var(--font-weight-medium, 500); }
+[data-dots-chat-mode] .choice-card [data-choice-label] { font-size: 14.75px; line-height: 22px; }
+[data-dots-chat-mode] .choice-card [data-choice-picked] { margin-top: 20px; gap: 10.5px; }
+[data-dots-chat-mode] .choice-card .choice-row { gap: 10.5px; padding: 6px; border-radius: 10px; }
+[data-dots-chat-mode] .choice-card .choice-chip { width: 24px; height: 24px; border-radius: 6.5px; font-size: 13px; }
+
+/* The message box: the one-line pill, the round button in the dot's colour. */
+.dots-composer { background: var(--soft-raised); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--soft-text, #fff) 18%, transparent); }
+.dots-composer-round { background: color-mix(in srgb, var(--soft-text, #fff) 7%, transparent); }
+.dots-voice-button { background: var(--color-bubble); color: var(--dot-bubble-text, #fff); }
+/* A group has no dot colour of its own: its bubble is the theme's pale one, so light mode writes on it in the text colour. */
+[data-theme='light'] :is(.choice-chip.is-answer, .dots-voice-button) { color: var(--dot-bubble-text, var(--color-fg)); }
+.dots-voice-button:hover:not(:disabled) {
+  background-color: rgb(from var(--color-bubble) calc(r * 1.12) calc(g * 1.12) calc(b * 1.12) / alpha);
+}
+
+[data-dot-chat] {
+  /* the user bubble is the bot's colour a little darker (#f52c43 -> #cf2a35: 84%). */
+  --color-bubble: color-mix(in srgb, var(--dot-color) 84%, black);
+  --color-bubble-line: var(--color-bubble);
+}
+[data-dot-chat][data-dot-white] { --color-bubble: #fff; }
+/* Light mode: a pale dot's bubble goes deep enough for its white words, and a white dot's stands off the white page. */
+[data-theme='light'] [data-dot-chat] { --color-bubble: oklch(from color-mix(in srgb, var(--dot-color) 84%, black) min(l, 0.55) c h); }
+[data-theme='light'] [data-dot-chat][data-dot-white] { --color-bubble: var(--color-pill); }
+[data-theme='light'] [data-dot-chat][data-dot-white] [data-user-message] [data-chat-text] { color: var(--dot-bubble-text) !important; }
+[data-dot-chat] [data-user-message] [data-chat-text] { color: var(--dot-bubble-text); }
+
+/* Dots use a short gap inside a run of bubbles and a larger gap between question and answer pairs. */
+[data-dots-chat-mode] {
+  --color-app: var(--soft-chat, #0f0f0f);
+  --dot-reply: var(--soft-raised, #1c1c1c);
+  --dot-reply-inset: 12px;
+  --dot-bubble-max: min(80%, 560px);
+  --dot-spacing: 1;
+  --turn-gap: calc(32px * var(--dot-spacing));
+  --reply-gap: calc(20px * var(--dot-spacing));
+  --dot-same-side-gap: calc(6px * var(--dot-spacing));
+  --dot-worked-gap: calc(8px * var(--dot-spacing));
+  --dot-time-before: calc(28px * var(--dot-spacing));
+  --dot-time-after: calc(16px * var(--dot-spacing));
+  --desktop-column-max: 958px;
+  background-color: var(--color-app);
+}
+[data-density='compact'] [data-dots-chat-mode] { --dot-spacing: 0.6875; }
+[data-dots-chat-mode] .desktop-chat-column { width: calc(100cqw - 32px); }
+/* Room for the floating header on top (54 pt) and the 54 pt between the last message and the box. */
+[data-dots-chat-mode] [data-chat-content] { padding-top: 66px; padding-bottom: 52px; }
+[data-dots-chat-mode] [data-find-bar] { top: 58px; }
+[data-dots-chat-mode] [data-answer-text] {
+  transition-property: none;
+  width: fit-content;
+  max-width: var(--dot-bubble-max);
+  background-color: var(--dot-reply);
+  border-radius: 16px;
+  padding: 7px var(--dot-reply-inset) 8px;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--soft-text, #fff) 6%, transparent);
+}
+[data-dots-chat-mode] [data-activity-group] {
+  padding-inline-start: 2px;
+}
+/* One footprint for the live avatar, writing caption and folded summary. */
+[data-dot-work-row] { min-height: 28px; }
+[data-dot-work-row] :is([data-dot-writing], [data-worked]) > .activity-line {
+  height: 28px;
+  padding-inline-start: var(--dot-reply-inset, 12px);
+}
+/* The header fixes column widths. Later rows wrap inside those columns. */
+[data-dot-chat] [data-answer-text]:has(.md-table) { width: 100%; }
+[data-dot-chat] .md table { width: 100%; table-layout: fixed; }
+[data-dot-chat] .md th { width: 7em; }
+[data-dots-chat-mode] .md-table {
+  scrollbar-width: none;
+}
+[data-dots-chat-mode] .md-table-frame:has(> .md-table:focus-visible) {
+  border-radius: 8px;
+  outline: 2px solid var(--color-link);
+  outline-offset: 2px;
+}
+[data-dots-chat-mode] .md-table[data-table-scroll~='left'] { mask-image: linear-gradient(to right, transparent, #000 14px); }
+[data-dots-chat-mode] .md-table[data-table-scroll~='right'] { mask-image: linear-gradient(to left, transparent, #000 14px); }
+[data-dots-chat-mode] .md-table[data-table-scroll~='left'][data-table-scroll~='right'] { mask-image: linear-gradient(to right, transparent, #000 14px, #000 calc(100% - 14px), transparent); }
+[data-dots-chat-mode] .md :is(th, td) {
+  min-width: 6.5em;
+  overflow-wrap: anywhere;
+}
+[data-dots-chat-mode] [data-answer-text] .md { font-size: 15.5px; line-height: 22px; color: var(--soft-text); }
+[data-dots-chat-mode] [data-answer-text] .md :is(p, li) { font-size: 15.5px; line-height: 22px; }
+[data-dots-chat-mode] [data-answer-text] .md > * + *, [data-dots-chat-mode] [data-answer-text] .md p + p { margin-top: 10px; }
+/* The 80% is the bubble's own: the hidden Edit and resend button beside it must not narrow it. */
+[data-dots-chat-mode] [data-user-message] { width: 100%; max-width: none; }
+[data-dots-chat-mode] [data-user-message] [data-chat-text] { max-width: var(--dot-bubble-max); }
+[data-dots-chat-mode] [data-user-message] [data-chat-text] {
+  border-radius: 16px;
+  padding: 7px 12px 8px;
+  font-size: 15.5px;
+  line-height: 22px;
+}
+[data-dots-chat-mode] [data-dot-turn-time] {
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--soft-dim, #a8a8a8);
+  padding-top: var(--dot-time-before);
+  padding-bottom: 0;
+}
+[data-dots-chat-mode] :is([data-dot-turn-time] + *, [data-row]:has(> [data-dot-turn-time]:only-child) + [data-row] > :first-child) {
+  margin-top: var(--dot-time-after);
+}
+[data-dots-chat-mode] :is([data-dot-setup], [data-dot-setup-step]) { max-width: var(--dot-bubble-max); }
+/* The card lines up with the bubbles (its row is inset 8 pt like Helm's answers) and is as wide as the widest bubble. */
+[data-dots-chat-mode] [data-dot-setup] { margin-inline-start: -8px; max-width: min(calc((100% + 16px) * 0.8), 560px); }
+[data-dots-chat-mode] [data-dot-working] .activity-line { font-size: 15px; color: var(--soft-dim); }
+/* Only a sent message settles. Incoming words stay at their first painted position. */
+@keyframes soft-settle-send { from { transform: translateY(4px); } to { transform: none; } }
+[data-dots-chat-mode] .fade-up { animation: soft-settle-send 70ms ease-out both; }
+:root[data-motion='reduce'] [data-dots-chat-mode] .fade-up { animation: none; }
+[data-dots-chat-mode] [data-dot-trigger] { font-size: 12px; line-height: 16px; color: var(--soft-dim, #a8a8a8); }
+.dots-title-pill, .dots-share-pill { background: var(--soft-raised); color: var(--soft-text); }
+.dots-title-pill:focus-visible, .dots-share-pill:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+[data-dot-chat] [data-user-message] [data-user-link] {
+  color: inherit;
+  text-decoration-color: currentColor;
+}
+
+[data-dots-desktop-composer] textarea {
+  scrollbar-width: thin;
+}
+
+[data-dot-turn-time] + * {
+  margin-top: 6px;
+}
+
+/* Account controls keep their own row when the settings pane narrows. */
+[data-provider-card^='accounts-'] { container-type: inline-size; }
+.subscription-settings-account {
+  grid-template-columns: auto minmax(0, 1.45fr) minmax(0, 2fr) auto;
+}
+.subscription-settings-account [data-account-actions] { grid-column: 4; grid-row: 1; }
+.subscription-settings-account [data-account-shared-windows],
+.subscription-settings-account [data-account-model-window] { grid-column: 3; }
+@container (max-width: 470px) {
+  .subscription-settings-account {
+    grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr) auto;
+  }
+  .subscription-settings-account [data-account-identity] { grid-column: 2 / span 2; }
+  .subscription-settings-account [data-account-shared-windows],
+  .subscription-settings-account [data-account-model-window] { grid-column: 2 / span 3; }
+}
+
+/*
+ * Crispness pass. Thin 1.4-1.6 icon strokes become 1.8 in the Codex look; section titles and the
+ * sidebar's action rows read at 500.
+ */
+:root[data-layout='codex'] svg.lucide:is([stroke-width='1.4'], [stroke-width='1.5'], [stroke-width='1.6']) { stroke-width: 1.8; }
+:root[data-layout='codex'] :is(.dots-section-title, .sidebar-action) { font-weight: var(--font-weight-medium, 500); }
+
+/*
+ * The inset layout: the content is its own card,
+ * a little in from the window's top, right and bottom, rounded, with a hairline and its own tone;
+ * the sidebar sits straight on the window's background (no hairline of its own then).
+ */
+:root[data-shell='sections'] [data-main-panel] {
+  margin: 6px 6px 6px 0;
+  border-radius: 12px;
+  box-shadow: inset 0 0 0 1px var(--color-line);
+}
+:root[data-shell='sections'] [data-code-sidebar] { box-shadow: none; }
+
+/* The empty message box's next example fades in (components/composer/ComposerHint.tsx); Reduce motion: no rotation. */
+/*
+ * The home box's example words (components/composer/ComposerHint.tsx, user): a clean vertical roll in
+ * a one-line window. The old line slides up and out, the new one up in from below, a small fade at the edges, no
+ * blur. Reduce Motion: a plain crossfade in place.
+ */
+.composer-hint-window { display: block; height: 1lh; overflow: hidden; }
+.composer-hint-track { display: block; }
+.composer-hint-roll { animation: composer-hint-roll 420ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+.composer-hint-from { animation: composer-hint-from 420ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+.composer-hint-to { animation: composer-hint-to 420ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+@keyframes composer-hint-roll { from { transform: translateY(0); } to { transform: translateY(-1lh); } }
+@keyframes composer-hint-from { from { opacity: 1; } 70%, to { opacity: 0; } }
+@keyframes composer-hint-to { from { opacity: 0; } 30% { opacity: 0.35; } to { opacity: 1; } }
+@keyframes composer-hint-fade { from { opacity: 1; } to { opacity: 0; } }
+@keyframes composer-hint-appear { from { opacity: 0; } to { opacity: 1; } }
+[data-motion='reduce'] .composer-hint-track { position: relative; animation: none; }
+[data-motion='reduce'] .composer-hint-from { position: absolute; inset: 0; animation: composer-hint-fade 240ms ease-out both; }
+[data-motion='reduce'] .composer-hint-to { animation: composer-hint-appear 240ms ease-out both; }
+@media (prefers-reduced-motion: reduce) {
+  .composer-hint-track { position: relative; animation: none; }
+  .composer-hint-from { position: absolute; inset: 0; animation: composer-hint-fade 240ms ease-out both; }
+  .composer-hint-to { animation: composer-hint-appear 240ms ease-out both; }
+}
+
+/* the right panel on a dot's chat. */
+.dots-bot-panel { background: var(--soft-chat); color: var(--soft-text); box-shadow: inset 1px 0 0 var(--color-line); }
+.dots-panel-tab { color: var(--soft-dim); }
+.dots-panel-tab:hover { color: var(--soft-text); }
+.dots-panel-tab.is-on { background: var(--soft-raised); color: var(--soft-text); }
+.dots-panel-card { background: var(--soft-raised); }
+[data-theme='light'] :is(.dots-panel-card, [data-dot-chat] section.border-line2) { --color-line: var(--color-line3); }
+.dots-panel-thumb { background: color-mix(in srgb, var(--soft-text) 7%, transparent); }
+.dots-panel-link { --hover-inset: -2px -7px; border-radius: 8px; color: var(--soft-dim); }
+.dots-panel-link:hover { color: var(--soft-text); }
+
+/* A dot's computer live in its "needs you" message (LiveScreen), and the screen growing out of it on Take control. */
+.dot-live-screen { --hover-layer: 1; box-shadow: inset 0 0 0 1px var(--color-line2); }
+.dot-live-badge { background: var(--color-action); color: var(--color-action-ink); }
+/* On the screen: a hairline ring in the card colour keeps it readable over any page. */
+.dot-take-control { box-shadow: 0 0 0 2px var(--color-raised); }
+@keyframes dot-screen-grow { from { opacity: 0; transform: scale(0.94); } to { opacity: 1; transform: none; } }
+.dot-screen-in { animation: dot-screen-grow 220ms var(--ease-out-quint) both; transform-origin: 50% 60%; }
+:root[data-motion='reduce'] .dot-screen-in { animation: none; }
+@media (prefers-reduced-motion: reduce) { .dot-screen-in { animation: none; } }
+
+/* The Bot Marketplace (features/dots/BotMarket.tsx): the marketplace in the Dots look. A featured bot stands on a
+   soft tint of its own colour; Add is a real button (black when it matters). Everything here reacts to the pointer
+   the way the Dots list does: the one .sidebar-hover-row fill, no lift and no shadow of its own. */
+[data-bot-market] { background: var(--soft-chat); color: var(--soft-text); }
+.market-title { color: var(--soft-text); font-weight: var(--font-weight-semibold, 600); }
+.market-text, .market-name { color: var(--soft-text); }
+.market-name, .market-section-title { font-weight: var(--font-weight-semibold, 600); }
+.market-dim { color: var(--soft-dim); }
+.market-body { color: color-mix(in srgb, var(--soft-text) 72%, var(--soft-chat)); }
+.market-link { --hover-inset: -3px -8px; border-radius: 8px; color: var(--soft-dim); }
+.market-link:hover { color: var(--soft-text); }
+.market-search { background: var(--soft-raised); }
+.market-search:focus-within { background: var(--soft-row); }
+.market-search input::placeholder { color: var(--soft-dim); }
+.market-chip { background: var(--soft-raised); color: var(--soft-text); }
+.market-chip.is-on { background: var(--soft-text); color: var(--soft-chat); }
+.market-chip-count { color: var(--soft-dim); font-variant-numeric: tabular-nums; }
+.market-chip.is-on .market-chip-count { color: color-mix(in srgb, var(--soft-chat) 62%, var(--soft-text)); }
+[data-theme='light'] .market-chip.is-on .market-chip-count { color: color-mix(in srgb, var(--soft-chat) 72%, var(--soft-text)); }
+.market-card { background: var(--soft-chat); }
+.market-stage { background: color-mix(in srgb, var(--bot) 13%, var(--soft-raised)); }
+/* The stage is painted, so the card's fill goes over it, still under the bot and the words. */
+.market-card::before { z-index: 0; }
+.market-stage > *, .market-card-foot { position: relative; z-index: 1; }
+.market-add { background: var(--soft-raised); color: var(--soft-text); font-weight: var(--font-weight-medium, 500); }
+/* The filled button's layer is its own ink, like .dock-primary. */
+.market-add.is-primary { background: var(--soft-text); color: var(--soft-chat); }
+.market-add:disabled { cursor: progress; }
+/* Sizes: every one is a 1440-window size times --s (BotMarket.tsx marketScale), so the page fills a big screen. */
+.market-page { max-width: calc(1240px * var(--s, 1)); padding: calc(64px * var(--s, 1)) calc(48px * var(--s, 1)) calc(96px * var(--s, 1)); }
+.market-title { font-size: calc(34px * var(--s, 1)); line-height: 1.15; letter-spacing: -0.02em; }
+.market-lede { margin-top: calc(10px * var(--s, 1)); font-size: calc(16px * var(--s, 1)); line-height: 1.45; }
+.market-toolbar { margin-top: calc(32px * var(--s, 1)); gap: calc(16px * var(--s, 1)); }
+.market-chips { gap: calc(8px * var(--s, 1)); flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; overscroll-behavior-x: contain; padding: 3px; margin: -3px; }
+.market-chips::-webkit-scrollbar { display: none; }
+.market-chip { flex-shrink: 0; white-space: nowrap; }
+/* Where the row is cut it fades out under its arrow (alpha-only masks: the one allowed gradient). */
+.market-chips.fade-right { mask-image: linear-gradient(to right, #000 calc(100% - 96px), transparent calc(100% - 30px)); }
+.market-chips.fade-left { mask-image: linear-gradient(to left, #000 calc(100% - 96px), transparent calc(100% - 30px)); }
+.market-chips.fade-left.fade-right { mask-image: linear-gradient(to right, transparent 30px, #000 96px, #000 calc(100% - 96px), transparent calc(100% - 30px)); }
+.market-arrow { position: absolute; top: 50%; translate: 0 -50%; width: calc(32px * var(--s, 1)); height: calc(32px * var(--s, 1)); background: var(--soft-raised); color: var(--soft-text); }
+.market-arrow.is-right { right: 0; }
+.market-arrow.is-left { left: 0; }
+.market-arrow:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.market-chip { height: calc(36px * var(--s, 1)); padding: 0 calc(15px * var(--s, 1)); gap: calc(7px * var(--s, 1)); font-size: calc(14px * var(--s, 1)); }
+.market-search { height: calc(40px * var(--s, 1)); width: calc(280px * var(--s, 1)); padding: 0 calc(14px * var(--s, 1)); gap: calc(8px * var(--s, 1)); font-size: calc(14px * var(--s, 1)); }
+.market-icon { width: calc(16px * var(--s, 1)); height: calc(16px * var(--s, 1)); }
+.market-section { margin-top: calc(48px * var(--s, 1)); }
+.market-section-head { margin-bottom: calc(16px * var(--s, 1)); }
+.market-section-title { font-size: calc(20px * var(--s, 1)); letter-spacing: -0.01em; }
+.market-count { margin-left: calc(8px * var(--s, 1)); font-size: calc(15px * var(--s, 1)); }
+.market-small { font-size: calc(13.5px * var(--s, 1)); line-height: 1.4; }
+.market-featured { gap: calc(18px * var(--s, 1)); }
+.market-card { border-radius: calc(22px * var(--s, 1)); overflow: hidden; }
+.market-stage { height: calc(200px * var(--s, 1)); }
+.market-card-foot { gap: calc(12px * var(--s, 1)); padding: calc(16px * var(--s, 1)) calc(18px * var(--s, 1)) calc(18px * var(--s, 1)); }
+.market-name { font-size: calc(16.5px * var(--s, 1)); line-height: 1.3; }
+.market-list { column-gap: calc(18px * var(--s, 1)); row-gap: calc(6px * var(--s, 1)); }
+.market-row { gap: calc(16px * var(--s, 1)); padding: calc(18px * var(--s, 1)); border-radius: calc(18px * var(--s, 1)); }
+.market-row .market-add { margin-left: calc(12px * var(--s, 1)); }
+.market-body { margin-top: calc(8px * var(--s, 1)); font-size: calc(14.5px * var(--s, 1)); line-height: 1.5; }
+.market-add { height: calc(34px * var(--s, 1)); min-width: calc(64px * var(--s, 1)); padding: 0 calc(16px * var(--s, 1)); font-size: calc(14px * var(--s, 1)); }
+.market-empty { padding-top: calc(96px * var(--s, 1)); gap: calc(8px * var(--s, 1)); }
+.market-empty-title { font-size: calc(18px * var(--s, 1)); font-weight: var(--font-weight-semibold, 600); }
+.market-empty .market-add { margin-top: calc(12px * var(--s, 1)); }
+:is(.market-chip, .market-add, .market-link):focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+
+/* The welcome of a new install (components/onboarding): one card that fits every window without scrolling. Its rows
+   share the height that is left (`--rows` = how many there are, `--rest` = everything on the page that is no row). */
+.welcome { --pad: 40px; --top: 38px; --foot: 76px; --gap: 28px; --box: 14px; --rest-more: 106px; padding: var(--pad); }
+/* Room for the scroll bar on both sides, so a row that opens never moves the page sideways. */
+.welcome-scroll { padding: 0 30px; scrollbar-gutter: stable both-edges; }
+.welcome-body { padding: var(--top) 0 6px; }
+.welcome-title { margin-bottom: var(--gap); font-size: 28px; line-height: 36px; }
+.welcome-foot { height: var(--foot); }
+.welcome-row { height: var(--row, 50px); }
+.welcome-list { --row: clamp(36px, calc((min(100vh - 2 * var(--pad), 640px) - var(--foot) - var(--top) - var(--gap) - var(--rest, 140px)) / var(--rows, 7)), 50px); }
+.welcome-gap { margin-bottom: var(--box); }
+.welcome-sub { margin: 18px 0 10px; line-height: 21px; }
+.welcome-chat { height: 56px; margin-top: var(--box); }
+.welcome-hello { margin-top: 30px; }
+.welcome-name { height: 74px; font-size: 52px; line-height: 68px; }
+.welcome-themes { margin-top: 34px; }
+.welcome-tiles { margin-top: 28px; }
+.welcome-tile { height: 54px; }
+/* The Heroes' own computer (features/dots/ComputerSetup.tsx); its Heroes page has these sizes too. */
+.welcome-stack { gap: 28px; }
+.welcome-field { min-height: 56px; }
+.welcome-field input { min-height: 54px; }
+.welcome-walk { --walker: 64px; height: 76px; }
+.welcome-step { height: 50px; }
+.welcome-choice, .welcome-home { height: 256px; }
+@media (max-height: 660px) {
+  .welcome { --pad: 16px; --top: 18px; --foot: 60px; --gap: 14px; --box: 10px; --rest-more: 86px; }
+  .welcome-title { font-size: 24px; line-height: 30px; }
+  .welcome-chat, .welcome-tile { height: 46px; }
+  .welcome .welcome-stack { gap: 14px; }
+  .welcome .welcome-field, .welcome .welcome-field input { min-height: 44px; }
+  .welcome .welcome-step { height: 36px; }
+  .welcome .welcome-choice, .welcome .welcome-home { height: 210px; }
+  .welcome-hello { margin-top: 12px; }
+  .welcome-sub { margin: 10px 0 7px; }
+  .welcome-themes, .welcome-tiles { margin-top: 16px; }
+}

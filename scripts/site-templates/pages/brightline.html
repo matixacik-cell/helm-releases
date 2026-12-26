@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Brightline Plumbing &amp; Heating | Columbus, Ohio</title>
+<style>
+  :root {
+    --white: #fdfdfc;
+    --mist: #f1f3f6;
+    --navy: #0b2545;
+    --navy-2: #13355f;
+    --navy-3: #1d4677;
+    --yellow: #ffc72c;
+    --yellow-2: #d9a400;
+    --ink: #0e1726;
+    --ink-2: #47536a;
+    --ink-3: #75809a;
+    --line: #dde2ea;
+    --sans: -apple-system, "SF Pro Display", "Helvetica Neue", Arial, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--white); color: var(--ink); font-family: var(--sans); -webkit-font-smoothing: antialiased; line-height: 1.5; }
+  a { color: inherit; text-decoration: none; }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 0 36px; }
+
+  .topbar { background: var(--navy); color: #d5deeb; font-size: 14px; }
+  .topbar .wrap { height: 40px; display: flex; justify-content: space-between; align-items: center; }
+  .em { display: flex; align-items: center; gap: 8px; font-weight: 700; color: var(--yellow); }
+  .em i { width: 8px; height: 8px; border-radius: 50%; background: var(--yellow); }
+  .topbar b { color: var(--white); }
+
+  nav { border-bottom: 1px solid var(--line); }
+  nav .wrap { height: 74px; display: flex; align-items: center; justify-content: space-between; }
+  .logo { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 20px; letter-spacing: -0.02em; color: var(--navy); line-height: 1.05; }
+  .logo small { display: block; font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-3); font-weight: 700; }
+  .nav-links { display: flex; gap: 28px; font-size: 15px; font-weight: 600; color: var(--ink-2); align-items: center; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; height: 52px; padding: 0 24px; border-radius: 6px; font-weight: 800; font-size: 16px; white-space: nowrap; }
+  .btn-y { background: var(--yellow); color: var(--navy); box-shadow: 0 3px 0 var(--yellow-2); }
+  .btn-n { background: var(--navy); color: var(--white); box-shadow: 0 3px 0 #061529; }
+  .btn-sm { height: 42px; padding: 0 18px; font-size: 15px; }
+
+  /* hero */
+  .hero { background: var(--mist); border-bottom: 1px solid var(--line); }
+  .hero .wrap { display: grid; grid-template-columns: 1.08fr 0.92fr; gap: 40px; align-items: center; padding-top: 48px; padding-bottom: 52px; }
+  h1 { font-size: 62px; line-height: 1.02; letter-spacing: -0.035em; font-weight: 800; color: var(--navy); }
+  h1 mark { background: var(--yellow); color: var(--navy); padding: 0 8px; }
+  .lede { font-size: 19px; color: var(--ink-2); margin-top: 20px; max-width: 29em; }
+  .ctas { display: flex; gap: 12px; margin-top: 30px; }
+  .badges { display: flex; gap: 10px; margin-top: 30px; }
+  .badge { display: flex; align-items: center; gap: 10px; background: var(--white); border: 1px solid var(--line); border-radius: 6px; padding: 10px 14px; font-size: 13px; color: var(--ink-2); line-height: 1.25; }
+  .badge b { display: block; color: var(--navy); font-size: 15px; }
+  .stars { color: var(--yellow-2); letter-spacing: 1px; font-size: 13px; }
+
+  .scene { position: relative; height: 470px; background: var(--navy); border-radius: 10px; overflow: hidden; }
+  .slot { position: absolute; left: 22px; top: 22px; background: var(--white); border-radius: 8px; padding: 14px 16px; box-shadow: 4px 4px 0 var(--yellow); width: 236px; }
+  .slot small { font-size: 12px; font-weight: 700; color: var(--ink-3); text-transform: uppercase; letter-spacing: 0.08em; }
+  .slot b { display: block; font-size: 22px; color: var(--navy); letter-spacing: -0.02em; margin-top: 2px; }
+  .slot p { font-size: 13px; color: var(--ink-2); }
+
+  /* services */
+  section { padding-top: 72px; }
+  h2 { font-size: 40px; letter-spacing: -0.03em; line-height: 1.08; font-weight: 800; color: var(--navy); }
+  .services { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 28px; }
+  .svc { border: 1px solid var(--line); border-radius: 8px; padding: 22px 22px 20px; display: grid; grid-template-columns: 48px 1fr; gap: 16px; background: var(--white); box-shadow: 0 2px 0 var(--line); }
+  .svc .ic { width: 48px; height: 48px; border-radius: 8px; background: var(--mist); display: grid; place-items: center; }
+  .svc.urgent { background: var(--navy); border-color: var(--navy); box-shadow: 0 3px 0 #061529; color: var(--white); }
+  .svc.urgent .ic { background: var(--yellow); }
+  .svc.urgent p { color: #c4d0e1; }
+  .svc.urgent h3 { color: var(--white); }
+  .svc h3 { font-size: 18px; font-weight: 800; letter-spacing: -0.01em; color: var(--navy); }
+  .svc p { font-size: 14.5px; color: var(--ink-2); margin-top: 4px; }
+  .svc .from { display: block; margin-top: 10px; font-size: 13px; font-weight: 700; color: var(--ink-3); }
+  .svc.urgent .from { color: var(--yellow); }
+
+  /* area + steps */
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .area { background: var(--mist); border-radius: 10px; padding: 30px; display: grid; grid-template-columns: 1fr 190px; gap: 20px; border: 1px solid var(--line); }
+  .area p { color: var(--ink-2); font-size: 15px; margin-top: 8px; }
+  .towns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+  .towns span { background: var(--white); border: 1px solid var(--line); border-radius: 4px; padding: 6px 10px; font-size: 14px; font-weight: 600; color: var(--navy); }
+  h3.h { font-size: 26px; font-weight: 800; letter-spacing: -0.02em; color: var(--navy); }
+  .steps { border: 1px solid var(--line); border-radius: 10px; padding: 30px; }
+  .step { display: grid; grid-template-columns: 44px 1fr; gap: 16px; padding: 16px 0; }
+  .step + .step { border-top: 1px solid var(--line); }
+  .step:first-of-type { padding-top: 18px; }
+  .num { width: 44px; height: 44px; border-radius: 50%; background: var(--yellow); color: var(--navy); font-weight: 800; font-size: 18px; display: grid; place-items: center; }
+  .step h4 { font-size: 17px; font-weight: 800; color: var(--navy); }
+  .step p { font-size: 14.5px; color: var(--ink-2); margin-top: 2px; }
+
+  /* reviews */
+  .rv-head { display: flex; align-items: center; gap: 18px; }
+  .score { display: flex; align-items: center; gap: 10px; background: var(--navy); color: var(--white); border-radius: 6px; padding: 8px 14px; font-weight: 800; font-size: 20px; }
+  .score span { color: var(--yellow); font-size: 15px; letter-spacing: 1px; }
+  .score small { font-weight: 500; font-size: 13px; color: #c4d0e1; }
+  .reviews { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 24px; }
+  .rv { border-left: 4px solid var(--yellow); padding: 4px 0 4px 18px; }
+  .rv .stars { font-size: 14px; }
+  .rv blockquote { font-size: 16.5px; color: var(--ink); margin-top: 6px; line-height: 1.45; }
+  .rv cite { display: block; font-style: normal; font-size: 13.5px; color: var(--ink-3); margin-top: 10px; }
+  .rv cite b { color: var(--navy); }
+
+  .finance { margin-top: 64px; background: var(--yellow); }
+  .finance .wrap { display: flex; justify-content: space-between; align-items: center; gap: 24px; padding-top: 28px; padding-bottom: 28px; }
+  .finance h3 { font-size: 26px; font-weight: 800; color: var(--navy); letter-spacing: -0.02em; }
+  .finance p { font-size: 15px; color: #3a3210; margin-top: 2px; }
+
+  footer { background: var(--navy); color: #b9c6d9; font-size: 14px; }
+  footer .wrap { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 32px; padding-top: 36px; padding-bottom: 36px; }
+  footer .logo { color: var(--white); }
+  footer .logo small { color: #8fa1bc; }
+  footer h5 { color: var(--white); font-size: 14px; margin-bottom: 8px; }
+  footer p { margin-top: 4px; }
+  footer .lic { margin-top: 14px; color: #8fa1bc; font-size: 13px; }
+  @media (max-width: 900px) {
+    .hero .wrap, .services, .two, .area, .reviews, footer .wrap { grid-template-columns: 1fr; }
+    .nav-links a:not(.btn) { display: none; }
+    .badges { flex-wrap: wrap; }
+  }
+</style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="wrap">
+      <span class="em"><i></i>24/7 emergency service, no overtime fee</span>
+      <span>Call or text <b>(614) 555-0172</b></span>
+    </div>
+  </div>
+
+  <nav>
+    <div class="wrap">
+      <a class="logo" href="#">
+        <svg width="38" height="38" viewBox="0 0 38 38"><rect width="38" height="38" rx="7" fill="#0b2545"/><path d="M19 7c5 7 9 11.5 9 16a9 9 0 01-18 0c0-4.5 4-9 9-16z" fill="#ffc72c"/><path d="M15 24a4 4 0 004 4" stroke="#0b2545" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>
+        <span>Brightline<small>Plumbing &amp; Heating</small></span>
+      </a>
+      <div class="nav-links">
+        <a href="#services">Services</a>
+        <a href="#area">Service area</a>
+        <a href="#reviews">Reviews</a>
+        <a href="#finance">Financing</a>
+        <a class="btn btn-n btn-sm" href="#">Book online</a>
+      </div>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div class="wrap">
+      <div>
+        <h1>Burst pipe or no heat? We can be there <mark>today.</mark></h1>
+        <p class="lede">Licensed plumbers and HVAC techs across Columbus. Upfront prices before we start, and work guaranteed for a year.</p>
+        <div class="ctas">
+          <a class="btn btn-y" href="tel:6145550172"><svg width="18" height="18" viewBox="0 0 18 18"><path d="M4.5 1.8l2.6 3.4-1.5 2c.9 1.9 2.4 3.4 4.2 4.3l2-1.5 3.4 2.6-1.3 2.6c-.3.6-1 .9-1.6.8C6.8 15 3 11.2 2 5.8c-.1-.6.2-1.3.8-1.6z" fill="#0b2545"/></svg>Call now</a>
+          <a class="btn btn-n" href="#">Book online</a>
+        </div>
+        <div class="badges">
+          <div class="badge"><svg width="22" height="22" viewBox="0 0 22 22"><path d="M11 2l7 3v5c0 5-3 8.5-7 10-4-1.5-7-5-7-10V5z" fill="#0b2545"/><path d="M7.5 11l2.4 2.4 4.6-4.8" stroke="#ffc72c" stroke-width="2" fill="none"/></svg><span><b>Licensed</b>OH PL.48312</span></div>
+          <div class="badge"><svg width="22" height="22" viewBox="0 0 22 22"><rect x="3" y="4" width="16" height="14" rx="2" fill="#0b2545"/><path d="M3 8h16" stroke="#ffc72c" stroke-width="2"/></svg><span><b>Insured</b>$2M liability</span></div>
+          <div class="badge"><span><b>4.9 <span class="stars">★★★★★</span></b>1,284 Google reviews</span></div>
+        </div>
+      </div>
+
+      <div class="scene" aria-hidden="true">
+        <svg width="100%" height="100%" viewBox="0 0 500 470" preserveAspectRatio="xMidYMid slice">
+          <rect x="0" y="340" width="500" height="130" fill="#13355f"/>
+          <path d="M0 340h500" stroke="#1d4677" stroke-width="2"/>
+          <!-- house -->
+          <path d="M300 170l90-70 90 70v170H300z" fill="#1d4677"/>
+          <rect x="330" y="200" width="44" height="44" fill="#ffc72c"/>
+          <rect x="400" y="200" width="44" height="44" fill="#13355f"/>
+          <rect x="380" y="270" width="36" height="70" fill="#0b2545"/>
+          <!-- van -->
+          <g>
+            <path d="M40 220h200c10 0 18 4 24 12l34 46c4 5 6 10 6 16v40c0 6-4 10-10 10H40c-6 0-10-4-10-10V230c0-6 4-10 10-10z" fill="#fdfdfc"/>
+            <path d="M246 236l36 46h-48v-46z" fill="#0b2545"/>
+            <rect x="30" y="292" width="274" height="18" fill="#ffc72c"/>
+            <path d="M70 252c5 7 9 11 9 15a9 9 0 01-18 0c0-4 4-8 9-15z" fill="#0b2545"/>
+            <rect x="90" y="252" width="120" height="10" rx="2" fill="#0b2545"/>
+            <rect x="90" y="268" width="80" height="8" rx="2" fill="#75809a"/>
+            <circle cx="90" cy="344" r="26" fill="#0b2545"/><circle cx="90" cy="344" r="10" fill="#dde2ea"/>
+            <circle cx="250" cy="344" r="26" fill="#0b2545"/><circle cx="250" cy="344" r="10" fill="#dde2ea"/>
+            <rect x="290" y="304" width="16" height="10" rx="2" fill="#ffc72c"/>
+          </g>
+          <!-- pipe -->
+          <path d="M0 410h160v30h120" stroke="#ffc72c" stroke-width="10" fill="none"/>
+          <rect x="150" y="400" width="20" height="20" fill="#d9a400"/>
+          <rect x="270" y="430" width="20" height="20" fill="#d9a400"/>
+        </svg>
+        <div class="slot"><small>Next opening</small><b>Today, 2:30 pm</b><p>Tech: Marcus R., 11 years in</p></div>
+      </div>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <section id="services">
+      <h2>What we fix</h2>
+      <div class="services">
+        <div class="svc urgent"><div class="ic"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M12 3c4 6 7 9 7 12.5a7 7 0 01-14 0C5 12 8 9 12 3z" fill="#0b2545"/></svg></div><div><h3>Emergency leaks</h3><p>Burst pipes, flooding and shut-off valves, any hour.</p><span class="from">On site in about 60 min</span></div></div>
+        <div class="svc"><div class="ic"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M12 3v18M5 7l14 10M19 7L5 17" stroke="#0b2545" stroke-width="2.2" stroke-linecap="round"/></svg></div><div><h3>Furnace repair</h3><p>No heat, short cycling, pilot and igniter problems.</p><span class="from">Diagnostic $89</span></div></div>
+        <div class="svc"><div class="ic"><svg width="24" height="24" viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="18" rx="3" fill="none" stroke="#0b2545" stroke-width="2.2"/><path d="M10 15h4" stroke="#0b2545" stroke-width="2.2"/></svg></div><div><h3>Water heaters</h3><p>Tank and tankless repair, same-day replacement.</p><span class="from">Installs from $1,450</span></div></div>
+        <div class="svc"><div class="ic"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M4 8h16M4 16h16" stroke="#0b2545" stroke-width="2.2"/><circle cx="9" cy="8" r="2.5" fill="#ffc72c" stroke="#0b2545" stroke-width="1.6"/><circle cx="15" cy="16" r="2.5" fill="#ffc72c" stroke="#0b2545" stroke-width="1.6"/></svg></div><div><h3>Drain cleaning</h3><p>Kitchen, tub and main line clogs, camera inspection.</p><span class="from">From $149</span></div></div>
+        <div class="svc"><div class="ic"><svg width="24" height="24" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="12" rx="2" fill="none" stroke="#0b2545" stroke-width="2.2"/><path d="M7 21h10M7 11h10" stroke="#0b2545" stroke-width="2.2"/></svg></div><div><h3>AC and heat pumps</h3><p>Tune-ups, refrigerant leaks, new system quotes.</p><span class="from">Tune-up $119</span></div></div>
+        <div class="svc"><div class="ic"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M4 20V10l8-6 8 6v10z" fill="none" stroke="#0b2545" stroke-width="2.2" stroke-linejoin="round"/><path d="M10 20v-6h4v6" stroke="#0b2545" stroke-width="2.2" fill="none"/></svg></div><div><h3>Remodel plumbing</h3><p>Kitchen and bath rough-ins, fixtures, permits handled.</p><span class="from">Free estimate</span></div></div>
+      </div>
+    </section>
+
+    <section id="area">
+      <div class="two">
+        <div class="area">
+          <div>
+            <h3 class="h">Where we work</h3>
+            <p>Two shops, 14 trucks, and the whole Columbus metro inside a 30-minute drive.</p>
+            <div class="towns"><span>Columbus</span><span>Dublin</span><span>Westerville</span><span>Worthington</span><span>Hilliard</span><span>Grove City</span><span>Gahanna</span><span>Upper Arlington</span><span>Reynoldsburg</span><span>Pickerington</span></div>
+          </div>
+          <svg width="190" height="220" viewBox="0 0 190 220" aria-hidden="true">
+            <circle cx="95" cy="110" r="88" fill="#fdfdfc" stroke="#0b2545" stroke-width="2" stroke-dasharray="6 6"/>
+            <circle cx="95" cy="110" r="50" fill="#dde2ea"/>
+            <path d="M10 120c40-10 70 10 100-4s50-10 70-4" stroke="#75809a" stroke-width="3" fill="none"/>
+            <path d="M95 22v176M18 70l154 80" stroke="#c4cbd6" stroke-width="2"/>
+            <circle cx="95" cy="110" r="12" fill="#ffc72c" stroke="#0b2545" stroke-width="3"/>
+            <circle cx="60" cy="62" r="5" fill="#0b2545"/><circle cx="132" cy="70" r="5" fill="#0b2545"/><circle cx="54" cy="150" r="5" fill="#0b2545"/><circle cx="140" cy="156" r="5" fill="#0b2545"/>
+          </svg>
+        </div>
+        <div class="steps">
+          <h3 class="h">How it works</h3>
+          <div class="step"><div class="num">1</div><div><h4>Call or book a time</h4><p>A real dispatcher answers, day or night. Online booking shows open slots.</p></div></div>
+          <div class="step"><div class="num">2</div><div><h4>Get the price first</h4><p>Your tech diagnoses it and gives a flat price. You approve before any work starts.</p></div></div>
+          <div class="step"><div class="num">3</div><div><h4>Fixed and cleaned up</h4><p>Shoe covers on, mess hauled out, and a 1-year labor guarantee in writing.</p></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="reviews">
+      <div class="rv-head"><h2>Neighbors who called us</h2><div class="score">4.9 <span>★★★★★</span><small>1,284 reviews</small></div></div>
+      <div class="reviews">
+        <div class="rv"><div class="stars">★★★★★</div><blockquote>“Water heater died Sunday night. Kevin had a new one in by 11 am Monday and showed me the old tank’s rusted base.”</blockquote><cite><b>Tanya Brooks</b>, Westerville</cite></div>
+        <div class="rv"><div class="stars">★★★★★</div><blockquote>“They told me the furnace only needed a $40 part when another company quoted a new unit. That earned them a customer.”</blockquote><cite><b>Greg Lindqvist</b>, Upper Arlington</cite></div>
+        <div class="rv"><div class="stars">★★★★★</div><blockquote>“Pipe burst at 2 am in January. Someone picked up on the second ring and the truck was here in 50 minutes.”</blockquote><cite><b>Amina Yusuf</b>, Hilliard</cite></div>
+      </div>
+    </section>
+  </div>
+
+  <div class="finance" id="finance">
+    <div class="wrap">
+      <div>
+        <h3>New furnace or water heater? Pay over time.</h3>
+        <p>0% APR for 18 months on systems over $2,500, with approved credit. Check your rate in two minutes, no impact on your score.</p>
+      </div>
+      <a class="btn btn-n" href="#">Check financing</a>
+    </div>
+  </div>
+
+  <footer>
+    <div class="wrap">
+      <div>
+        <span class="logo"><span>Brightline<small>Plumbing &amp; Heating</small></span></span>
+        <p class="lic">Family owned since 2009. Ohio license PL.48312 and HVAC.31907.</p>
+      </div>
+      <div><h5>Call or text</h5><p>(614) 555-0172</p><p>Dispatch answers 24/7</p></div>
+      <div><h5>Shop</h5><p>2250 Westbelt Dr, Columbus, OH 43228</p><p>Mon to Fri, 7 am to 6 pm</p></div>
+    </div>
+  </footer>
+</body>
+</html>

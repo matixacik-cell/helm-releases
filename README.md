@@ -7,20 +7,14 @@
 
 <h1 align="center">Tinihero</h1>
 
-<h3 align="center">Run the AI models you pick. Let them work on your computer.</h3>
+<h3 align="center">The open source app that runs the AI models you pick, and lets them work on your computer.</h3>
 
 <p align="center">Use DeepSeek, Kimi, GLM, MiniMax or Qwen with your own key. The app is free.</p>
-
-<!-- OPEN SOURCE: switch on the day the code is public
-Put this headline in place of the one above, and fill in the link to the code.
-<h3 align="center">The open source app that runs the AI models you pick.</h3>
-<p align="center"><a href="LINK-TO-THE-CODE">See the code</a></p>
--->
 
 <p align="center">
   <picture>
     <source media="(max-width: 600px)" srcset="assets/hero-phone.webp">
-    <img src="assets/hero.webp" width="1000" alt="Tinihero with a chat on the left and a guesthouse web page on the right. The AI was asked to get the page ready for winter, and the finished page is open.">
+    <img src="assets/hero.webp" width="1000" alt="Tinihero was asked to get a guesthouse’s home page ready for winter. The finished page is open in the app.">
   </picture>
 </p>
 
@@ -47,7 +41,7 @@ DeepSeek, Kimi, GLM, MiniMax and Qwen come first in the list. Paste your own key
 
 ## It uses your computer for you
 
-Tinihero opens your apps, clicks and types, and it is fast. On a Mac it has its own pointer, so yours stays where you left it. It asks before it deletes anything. Press Esc and it stops.
+Tinihero opens your apps, clicks and types, and it is fast. On a Mac it has its own pointer, so yours stays where you left it. Choose Ask for approval, and it asks before it deletes anything. Press Esc and it stops.
 
 <p align="center">
   <picture>
@@ -56,14 +50,14 @@ Tinihero opens your apps, clicks and types, and it is fast. On a Mac it has its 
   </picture>
 </p>
 
-## Give the small jobs to Dots
+## Give the small jobs to Heroes
 
-A Dot is a helper with one job. It works to a schedule, and can watch a website, an inbox or a GitHub project. It always asks before it sends an email. Dots work while your computer is on and Tinihero is open.
+A Hero is a helper with one job. It remembers what you tell it, works to a schedule, and can watch a website, an inbox or a GitHub project. It asks before it sends an email. Heroes work while your computer is on and Tinihero is open.
 
 <p align="center">
   <picture>
-    <source media="(max-width: 600px)" srcset="assets/dots-phone.webp">
-    <img src="assets/dots.webp" width="1000" alt="A Dot named Iris read the inbox at 8:00 and wrote a reply. It asks before it sends the email.">
+    <source media="(max-width: 600px)" srcset="assets/heroes-phone.webp">
+    <img src="assets/heroes.webp" width="680" alt="A Hero called Iris answers booking emails. It read the inbox at 8:00 and asks for a yes before it sends a reply.">
   </picture>
 </p>
 
@@ -120,5 +114,30 @@ You need 64-bit Windows. To use a Claude plan there, install [Git for Windows](h
 ## What it costs
 
 The app is free. You pay the company that makes your model, at its own price. Tinihero adds nothing on top.
+
+## Run from source
+
+Install Node.js 26 and Git. On a Mac, install the Xcode command line tools. On Windows, use the Visual Studio build tools for C++.
+
+```sh
+npm ci
+npm run dev
+```
+
+Connect your AI provider in Settings. The provider can receive your messages and the files your AI reads. Use a project you trust.
+
+## Build and check
+
+```sh
+npm run typecheck
+npm run build
+npm test
+```
+
+The build goes in `out/`. To build the optional native tools, install Rust and run `npm run native:build`.
+
+## Licence
+
+Tinihero uses the [Apache License 2.0](LICENSE). See [third-party notices](THIRD_PARTY_NOTICES.md) for libraries, icons and skills.
 
 <sub>Photos from Unsplash by Tyssul Patel, Paul Earle, Tanvi Malik, Ales Krivec and Greg Shield. The app pictures are captures of Tinihero with made-up names.</sub>

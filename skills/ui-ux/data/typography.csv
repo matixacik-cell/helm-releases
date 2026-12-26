@@ -1,0 +1,4 @@
+Font Pairing Name,Heading Font,Body Font,Best For,Notes
+Reader,Georgia,system-ui,Books and long articles,Keep lines near 65 characters
+Numbers,system-ui,system-ui,Charts and tables,Use tabular numbers to align values by column
+Guide,system-ui,Georgia,Essays and editorial pages,Use a regular weight for paragraphs and bold headings

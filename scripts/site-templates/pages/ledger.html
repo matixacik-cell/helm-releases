@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ledger, Overview</title>
+<style>
+  :root {
+    --bg: #f2f3f5;
+    --card: #ffffff;
+    --line: #e2e4e9;
+    --line-2: #eef0f3;
+    --ink: #16181d;
+    --ink-2: #545a66;
+    --ink-3: #8a909c;
+    --teal: #0e8a8a;
+    --teal-soft: #dff1f0;
+    --amber: #d98a1c;
+    --amber-soft: #fbefdb;
+    --red: #c8462f;
+    --green: #17804f;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg); color: var(--ink);
+    font-family: -apple-system, "SF Pro Text", "SF Pro Display", "Helvetica Neue", Arial, sans-serif;
+    font-size: 14px; line-height: 1.45; -webkit-font-smoothing: antialiased;
+  }
+  .num { font-variant-numeric: tabular-nums; }
+  .app { display: grid; grid-template-columns: 232px 1fr; min-height: 1600px; }
+
+  /* sidebar */
+  aside { background: var(--card); border-right: 1px solid var(--line); padding: 18px 14px; display: flex; flex-direction: column; }
+  .logo { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 17px; letter-spacing: -0.01em; padding: 4px 8px 18px; }
+  .logo .m { width: 26px; height: 26px; border-radius: 7px; background: var(--ink); display: grid; place-items: center; }
+  .store { border: 1px solid var(--line); border-radius: 9px; padding: 9px 10px; display: flex; align-items: center; gap: 10px; margin-bottom: 18px; box-shadow: 0 1px 0 var(--line); }
+  .store .av { width: 28px; height: 28px; border-radius: 7px; background: var(--amber-soft); color: #8a5208; display: grid; place-items: center; font-weight: 700; font-size: 12px; }
+  .store b { display: block; font-size: 13px; }
+  .store span { font-size: 12px; color: var(--ink-3); }
+  .navlbl { font-size: 11.5px; color: var(--ink-3); padding: 12px 10px 6px; font-weight: 600; }
+  .nav a { display: flex; align-items: center; gap: 11px; padding: 8px 10px; border-radius: 8px; color: var(--ink-2); font-weight: 500; text-decoration: none; margin-bottom: 1px; }
+  .nav a.on { background: var(--bg); color: var(--ink); font-weight: 600; box-shadow: inset 0 0 0 1px var(--line); }
+  .nav a .badge { margin-left: auto; background: var(--teal-soft); color: var(--teal); font-size: 11.5px; font-weight: 700; border-radius: 999px; padding: 1px 8px; }
+  .nav svg { flex: none; }
+  .side-foot { margin-top: auto; border-top: 1px solid var(--line); padding-top: 14px; display: flex; align-items: center; gap: 10px; }
+  .side-foot .av { width: 30px; height: 30px; border-radius: 50%; background: #2c3e50; color: #fff; display: grid; place-items: center; font-size: 12px; font-weight: 600; }
+  .side-foot b { display: block; font-size: 13px; }
+  .side-foot span { color: var(--ink-3); font-size: 12px; }
+
+  /* main */
+  main { padding: 0 28px 40px; }
+  .top { height: 68px; display: flex; align-items: center; gap: 12px; border-bottom: 1px solid var(--line); margin: 0 -28px 24px; padding: 0 28px; background: var(--card); }
+  .top h1 { font-size: 19px; letter-spacing: -0.015em; margin-right: auto; }
+  .search { width: 280px; display: flex; align-items: center; gap: 8px; border: 1px solid var(--line); background: var(--bg); border-radius: 8px; padding: 8px 10px; color: var(--ink-3); }
+  .search kbd { margin-left: auto; font-family: ui-monospace, "SF Mono", monospace; font-size: 11px; border: 1px solid var(--line); background: #fff; border-radius: 4px; padding: 0 5px; color: var(--ink-3); }
+  .pill { display: flex; align-items: center; gap: 8px; border: 1px solid var(--line); background: #fff; border-radius: 8px; padding: 8px 12px; font-weight: 500; box-shadow: 0 1px 0 var(--line); }
+  .pill span { color: var(--ink-3); }
+  .btn { background: var(--ink); color: #fff; border-radius: 8px; padding: 8px 14px; font-weight: 600; box-shadow: 0 1px 0 #000; }
+
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 1px 0 rgba(22,24,29,.04); }
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  .kpi { padding: 16px 18px 14px; }
+  .kpi .l { color: var(--ink-2); font-weight: 500; display: flex; justify-content: space-between; }
+  .kpi .v { font-size: 27px; font-weight: 650; letter-spacing: -0.025em; margin-top: 6px; }
+  .kpi .row { display: flex; align-items: end; justify-content: space-between; margin-top: 4px; }
+  .chg { font-size: 12.5px; font-weight: 600; border-radius: 6px; padding: 2px 7px; }
+  .up { color: var(--green); background: #e3f3ea; }
+  .down { color: var(--red); background: #fbe7e3; }
+  .muted { color: var(--ink-3); font-size: 12.5px; }
+
+  .chart { margin-top: 16px; display: grid; grid-template-columns: 1fr 220px; }
+  .chart .plot { padding: 18px 20px 14px; border-right: 1px solid var(--line); }
+  .ch-head { display: flex; align-items: center; gap: 16px; }
+  .ch-head h2 { font-size: 15px; letter-spacing: -0.01em; margin-right: auto; }
+  .lg { display: flex; align-items: center; gap: 6px; color: var(--ink-2); font-size: 12.5px; }
+  .lg i { width: 14px; height: 3px; border-radius: 2px; display: inline-block; }
+  .seg { display: flex; background: var(--bg); border: 1px solid var(--line); border-radius: 7px; padding: 2px; }
+  .seg span { padding: 3px 10px; font-size: 12.5px; color: var(--ink-2); border-radius: 5px; }
+  .seg span.on { background: #fff; color: var(--ink); font-weight: 600; box-shadow: 0 1px 0 var(--line); }
+  .sum { padding: 18px 20px; }
+  .sum div { padding: 11px 0; border-bottom: 1px solid var(--line-2); }
+  .sum div:last-child { border-bottom: 0; }
+  .sum span { display: block; color: var(--ink-3); font-size: 12.5px; }
+  .sum b { font-size: 18px; letter-spacing: -0.02em; font-weight: 600; }
+
+  .two { display: grid; grid-template-columns: 1.45fr 1fr; gap: 16px; margin-top: 16px; }
+  .card-h { display: flex; align-items: center; justify-content: space-between; padding: 16px 18px 12px; }
+  .card-h h2 { font-size: 15px; letter-spacing: -0.01em; }
+  .card-h a { color: var(--teal); font-weight: 600; font-size: 13px; text-decoration: none; }
+  table { width: 100%; border-collapse: collapse; }
+  th { text-align: left; font-size: 12px; color: var(--ink-3); font-weight: 600; padding: 8px 18px; background: #fafbfc; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  td { padding: 11px 18px; border-bottom: 1px solid var(--line-2); }
+  tr:last-child td { border-bottom: 0; }
+  th.r, td.r { text-align: right; }
+  .prod { display: flex; align-items: center; gap: 11px; }
+  .prod i { width: 34px; height: 34px; border-radius: 8px; display: block; border: 1px solid var(--line); position: relative; }
+  .prod i::after { content: ""; position: absolute; left: 11px; top: 7px; width: 10px; height: 18px; border-radius: 3px 3px 2px 2px; background: rgba(22,24,29,.18); }
+  .prod b { display: block; font-weight: 600; }
+  .prod span { color: var(--ink-3); font-size: 12.5px; }
+  .meter { display: inline-block; width: 64px; height: 6px; border-radius: 3px; background: var(--teal); vertical-align: middle; margin-right: 8px; }
+
+  .chan { padding: 4px 18px 18px; }
+  .bar { display: grid; grid-template-columns: 96px 1fr 70px; align-items: center; gap: 12px; padding: 9px 0; }
+  .bar .n { color: var(--ink-2); font-weight: 500; }
+  .bar .t { height: 22px; display: flex; gap: 2px; }
+  .bar .t span { height: 100%; border-radius: 4px; }
+  .bar .v { text-align: right; font-weight: 600; }
+  .chan .foot { display: flex; gap: 16px; margin-top: 10px; padding-top: 12px; border-top: 1px solid var(--line-2); }
+
+  .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 16px; }
+  .stats div { background: #fafbfc; border: 1px solid var(--line); border-radius: 9px; padding: 10px 12px; }
+  .stats span { display: block; color: var(--ink-3); font-size: 12px; }
+  .stats b { font-size: 18px; letter-spacing: -0.02em; font-weight: 600; }
+  .status { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 600; border-radius: 6px; padding: 2px 8px; }
+  .s-paid { background: var(--teal-soft); color: #0a6767; }
+  .s-ful { background: #e3f3ea; color: var(--green); }
+  .s-pend { background: var(--amber-soft); color: #8a5208; }
+  .s-ref { background: #fbe7e3; color: var(--red); }
+  .cust { display: flex; align-items: center; gap: 10px; }
+  .cust i { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-size: 11px; font-weight: 700; color: #fff; }
+  .mono { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 12.5px; }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside>
+    <div class="logo"><span class="m"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M3 2v10h8"/><path d="M6 8l2-2 3 3"/></svg></span>Ledger</div>
+    <div class="store"><span class="av">FC</span><div><b>Fernwood Candle Co.</b><span>fernwoodcandle.com</span></div></div>
+    <div class="nav">
+      <a class="on"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="1"/><rect x="2" y="9" width="5" height="5" rx="1"/><rect x="9" y="9" width="5" height="5" rx="1"/></svg>Overview</a>
+      <a><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2.5 3h11l-1 8h-9z"/><circle cx="5" cy="13.5" r="1"/><circle cx="11" cy="13.5" r="1"/></svg>Orders<span class="badge">12</span></a>
+      <a><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M8 1.5l6 3v7l-6 3-6-3v-7z"/><path d="M2 4.5l6 3 6-3M8 7.5v7"/></svg>Products</a>
+      <a><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="8" cy="5.5" r="2.8"/><path d="M2.5 14c.8-3 3-4.3 5.5-4.3s4.7 1.3 5.5 4.3"/></svg>Customers</a>
+      <a><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 8.5V2.5h6l6 6-6 6z"/><circle cx="5.5" cy="5.5" r="1"/></svg>Discounts</a>
+      <div class="navlbl">Reports</div>
+      <a><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 14h12M4 11V7M8 11V3M12 11V8"/></svg>Analytics</a>
+      <a><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="1.5" y="3.5" width="13" height="9" rx="1.5"/><path d="M1.5 6.5h13"/></svg>Payouts</a>
+      <a><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 2.5h7l3 3v8H3z"/><path d="M5.5 8h5M5.5 11h5"/></svg>Taxes</a>
+      <div class="navlbl">Store</div>
+      <a><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="8" cy="8" r="2.2"/><path d="M8 1.5v2M8 12.5v2M1.5 8h2M12.5 8h2M3.4 3.4l1.4 1.4M11.2 11.2l1.4 1.4M3.4 12.6l1.4-1.4M11.2 4.8l1.4-1.4"/></svg>Settings</a>
+    </div>
+    <div class="side-foot"><span class="av">JH</span><div><b>June Halvorsen</b><span>Owner</span></div></div>
+  </aside>
+
+  <main>
+    <div class="top">
+      <h1>Overview</h1>
+      <div class="search"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="6" cy="6" r="4.2"/><path d="M9.2 9.2L12.5 12.5"/></svg>Search orders, products<kbd>⌘K</kbd></div>
+      <div class="pill"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1.5" y="2.5" width="11" height="10" rx="1.5"/><path d="M1.5 5.5h11M4.5 1v3M9.5 1v3"/></svg>Oct 8 to Nov 6, 2026 <span>vs prior 30 days</span></div>
+      <div class="btn">Export</div>
+    </div>
+
+    <div class="kpis">
+      <div class="card kpi"><div class="l">Revenue <span class="muted">Net</span></div><div class="v num">$48,213</div>
+        <div class="row"><span class="chg up">+14.2%</span><svg width="96" height="30" data-spark="20,22,21,25,24,27,26,30,29,33,32,36" data-color="#0e8a8a"></svg></div></div>
+      <div class="card kpi"><div class="l">Orders <span class="muted">Paid</span></div><div class="v num">1,284</div>
+        <div class="row"><span class="chg up">+9.6%</span><svg width="96" height="30" data-spark="40,38,42,45,41,47,49,46,52,50,55,57" data-color="#0e8a8a"></svg></div></div>
+      <div class="card kpi"><div class="l">Average order <span class="muted">AOV</span></div><div class="v num">$37.55</div>
+        <div class="row"><span class="chg up">+4.1%</span><svg width="96" height="30" data-spark="34,35,34,36,35,35,37,36,37,38,37,38" data-color="#d98a1c"></svg></div></div>
+      <div class="card kpi"><div class="l">Refund rate <span class="muted">Orders</span></div><div class="v num">2.3%</div>
+        <div class="row"><span class="chg down">+0.4 pts</span><svg width="96" height="30" data-spark="1.8,1.9,1.7,2.0,1.9,2.1,2.0,2.2,2.1,2.4,2.2,2.3" data-color="#c8462f"></svg></div></div>
+    </div>
+
+    <div class="card chart">
+      <div class="plot">
+        <div class="ch-head">
+          <h2>Revenue over time</h2>
+          <span class="lg"><i style="background:#0e8a8a"></i>This period</span>
+          <span class="lg"><i style="background:#b9bec8"></i>Prior period</span>
+          <div class="seg"><span>Hourly</span><span class="on">Daily</span><span>Weekly</span></div>
+        </div>
+        <svg id="rev" width="720" height="300" style="display:block;margin-top:14px"></svg>
+      </div>
+      <div class="sum">
+        <div><span>Gross sales</span><b class="num">$52,940</b></div>
+        <div><span>Discounts</span><b class="num">-$2,611</b></div>
+        <div><span>Returns</span><b class="num">-$1,108</b></div>
+        <div><span>Shipping collected</span><b class="num">$3,876</b></div>
+        <div><span>Net revenue</span><b class="num" style="color:#0e8a8a">$48,213</b></div>
+      </div>
+    </div>
+
+    <div class="two">
+      <div class="card">
+        <div class="card-h"><h2>Top products</h2><a>View all</a></div>
+        <table>
+          <thead><tr><th>Product</th><th class="r">Units</th><th>Share</th><th class="r">Revenue</th></tr></thead>
+          <tbody class="num">
+            <tr><td><div class="prod"><i style="background:#e7efe4"></i><div><b>Cedar &amp; Smoke, 8 oz</b><span>Soy candle</span></div></div></td><td class="r">412</td><td><span class="meter" style="width:64px"></span>24%</td><td class="r">$11,124</td></tr>
+            <tr><td><div class="prod"><i style="background:#fbefdb"></i><div><b>Orchard Fig, 8 oz</b><span>Soy candle</span></div></div></td><td class="r">338</td><td><span class="meter" style="width:52px"></span>19%</td><td class="r">$9,126</td></tr>
+            <tr><td><div class="prod"><i style="background:#e6eef6"></i><div><b>Sea Salt Linen Mist</b><span>Room spray</span></div></div></td><td class="r">296</td><td><span class="meter" style="width:38px"></span>13%</td><td class="r">$5,624</td></tr>
+            <tr><td><div class="prod"><i style="background:#f1e6e3"></i><div><b>Winter Cabin Gift Set</b><span>Bundle of 3</span></div></div></td><td class="r">87</td><td><span class="meter" style="width:30px"></span>11%</td><td class="r">$5,133</td></tr>
+            <tr><td><div class="prod"><i style="background:#eceae4"></i><div><b>Brass Wick Trimmer</b><span>Accessory</span></div></div></td><td class="r">164</td><td><span class="meter" style="width:14px"></span>5%</td><td class="r">$2,460</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="card">
+        <div class="card-h"><h2>Sales by channel</h2><a>Details</a></div>
+        <div class="chan num">
+          <div class="bar"><span class="n">Online store</span><div class="t"><span style="width:62%;background:#0e8a8a"></span><span style="width:12%;background:#7cc3c1"></span></div><span class="v">$24,880</span></div>
+          <div class="bar"><span class="n">Etsy</span><div class="t"><span style="width:28%;background:#0e8a8a"></span><span style="width:6%;background:#7cc3c1"></span></div><span class="v">$9,412</span></div>
+          <div class="bar"><span class="n">Wholesale</span><div class="t"><span style="width:22%;background:#d98a1c"></span></div><span class="v">$6,950</span></div>
+          <div class="bar"><span class="n">Instagram</span><div class="t"><span style="width:12%;background:#0e8a8a"></span><span style="width:4%;background:#7cc3c1"></span></div><span class="v">$4,027</span></div>
+          <div class="bar"><span class="n">Market stall</span><div class="t"><span style="width:9%;background:#d98a1c"></span></div><span class="v">$2,944</span></div>
+          <div class="foot">
+            <span class="lg"><i style="background:#0e8a8a;height:10px;width:10px"></i>New customers</span>
+            <span class="lg"><i style="background:#7cc3c1;height:10px;width:10px"></i>Returning</span>
+            <span class="lg"><i style="background:#d98a1c;height:10px;width:10px"></i>In person</span>
+          </div>
+          <div class="stats">
+            <div><span>Repeat customers</span><b>34.8%</b></div>
+            <div><span>Avg. ship time</span><b>1.6 days</b></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:16px">
+      <div class="card-h"><h2>Recent orders</h2><a>All 1,284 orders</a></div>
+      <table>
+        <thead><tr><th>Order</th><th>Customer</th><th>Items</th><th>Channel</th><th>Status</th><th>Placed</th><th class="r">Total</th></tr></thead>
+        <tbody class="num">
+          <tr><td class="mono">#4821</td><td><div class="cust"><i style="background:#0e8a8a">MR</i>Maya Ruiz</div></td><td>Cedar &amp; Smoke x2</td><td>Online store</td><td><span class="status s-paid">Paid</span></td><td>Today, 10:42 am</td><td class="r">$54.00</td></tr>
+          <tr><td class="mono">#4820</td><td><div class="cust"><i style="background:#d98a1c">TB</i>Tom Brennan</div></td><td>Winter Cabin Gift Set</td><td>Etsy</td><td><span class="status s-pend">Unfulfilled</span></td><td>Today, 9:17 am</td><td class="r">$59.00</td></tr>
+          <tr><td class="mono">#4819</td><td><div class="cust"><i style="background:#3d5a80">AK</i>Aiko Kimura</div></td><td>Orchard Fig, Linen Mist</td><td>Online store</td><td><span class="status s-ful">Fulfilled</span></td><td>Today, 8:03 am</td><td class="r">$46.00</td></tr>
+          <tr><td class="mono">#4818</td><td><div class="cust"><i style="background:#6b705c">GP</i>Green Porch Market</div></td><td>Wholesale case, 24 units</td><td>Wholesale</td><td><span class="status s-pend">Invoice sent</span></td><td>Yesterday</td><td class="r">$432.00</td></tr>
+          <tr><td class="mono">#4817</td><td><div class="cust"><i style="background:#9c4a3c">DO</i>Dev Okafor</div></td><td>Brass Wick Trimmer</td><td>Instagram</td><td><span class="status s-ref">Refunded</span></td><td>Yesterday</td><td class="r">$15.00</td></tr>
+          <tr><td class="mono">#4816</td><td><div class="cust"><i style="background:#0e8a8a">LS</i>Laura Steiner</div></td><td>Cedar &amp; Smoke, 16 oz</td><td>Online store</td><td><span class="status s-ful">Fulfilled</span></td><td>Nov 5</td><td class="r">$42.00</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </main>
+</div>
+
+<script>
+  // sparklines
+  document.querySelectorAll('svg[data-spark]').forEach(function (s) {
+    var d = s.dataset.spark.split(',').map(Number), w = 96, h = 30, p = 3;
+    var mn = Math.min.apply(null, d), mx = Math.max.apply(null, d);
+    var pts = d.map(function (v, i) { return [p + i * (w - 2 * p) / (d.length - 1), h - p - (v - mn) / (mx - mn) * (h - 2 * p)]; });
+    var line = pts.map(function (q, i) { return (i ? 'L' : 'M') + q[0].toFixed(1) + ' ' + q[1].toFixed(1); }).join(' ');
+    var area = line + ' L' + pts[pts.length - 1][0] + ' ' + h + ' L' + p + ' ' + h + ' Z';
+    var c = s.dataset.color, last = pts[pts.length - 1];
+    s.innerHTML = '<path d="' + area + '" fill="' + c + '" fill-opacity=".12"/><path d="' + line + '" fill="none" stroke="' + c + '" stroke-width="1.8" stroke-linejoin="round"/><circle cx="' + last[0] + '" cy="' + last[1] + '" r="2.6" fill="' + c + '"/>';
+  });
+
+  // revenue chart
+  (function () {
+    var cur = [1310,1180,1420,1390,1560,1880,1720,1350,1290,1460,1510,1640,2020,1910,1480,1420,1570,1690,1720,2160,2050,1610,1580,1700,1790,1840,2310,2240,1760,1830];
+    var prev = [1120,1050,1240,1190,1310,1560,1480,1150,1100,1260,1300,1380,1700,1620,1290,1250,1330,1410,1460,1790,1700,1380,1340,1420,1470,1520,1880,1810,1450,1490];
+    var W = 720, H = 300, L = 48, R = 8, T = 10, B = 28, max = 2500;
+    var x = function (i) { return L + i * (W - L - R) / (cur.length - 1); };
+    var y = function (v) { return T + (1 - v / max) * (H - T - B); };
+    var g = '';
+    [0, 500, 1000, 1500, 2000, 2500].forEach(function (v) {
+      g += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y(v) + '" y2="' + y(v) + '" stroke="#eef0f3"/>';
+      g += '<text x="' + (L - 10) + '" y="' + (y(v) + 4) + '" text-anchor="end" font-size="11" fill="#8a909c">' + (v ? '$' + (v / 1000) + 'k' : '$0') + '</text>';
+    });
+    ['Oct 8', 'Oct 15', 'Oct 22', 'Oct 29', 'Nov 5'].forEach(function (t, k) {
+      g += '<text x="' + x(k * 7) + '" y="' + (H - 8) + '" text-anchor="middle" font-size="11" fill="#8a909c">' + t + '</text>';
+    });
+    var path = function (a) { return a.map(function (v, i) { return (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(v).toFixed(1); }).join(' '); };
+    var c = path(cur);
+    g += '<path d="' + c + ' L' + x(cur.length - 1) + ' ' + y(0) + ' L' + L + ' ' + y(0) + ' Z" fill="#0e8a8a" fill-opacity=".09"/>';
+    g += '<path d="' + path(prev) + '" fill="none" stroke="#b9bec8" stroke-width="1.6" stroke-dasharray="4 4"/>';
+    g += '<path d="' + c + '" fill="none" stroke="#0e8a8a" stroke-width="2.2" stroke-linejoin="round"/>';
+    var k = 26, px = x(k), py = y(cur[k]);
+    g += '<line x1="' + px + '" x2="' + px + '" y1="' + T + '" y2="' + y(0) + '" stroke="#16181d" stroke-opacity=".25" stroke-dasharray="3 3"/>';
+    g += '<circle cx="' + px + '" cy="' + py + '" r="5" fill="#fff" stroke="#0e8a8a" stroke-width="2.4"/>';
+    var bx = px - 172, by = py - 18;
+    g += '<rect x="' + bx + '" y="' + by + '" width="156" height="62" rx="8" fill="#16181d"/>';
+    g += '<text x="' + (bx + 12) + '" y="' + (by + 20) + '" font-size="11.5" fill="#a5abb6">Tue, Nov 3</text>';
+    g += '<text x="' + (bx + 12) + '" y="' + (by + 40) + '" font-size="15" font-weight="600" fill="#ffffff">$2,310</text>';
+    g += '<text x="' + (bx + 12) + '" y="' + (by + 54) + '" font-size="11" fill="#7cc3c1">+22.9% vs prior</text>';
+    document.getElementById('rev').innerHTML = g;
+  })();
+</script>
+</body>
+</html>

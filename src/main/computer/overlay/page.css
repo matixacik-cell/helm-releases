@@ -1,0 +1,44 @@
+.helm-note {
+  position:absolute; box-sizing:border-box; color:#08090b; background:rgba(255,255,255,.965);
+  font:400 29px/1.23 system-ui; letter-spacing:-.028em; border-radius:28px; padding:14px 22px;
+  box-shadow:0 2px 6px #10192c12,0 11px 32px #0f172a24,0 26px 65px #0f172a12;
+  overflow-wrap:anywhere; width:max-content; text-wrap:wrap; font-variant-numeric:tabular-nums;
+}
+.helm-note .caret { position:absolute; width:.86em; height:.86em; border-radius:50%; transform:translateY(-50%) }
+.helm-note.card {
+  padding:26px 29px; width:506px; font-size:17px; line-height:1.38;
+  letter-spacing:-.014em; border-radius:29px; background:#fff;
+  box-shadow:0 2px 5px #0719340d,0 12px 30px #07193420,0 34px 74px #0719342b;
+}
+.helm-note h2 { font-size:26px; font-weight:620; letter-spacing:-.035em; margin:0; line-height:1.2 }
+.helm-note p { margin:6px 0 0; color:#565b65; text-wrap:pretty }
+.helm-note table { border-collapse:collapse; width:100%; margin-top:17px; table-layout:auto }
+.helm-note :is(th,td) { text-align:right; padding:9px 0 9px 14px; vertical-align:top }
+.helm-note th { font-weight:500; color:#636976; font-size:14px }
+.helm-note :is(th,td):first-child { text-align:left; padding-left:0 }
+.helm-note tr+tr td { border-top:1px solid #111b3011 }
+.helm-note .line { display:flex; gap:13px; align-items:baseline; margin-top:18px }
+.helm-note b { min-width:26px; color:white; border-radius:18px; font:600 15px/26px system-ui; text-align:center }
+.helm-note img { display:block; width:100%; height:240px; object-fit:contain; margin-top:16px; border-radius:15px }
+.helm-note svg { display:block; width:100%; margin-top:11px; overflow:visible }
+.helm-note .legend { display:flex; gap:12px; flex-wrap:wrap; margin-top:12px; font-size:14px; font-weight:540 }
+.helm-stroke { position:absolute; top:0; left:0; width:100%; height:100%; overflow:visible; filter:drop-shadow(0 1px 2px #fff9) }
+.helm-note:is(.label,.note) {
+  z-index:1; display:flex; align-items:center; gap:7px; padding:7px 13px;
+  font:570 15px/1.26 system-ui; letter-spacing:-.016em; border-radius:18px;
+  box-shadow:0 1px 3px #0f172a24,0 6px 18px #0f172a21;
+}
+.helm-note:is(.label,.note)::before {
+  content:""; flex:none; width:8px; height:8px; border-radius:50%; background:var(--blue);
+}
+.helm-note.note { font-size:21px; font-weight:480; padding:14px 19px; gap:12px; border-radius:23px }
+.helm-shade { position:absolute; inset:0; width:100%; height:100%; z-index:-1; pointer-events:none }
+.helm-note.badge {
+  padding:0; width:30px; border-radius:50%; font:600 16px/30px system-ui; text-align:center;
+  color:white; background:var(--blue); z-index:1;
+}
+.helm-note:is(.banner,.timer) {
+  font-size:42px; font-weight:620; text-align:center; z-index:1; text-wrap:balance;
+}
+.helm-note.timer { color:var(--blue); font-variant-numeric:tabular-nums }
+.helm-note.note { white-space:pre-wrap }

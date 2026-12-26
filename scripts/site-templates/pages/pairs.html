@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pairs | A memory game</title>
+<style>
+  :root {
+    --cream: #f6eed9;
+    --paper: #fffaee;
+    --ink: #1f2433;
+    --ink-soft: #4a4f5e;
+    --tomato: #e0533a;
+    --mustard: #eeac2a;
+    --teal: #1d8a84;
+    --teal-dark: #136460;
+    --line: #e2d6b8;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--cream); color: var(--ink);
+    font: 16px/1.5 ui-rounded, "SF Pro Rounded", -apple-system, system-ui, sans-serif;
+    min-width: 1280px; -webkit-font-smoothing: antialiased;
+  }
+  svg { display: block; }
+  .num { font-variant-numeric: tabular-nums; }
+  .page { width: 1160px; margin: 0 auto; }
+
+  /* nav */
+  nav.top { height: 76px; display: flex; align-items: center; gap: 30px; }
+  .logo { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 22px; letter-spacing: -0.02em; }
+  .links { display: flex; gap: 24px; font-weight: 600; font-size: 15px; color: var(--ink-soft); }
+  .links a { color: inherit; text-decoration: none; }
+  .links a.on { color: var(--ink); box-shadow: inset 0 -3px 0 var(--mustard); padding-bottom: 2px; }
+  .player { margin-left: auto; display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 14px; background: var(--paper); border: 2px solid var(--ink); border-radius: 999px; padding: 4px 14px 4px 4px; box-shadow: 0 3px 0 var(--ink); }
+  .player i { width: 28px; height: 28px; border-radius: 50%; background: var(--tomato); color: #fff; display: grid; place-items: center; font-style: normal; font-size: 12px; }
+
+  /* game */
+  .game { display: grid; grid-template-columns: 420px 1fr; gap: 56px; padding-top: 26px; align-items: start; }
+  .intro h1 { font-size: 76px; line-height: 0.95; letter-spacing: -0.04em; font-weight: 800; }
+  .intro h1 span { color: var(--tomato); }
+  .intro p { margin-top: 16px; font-size: 18px; color: var(--ink-soft); max-width: 34ch; }
+
+  .stats { margin-top: 30px; display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  .stat { background: var(--paper); border: 2px solid var(--ink); border-radius: 16px; padding: 12px 16px; box-shadow: 0 4px 0 var(--ink); }
+  .stat span { font-size: 13px; font-weight: 700; color: var(--ink-soft); }
+  .stat b { display: block; font-size: 32px; letter-spacing: -0.02em; line-height: 1.1; font-weight: 800; }
+  .stat.best { background: var(--mustard); }
+  .stat.best span { color: var(--ink); }
+
+  .controls { margin-top: 24px; display: flex; gap: 12px; align-items: center; }
+  .toggle { display: flex; background: var(--paper); border: 2px solid var(--ink); border-radius: 999px; padding: 3px; }
+  .toggle button { border: 0; background: transparent; font: 700 15px ui-rounded, "SF Pro Rounded", system-ui, sans-serif; color: var(--ink-soft); padding: 8px 18px; border-radius: 999px; cursor: pointer; }
+  .toggle button.on { background: var(--ink); color: var(--paper); }
+  .restart { border: 2px solid var(--ink); background: var(--tomato); color: #fff; font: 800 15px ui-rounded, "SF Pro Rounded", system-ui, sans-serif; padding: 11px 20px; border-radius: 999px; box-shadow: 0 4px 0 var(--ink); display: flex; align-items: center; gap: 8px; cursor: pointer; }
+  .restart:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--ink); }
+
+  .board-wrap { background: var(--ink); border-radius: 28px; padding: 26px; box-shadow: 8px 8px 0 var(--mustard); }
+  .board-head { display: flex; align-items: center; color: var(--cream); font-weight: 700; font-size: 14px; margin-bottom: 18px; gap: 10px; }
+  .board-head .progress { display: flex; gap: 5px; }
+  .board-head .progress i { width: 22px; height: 8px; border-radius: 4px; background: #3a4052; }
+  .board-head .progress i.got { background: var(--mustard); }
+  .board-head .tip { margin-left: auto; color: #b9bccb; font-weight: 600; }
+  .board { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+  .card { aspect-ratio: 1; border-radius: 18px; position: relative; cursor: pointer; border: 0; padding: 0; background: none; }
+  .card .face, .card .back { position: absolute; inset: 0; border-radius: 18px; display: grid; place-items: center; }
+  .card .back {
+    background-color: var(--teal);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' viewBox='0 0 22 22'%3E%3Cpath d='M11 5 L14 11 L11 17 L8 11 Z' fill='%23f6eed9' fill-opacity='0.22'/%3E%3C/svg%3E");
+    box-shadow: 0 5px 0 var(--teal-dark), inset 0 0 0 6px var(--teal), inset 0 0 0 8px rgba(246,238,217,0.55);
+  }
+  .card .back .ring { width: 38%; height: 38%; border-radius: 50%; background: var(--teal); border: 3px solid var(--cream); display: grid; place-items: center; }
+  .card .face { background: var(--paper); box-shadow: 0 5px 0 #c9bd9e; display: none; }
+  .card.up .face, .card.done .face { display: grid; }
+  .card.up .back, .card.done .back { display: none; }
+  .card.up .face { box-shadow: 0 5px 0 var(--mustard), inset 0 0 0 3px var(--mustard); }
+  .card.done .face svg { opacity: 0.32; }
+  .card.done .face { background: #ebe2c9; box-shadow: 0 2px 0 #c9bd9e; transform: translateY(3px); }
+  .card .check { position: absolute; top: 9px; right: 9px; width: 26px; height: 26px; border-radius: 50%; background: var(--teal); display: none; place-items: center; }
+  .card.done .check { display: grid; }
+  .card .face svg.sym { width: 58%; height: 58%; }
+
+  /* how to */
+  section.how { margin-top: 96px; }
+  h2 { font-size: 40px; letter-spacing: -0.03em; font-weight: 800; line-height: 1.05; }
+  .how-grid { margin-top: 26px; display: grid; grid-template-columns: 1.2fr 1fr 1fr; gap: 18px; }
+  .how-card { border: 2px solid var(--ink); border-radius: 22px; padding: 22px; box-shadow: 0 5px 0 var(--ink); background: var(--paper); }
+  .how-card.t { background: var(--tomato); color: #fff; }
+  .how-card.m { background: var(--mustard); }
+  .how-card h3 { font-size: 21px; letter-spacing: -0.01em; margin-top: 16px; }
+  .how-card p { font-size: 15px; margin-top: 6px; opacity: 0.85; }
+  .mini { display: flex; gap: 8px; }
+  .mini i { width: 46px; height: 46px; border-radius: 10px; display: grid; place-items: center; }
+
+  /* leaderboard */
+  section.lb { margin-top: 84px; display: grid; grid-template-columns: 340px 1fr; gap: 48px; align-items: start; }
+  .lb p { margin-top: 12px; color: var(--ink-soft); font-size: 16px; }
+  .lb .seg { margin-top: 20px; display: inline-flex; background: var(--paper); border: 2px solid var(--ink); border-radius: 999px; padding: 3px; }
+  .lb .seg span { padding: 6px 14px; border-radius: 999px; font-weight: 700; font-size: 14px; color: var(--ink-soft); }
+  .lb .seg span.on { background: var(--ink); color: var(--paper); }
+  .table { background: var(--paper); border: 2px solid var(--ink); border-radius: 22px; overflow: hidden; box-shadow: 0 5px 0 var(--ink); }
+  table { width: 100%; border-collapse: collapse; }
+  th { text-align: left; font-size: 13px; font-weight: 700; color: var(--ink-soft); padding: 14px 20px; border-bottom: 2px solid var(--ink); }
+  td { padding: 13px 20px; font-size: 16px; font-weight: 600; border-top: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+  tbody tr:first-child td { border-top: 0; }
+  .rk { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 15px; border: 2px solid var(--ink); }
+  .rk.g { background: var(--mustard); }
+  .rk.s { background: var(--cream); }
+  .rk.b { background: var(--tomato); color: #fff; }
+  .who { display: flex; align-items: center; gap: 10px; }
+  .who i { width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; font-style: normal; font-weight: 800; font-size: 12px; color: #fff; }
+  tr.you td { background: #fbefc9; }
+  .tag { font-size: 12px; font-weight: 800; background: var(--ink); color: var(--paper); border-radius: 6px; padding: 1px 7px; margin-left: 6px; }
+  .muted { color: var(--ink-soft); font-weight: 500; }
+
+  footer { margin-top: 80px; padding: 26px 0 40px; border-top: 2px solid var(--ink); display: flex; gap: 24px; font-size: 14px; font-weight: 600; color: var(--ink-soft); }
+  footer span:first-child { color: var(--ink); font-weight: 800; }
+  footer span.r { margin-left: auto; }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <symbol id="s-sun" viewBox="0 0 64 64"><circle cx="32" cy="32" r="13" fill="#eeac2a"/><g stroke="#eeac2a" stroke-width="5" stroke-linecap="round"><path d="M32 5v8M32 51v8M5 32h8M51 32h8M12.9 12.9l5.7 5.7M45.4 45.4l5.7 5.7M12.9 51.1l5.7-5.7M45.4 18.6l5.7-5.7"/></g></symbol>
+    <symbol id="s-tri" viewBox="0 0 64 64"><path d="M32 8 L58 54 H6 Z" fill="#1d8a84" stroke="#1d8a84" stroke-width="4" stroke-linejoin="round"/><circle cx="32" cy="38" r="7" fill="#fffaee"/></symbol>
+    <symbol id="s-star" viewBox="0 0 64 64"><path d="M32 5 L39.6 22.6 L58.6 24.4 L44.2 37 L48.4 55.7 L32 46 L15.6 55.7 L19.8 37 L5.4 24.4 L24.4 22.6 Z" fill="#e0533a" stroke="#e0533a" stroke-width="3" stroke-linejoin="round"/></symbol>
+    <symbol id="s-moon" viewBox="0 0 64 64"><path d="M40 6 A26 26 0 1 0 58 44 A21 21 0 1 1 40 6 Z" fill="#1f2433"/><circle cx="48" cy="18" r="3.5" fill="#eeac2a"/></symbol>
+    <symbol id="s-bolt" viewBox="0 0 64 64"><path d="M37 4 L12 37 H30 L26 60 L52 26 H34 Z" fill="#eeac2a" stroke="#1f2433" stroke-width="3" stroke-linejoin="round"/></symbol>
+    <symbol id="s-leaf" viewBox="0 0 64 64"><path d="M10 54 C10 24 28 8 56 8 C56 36 40 54 10 54 Z" fill="#1d8a84"/><path d="M12 52 C24 40 34 30 46 18" stroke="#fffaee" stroke-width="4" stroke-linecap="round" fill="none"/></symbol>
+    <symbol id="s-flower" viewBox="0 0 64 64"><g fill="#e0533a"><circle cx="32" cy="15" r="11"/><circle cx="49" cy="32" r="11"/><circle cx="32" cy="49" r="11"/><circle cx="15" cy="32" r="11"/></g><circle cx="32" cy="32" r="9" fill="#eeac2a"/></symbol>
+    <symbol id="s-wave" viewBox="0 0 64 64"><rect x="6" y="6" width="52" height="52" rx="12" fill="#1f2433"/><path d="M14 28 C20 20 26 20 32 28 S44 36 50 28 M14 42 C20 34 26 34 32 42 S44 50 50 42" stroke="#eeac2a" stroke-width="4.5" stroke-linecap="round" fill="none"/></symbol>
+  </defs>
+</svg>
+
+<div class="page">
+  <nav class="top">
+    <div class="logo">
+      <svg width="36" height="30" viewBox="0 0 36 30"><rect x="2" y="4" width="18" height="24" rx="4" fill="#1d8a84" stroke="#1f2433" stroke-width="2.5" transform="rotate(-8 11 16)"/><rect x="15" y="2" width="18" height="24" rx="4" fill="#e0533a" stroke="#1f2433" stroke-width="2.5" transform="rotate(8 24 14)"/></svg>
+      Pairs
+    </div>
+    <div class="links">
+      <a class="on" href="#">Play</a>
+      <a href="#">Daily deck</a>
+      <a href="#">Leaderboard</a>
+      <a href="#">How to play</a>
+    </div>
+    <div class="player"><i>RK</i>Rosie K.</div>
+  </nav>
+
+  <section class="game">
+    <div class="intro">
+      <h1>Flip two.<br>Find the <span>match.</span></h1>
+      <p>Clear the board in as few moves as you can. Every game is a fresh shuffle.</p>
+
+      <div class="stats">
+        <div class="stat"><span>Moves</span><b class="num" id="moves">9</b></div>
+        <div class="stat"><span>Time</span><b class="num" id="time">01:12</b></div>
+        <div class="stat"><span>Pairs found</span><b class="num" id="pairs">2 / 8</b></div>
+        <div class="stat best"><span>Your best, 4x4</span><b class="num">14 moves</b></div>
+      </div>
+
+      <div class="controls">
+        <div class="toggle"><button class="on">4 x 4</button><button>6 x 6</button></div>
+        <button class="restart" id="restart">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M13 8 A5 5 0 1 1 11.2 4.2"/><path d="M11.5 1.5 V4.6 H8.4"/></svg>
+          Restart
+        </button>
+      </div>
+    </div>
+
+    <div class="board-wrap">
+      <div class="board-head">
+        <span>Board</span>
+        <span class="progress" id="progress"></span>
+        <span class="tip">Not a match. They flip back.</span>
+      </div>
+      <div class="board" id="board"></div>
+    </div>
+  </section>
+
+  <section class="how">
+    <h2>How to play</h2>
+    <div class="how-grid">
+      <div class="how-card t">
+        <div class="mini">
+          <i style="background:#fffaee"><svg width="28" height="28"><use href="#s-star"/></svg></i>
+          <i style="background:#1d8a84;box-shadow:inset 0 0 0 3px #fffaee"></i>
+        </div>
+        <h3>Flip any two cards</h3>
+        <p>Tap a card to turn it over, then pick a second one. You get one look at each pair before it closes.</p>
+      </div>
+      <div class="how-card m">
+        <div class="mini">
+          <i style="background:#fffaee"><svg width="28" height="28"><use href="#s-leaf"/></svg></i>
+          <i style="background:#fffaee"><svg width="28" height="28"><use href="#s-leaf"/></svg></i>
+        </div>
+        <h3>Same picture stays</h3>
+        <p>A match locks in place. Two different pictures turn back face down.</p>
+      </div>
+      <div class="how-card">
+        <div class="mini">
+          <i style="background:#1f2433;color:#eeac2a;font-weight:800;font-size:15px">14</i>
+        </div>
+        <h3>Beat your moves</h3>
+        <p>A move is two flips. Lower is better. Time only breaks ties.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="lb">
+    <div>
+      <h2>This week's best</h2>
+      <p>Fewest moves on the 4 x 4 board. Resets every Monday at midnight.</p>
+      <div class="seg"><span class="on">4 x 4</span><span>6 x 6</span><span>Daily</span></div>
+    </div>
+    <div class="table">
+      <table>
+        <thead><tr><th>Rank</th><th>Player</th><th>Moves</th><th>Time</th><th>Played</th></tr></thead>
+        <tbody>
+          <tr><td><span class="rk g">1</span></td><td><div class="who"><i style="background:#1d8a84">ML</i>Mateo L.</div></td><td>9</td><td>00:31</td><td class="muted">Tue</td></tr>
+          <tr><td><span class="rk s">2</span></td><td><div class="who"><i style="background:#e0533a">JB</i>Jojo Bright</div></td><td>10</td><td>00:44</td><td class="muted">Wed</td></tr>
+          <tr><td><span class="rk b">3</span></td><td><div class="who"><i style="background:#1f2433">AN</i>Abe Nakamura</div></td><td>11</td><td>00:39</td><td class="muted">Mon</td></tr>
+          <tr><td><span class="rk">4</span></td><td><div class="who"><i style="background:#eeac2a;color:#1f2433">PS</i>Priya S.</div></td><td>12</td><td>00:52</td><td class="muted">Thu</td></tr>
+          <tr><td><span class="rk">5</span></td><td><div class="who"><i style="background:#1d8a84">CW</i>Cal Whitford</div></td><td>13</td><td>01:05</td><td class="muted">Fri</td></tr>
+          <tr class="you"><td><span class="rk">6</span></td><td><div class="who"><i style="background:#e0533a">RK</i>Rosie K.<span class="tag">You</span></div></td><td>14</td><td>00:58</td><td class="muted">Today</td></tr>
+          <tr><td><span class="rk">7</span></td><td><div class="who"><i style="background:#1f2433">DO</i>Dev Okafor</div></td><td>14</td><td>01:11</td><td class="muted">Wed</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <footer>
+    <span>Pairs</span>
+    <span>No ads, no account needed</span>
+    <span>Keyboard: arrows to move, Enter to flip</span>
+    <span class="r">Made in Portland</span>
+  </footer>
+</div>
+
+<script>
+  // Board layout: sym id + state ("down", "up", "done")
+  var layout = [
+    ["star","done"], ["moon","down"], ["tri","up"],   ["flower","down"],
+    ["wave","down"], ["leaf","done"], ["sun","down"], ["bolt","up"],
+    ["leaf","done"], ["sun","down"],  ["flower","down"], ["tri","down"],
+    ["bolt","down"], ["star","done"], ["wave","down"], ["moon","down"]
+  ];
+  var board = document.getElementById("board");
+  var progress = document.getElementById("progress");
+  var moves = 9, found = 2, open = [], started = false, secs = 72;
+
+  function el(sym, state) {
+    var b = document.createElement("button");
+    b.className = "card" + (state === "up" ? " up" : state === "done" ? " done" : "");
+    b.dataset.sym = sym;
+    b.innerHTML =
+      '<span class="back"><span class="ring"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M7 1 L9 7 L7 13 L5 7 Z" fill="#f6eed9"/></svg></span></span>' +
+      '<span class="face"><svg class="sym" viewBox="0 0 64 64"><use href="#s-' + sym + '"/></svg>' +
+      '<span class="check"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7.5 L6 10.5 L11 4"/></svg></span></span>';
+    return b;
+  }
+  function drawProgress() {
+    var h = "";
+    for (var i = 0; i < 8; i++) h += '<i class="' + (i < found ? "got" : "") + '"></i>';
+    progress.innerHTML = h;
+    document.getElementById("pairs").textContent = found + " / 8";
+    document.getElementById("moves").textContent = moves;
+  }
+  layout.forEach(function (c) {
+    var b = el(c[0], c[1]);
+    if (c[1] === "up") open.push(b);
+    board.appendChild(b);
+  });
+  drawProgress();
+
+  function tick() {
+    secs++;
+    var m = Math.floor(secs / 60), s = secs % 60;
+    document.getElementById("time").textContent = (m < 10 ? "0" : "") + m + ":" + (s < 10 ? "0" : "") + s;
+  }
+  board.addEventListener("click", function (e) {
+    var card = e.target.closest(".card");
+    if (!card || card.classList.contains("up") || card.classList.contains("done")) return;
+    if (!started) { started = true; setInterval(tick, 1000); }
+    if (open.length === 2) { open.forEach(function (c) { c.classList.remove("up"); }); open = []; }
+    card.classList.add("up");
+    open.push(card);
+    if (open.length === 2) {
+      moves++;
+      if (open[0].dataset.sym === open[1].dataset.sym) {
+        open.forEach(function (c) { c.classList.remove("up"); c.classList.add("done"); });
+        open = []; found++;
+      } else {
+        var pair = open.slice();
+        setTimeout(function () { pair.forEach(function (c) { c.classList.remove("up"); }); open = open.filter(function (c) { return pair.indexOf(c) < 0; }); }, 800);
+      }
+      drawProgress();
+    }
+  });
+  document.getElementById("restart").addEventListener("click", function () { location.reload(); });
+</script>
+</body>
+</html>

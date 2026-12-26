@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fieldnote | A calm notebook for growers</title>
+<style>
+  :root {
+    --paper: #f3eee3;
+    --paper-2: #ebe4d4;
+    --sheet: #faf7f0;
+    --forest: #2d4a36;
+    --forest-2: #3e6049;
+    --forest-ink: #1f3426;
+    --sage: #c9d3bf;
+    --terra: #c2643e;
+    --ink: #24291f;
+    --ink-2: #555b4d;
+    --ink-3: #868a7c;
+    --line: #d8cfbc;
+    --serif: ui-serif, "New York", Georgia, "Times New Roman", serif;
+    --sans: -apple-system, "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
+    --round: ui-rounded, "SF Pro Rounded", -apple-system, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--paper); color: var(--ink); font-family: var(--sans); -webkit-font-smoothing: antialiased; line-height: 1.55; }
+  a { color: inherit; text-decoration: none; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 40px; }
+
+  nav { height: 76px; display: flex; align-items: center; justify-content: space-between; }
+  .brand { display: flex; align-items: center; gap: 10px; font-family: var(--serif); font-size: 24px; font-weight: 600; color: var(--forest); letter-spacing: -0.01em; }
+  .nav-links { display: flex; gap: 30px; font-size: 15px; color: var(--ink-2); align-items: center; }
+  .nav-links .join { color: var(--forest); font-weight: 600; border-bottom: 1.5px solid var(--forest); padding-bottom: 1px; }
+
+  .hero { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 40px; align-items: center; padding: 40px 0 64px; }
+  h1 { font-family: var(--serif); font-weight: 500; font-size: 60px; line-height: 1.06; letter-spacing: -0.025em; color: var(--forest-ink); }
+  h1 i { color: var(--terra); }
+  .lede { font-size: 19px; color: var(--ink-2); margin-top: 22px; max-width: 28em; }
+  .signup { margin-top: 34px; max-width: 470px; }
+  .signup label { display: block; font-size: 14px; font-weight: 600; color: var(--ink); margin-bottom: 8px; }
+  .field { display: flex; gap: 8px; background: var(--sheet); border: 1px solid var(--line); border-radius: 12px; padding: 6px; box-shadow: 0 2px 0 var(--line); }
+  .field input { flex: 1; border: 0; background: transparent; font: inherit; font-size: 16px; padding: 0 12px; color: var(--ink); outline: none; }
+  .field input::placeholder { color: #8a8a7c; }
+  .btn { height: 46px; padding: 0 20px; border-radius: 8px; border: 0; background: var(--forest); color: #f6f2e8; font: inherit; font-weight: 600; font-size: 15px; white-space: nowrap; box-shadow: 0 2px 0 var(--forest-ink); }
+  .help { font-size: 13px; color: var(--ink-3); margin-top: 10px; }
+
+  /* phone */
+  .phone-stage { position: relative; height: 600px; }
+  .bed-art { position: absolute; right: -30px; top: 40px; width: 300px; height: 520px; background: var(--sage); border-radius: 200px 200px 16px 16px; overflow: hidden; }
+  .phone { position: absolute; left: 0; top: 0; width: 290px; height: 590px; background: var(--forest-ink); border-radius: 46px; padding: 11px; box-shadow: 8px 8px 0 var(--terra); }
+  .screen { width: 100%; height: 100%; background: var(--sheet); border-radius: 36px; overflow: hidden; position: relative; }
+  .status { display: flex; justify-content: space-between; padding: 14px 26px 0; font-size: 12px; font-weight: 600; color: var(--ink); }
+  .notch { position: absolute; top: 10px; left: 50%; width: 88px; height: 26px; margin-left: -44px; background: var(--forest-ink); border-radius: 20px; }
+  .app-head { padding: 22px 20px 10px; }
+  .app-head small { font-size: 12px; color: var(--ink-3); font-family: var(--round); }
+  .app-head h3 { font-family: var(--serif); font-size: 25px; font-weight: 600; color: var(--forest-ink); line-height: 1.15; margin-top: 2px; }
+  .tags { display: flex; gap: 6px; margin-top: 10px; }
+  .tag { font-family: var(--round); font-size: 11px; padding: 4px 9px; border-radius: 999px; background: var(--paper-2); color: var(--ink-2); }
+  .tag.t { background: #f2ddd0; color: #8f4022; }
+  .log { padding: 4px 20px; }
+  .entry { display: grid; grid-template-columns: 44px 1fr; gap: 10px; padding: 9px 0; border-top: 1px solid #ebe4d4; }
+  .date { font-family: var(--round); font-size: 11px; color: var(--ink-3); line-height: 1.25; }
+  .date b { display: block; font-size: 19px; color: var(--forest); font-weight: 600; }
+  .entry p { font-size: 13px; color: var(--ink); line-height: 1.4; }
+  .entry p span { display: block; font-size: 11.5px; color: var(--ink-3); margin-top: 2px; }
+  .add { position: absolute; left: 20px; right: 20px; bottom: 22px; height: 44px; border-radius: 12px; background: var(--forest); color: #f6f2e8; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 14px; font-weight: 600; font-family: var(--round); }
+
+  /* reasons */
+  .reasons { border-top: 1px solid var(--line); padding-top: 64px; display: grid; grid-template-columns: 0.9fr 1.1fr; gap: 64px; }
+  h2 { font-family: var(--serif); font-weight: 500; font-size: 44px; line-height: 1.08; letter-spacing: -0.02em; color: var(--forest-ink); }
+  .reasons .intro p { color: var(--ink-2); font-size: 17px; margin-top: 16px; max-width: 24em; }
+  .r { display: grid; grid-template-columns: 56px 1fr; gap: 20px; padding: 22px 0; }
+  .r + .r { border-top: 1px solid var(--line); }
+  .r:first-child { padding-top: 0; }
+  .ico { width: 56px; height: 56px; border-radius: 14px; background: var(--sheet); border: 1px solid var(--line); display: grid; place-items: center; }
+  .r h3 { font-family: var(--serif); font-size: 23px; font-weight: 600; color: var(--forest-ink); line-height: 1.2; }
+  .r p { color: var(--ink-2); font-size: 15.5px; margin-top: 5px; max-width: 34em; }
+
+  /* quote */
+  .quote { margin-top: 80px; background: var(--forest); color: #efe9da; border-radius: 22px; padding: 56px 64px; display: grid; grid-template-columns: 1fr 220px; gap: 48px; align-items: center; }
+  .quote blockquote { font-family: var(--serif); font-size: 32px; line-height: 1.3; letter-spacing: -0.01em; color: #f6f2e8; }
+  .quote cite { display: block; font-style: normal; font-family: var(--sans); font-size: 15px; color: #c2cfbf; margin-top: 22px; }
+  .quote cite b { color: #f6f2e8; font-weight: 600; }
+  .stall { height: 200px; position: relative; }
+
+  /* waitlist */
+  .count { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items: center; padding: 88px 0 80px; }
+  .big { font-family: var(--serif); font-size: 104px; line-height: 1; color: var(--terra); letter-spacing: -0.03em; font-weight: 500; }
+  .count p.k { font-size: 19px; color: var(--ink); margin-top: 8px; }
+  .count p.m { font-size: 15px; color: var(--ink-2); margin-top: 18px; max-width: 30em; }
+  .regions { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .reg { background: var(--sheet); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; display: flex; justify-content: space-between; align-items: baseline; }
+  .reg span { font-size: 15px; color: var(--ink-2); }
+  .reg b { font-family: var(--serif); font-size: 24px; font-weight: 600; color: var(--forest-ink); }
+  .regions .signup { grid-column: span 2; margin-top: 14px; max-width: none; }
+
+  footer { border-top: 1px solid var(--line); padding: 28px 0 36px; }
+  footer .wrap { display: flex; justify-content: space-between; align-items: center; font-size: 14px; color: var(--ink-3); }
+  footer .links { display: flex; gap: 24px; }
+  @media (max-width: 900px) {
+    .hero, .reasons, .quote, .count { grid-template-columns: 1fr; }
+    .nav-links a:not(.join) { display: none; }
+  }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <nav>
+      <a class="brand" href="#">
+        <svg width="26" height="26" viewBox="0 0 26 26"><path d="M13 23V11" stroke="#2d4a36" stroke-width="2" stroke-linecap="round"/><path d="M13 13c0-5 3-8 8-8 0 5-3 8-8 8zM13 16c0-4-2.5-6.5-7-6.5 0 4 2.5 6.5 7 6.5z" fill="#2d4a36"/><circle cx="13" cy="23" r="1.6" fill="#c2643e"/></svg>
+        Fieldnote
+      </a>
+      <div class="nav-links">
+        <a href="#why">Why Fieldnote</a>
+        <a href="#growers">Growers</a>
+        <a class="join" href="#join">Join the waitlist</a>
+      </div>
+    </nav>
+
+    <header class="hero">
+      <div>
+        <h1>A quiet notebook for <i>everything</i> you plant.</h1>
+        <p class="lede">Log what went in the ground, what came out, and what sold at Saturday market. No feeds, no streaks, no noise.</p>
+        <form class="signup" onsubmit="return false">
+          <label for="email">Get an invite this spring</label>
+          <div class="field">
+            <input id="email" type="email" placeholder="you@yourfarm.example">
+            <button class="btn" type="submit">Join the waitlist</button>
+          </div>
+          <p class="help">iPhone and iPad first. One email when your invite is ready.</p>
+        </form>
+      </div>
+
+      <div class="phone-stage" aria-label="Fieldnote app preview">
+        <div class="bed-art">
+          <svg width="300" height="520" viewBox="80 0 300 520">
+            <rect x="0" y="380" width="380" height="140" fill="#b5c2a8"/>
+            <path d="M0 380h380" stroke="#2d4a36" stroke-width="1.5"/>
+            <g stroke="#2d4a36" stroke-width="2" fill="none" stroke-linecap="round">
+              <path d="M300 380V250"/><path d="M300 300c-24 0-36-14-36-36 22 0 36 12 36 36zM300 280c20 0 32-12 32-32-20 0-32 12-32 32z"/><path d="M262 380V320"/><path d="M262 342c-12 0-18-7-18-18 11 0 18 6 18 18z"/>
+              <path d="M340 380V300"/><path d="M340 330c-16 0-24-10-24-24 14 0 24 8 24 24zM340 318c14 0 22-8 22-22-14 0-22 8-22 22z"/>
+            </g>
+            <circle cx="300" cy="244" r="9" fill="#c2643e"/>
+            <circle cx="320" cy="110" r="30" fill="#f3eee3"/>
+          </svg>
+        </div>
+        <div class="phone">
+          <div class="screen">
+            <div class="notch"></div>
+            <div class="status"><span>6:42</span><span>58°F</span></div>
+            <div class="app-head">
+              <small>North field</small>
+              <h3>Bed 3, Sungold tomatoes</h3>
+              <div class="tags"><span class="tag">72 cells</span><span class="tag">Drip line</span><span class="tag t">Market crop</span></div>
+            </div>
+            <div class="log">
+              <div class="entry"><div class="date"><b>12</b>Mar</div><p>Seeded in the greenhouse, heat mat on.<span>Flats on the east bench</span></p></div>
+              <div class="entry"><div class="date"><b>02</b>Apr</div><p>Potted up 64 strong ones. Culled the leggy ones.<span>Overcast, 61°F</span></p></div>
+              <div class="entry"><div class="date"><b>11</b>May</div><p>Transplanted at 18 in. Straw mulch down.<span>Last frost was May 4</span></p></div>
+              <div class="entry"><div class="date"><b>21</b>Jun</div><p>First pick, 4 pints. Sold out by 10 am.<span>$5 a pint at market</span></p></div>
+            </div>
+            <div class="add"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M7 2v10M2 7h10" stroke="#f6f2e8" stroke-width="2" stroke-linecap="round"/></svg>Add a note</div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <section class="reasons" id="why">
+      <div class="intro">
+        <h2>Made for the folding table, not the office.</h2>
+        <p>Most farm software wants you to run a business dashboard. Fieldnote wants you to remember what worked last June.</p>
+      </div>
+      <div>
+        <div class="r">
+          <div class="ico"><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="#2d4a36" stroke-width="1.8" stroke-linecap="round"><rect x="4" y="4" width="18" height="18" rx="3"/><path d="M4 11h18M11 4v18"/></svg></div>
+          <div><h3>Every bed has its own page</h3><p>Sketch your plot once. Tap a bed to see what grew there for the last three seasons before you plan the next one.</p></div>
+        </div>
+        <div class="r">
+          <div class="ico"><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="#2d4a36" stroke-width="1.8" stroke-linecap="round"><path d="M13 4v18M8 9l5-5 5 5"/><path d="M5 22h16"/></svg></div>
+          <div><h3>Write with dirt on your hands</h3><p>Hold to talk and Fieldnote writes it down. It works in the far corner of the field with no signal.</p></div>
+        </div>
+        <div class="r">
+          <div class="ico"><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="#c2643e" stroke-width="1.8" stroke-linecap="round"><path d="M4 9h18l-2 12H6z"/><path d="M9 9V6a4 4 0 018 0v3"/></svg></div>
+          <div><h3>Know what sold</h3><p>Jot sales at the stall and see which crops paid for their row space by the end of the season.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="quote" id="growers">
+      <div>
+        <blockquote>“I used to keep this in three spiral notebooks and a shoebox of seed packets. Now I can find last year’s garlic notes in ten seconds.”</blockquote>
+        <cite><b>Ruth Okafor</b>, Okafor Family Farm, Durham Farmers Market</cite>
+      </div>
+      <div class="stall" aria-hidden="true">
+        <svg width="220" height="200" viewBox="0 0 220 200">
+          <path d="M20 70L40 30h140l20 40z" fill="#c2643e"/>
+          <path d="M20 70h180" stroke="#efe9da" stroke-width="2"/>
+          <path d="M40 70l10-40M80 70l5-40M140 70l-5-40M180 70l-10-40" stroke="#a24f2d" stroke-width="2"/>
+          <path d="M34 70v120M186 70v120" stroke="#efe9da" stroke-width="3"/>
+          <rect x="24" y="130" width="172" height="12" fill="#efe9da"/>
+          <circle cx="60" cy="120" r="10" fill="#efe9da"/><circle cx="78" cy="122" r="8" fill="#c9d3bf"/><circle cx="96" cy="119" r="11" fill="#c2643e"/>
+          <rect x="120" y="108" width="22" height="22" rx="3" fill="#c9d3bf"/><rect x="146" y="112" width="22" height="18" rx="3" fill="#efe9da"/>
+        </svg>
+      </div>
+    </section>
+
+    <section class="count" id="join">
+      <div>
+        <div class="big">2,318</div>
+        <p class="k">growers are on the list for the spring invite.</p>
+        <p class="m">We are letting people in by region, so frost dates and planting windows are right from the first day.</p>
+      </div>
+      <div class="regions">
+        <div class="reg"><span>Southeast</span><b>742</b></div>
+        <div class="reg"><span>Northeast</span><b>596</b></div>
+        <div class="reg"><span>Midwest</span><b>511</b></div>
+        <div class="reg"><span>Pacific Northwest</span><b>469</b></div>
+        <form class="signup" onsubmit="return false">
+          <label for="email2">Your email</label>
+          <div class="field">
+            <input id="email2" type="email" placeholder="you@yourfarm.example">
+            <button class="btn" type="submit">Join the waitlist</button>
+          </div>
+        </form>
+      </div>
+    </section>
+  </div>
+
+  <footer>
+    <div class="wrap">
+      <span>Fieldnote is made by two growers in Hillsborough, North Carolina.</span>
+      <div class="links"><a href="#">hello@fieldnote.example</a><a href="#">Privacy</a><a href="#">Instagram</a></div>
+    </div>
+  </footer>
+</body>
+</html>

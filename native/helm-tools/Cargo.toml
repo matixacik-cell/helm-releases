@@ -1,0 +1,37 @@
+[package]
+name = "helm-tools"
+version = "0.1.0"
+edition = "2021"
+publish = false
+description = "Helm's native command-line tools and process helper."
+
+[[bin]]
+name = "helm-tools"
+path = "src/main.rs"
+
+[features]
+# scripts/e2e-logins.mjs only, on GitHub's Windows machine, which has no security chip: the key of the saved logins sits
+# in Windows' software key store instead. No build script turns this on, so no app people get can do it.
+test-key-in-software = []
+
+[dependencies]
+serde_json = { version = "1", features = ["preserve_order"] }
+sysinfo = { version = "0.37", default-features = false, features = ["system"] }
+regex = { version = "1", default-features = false, features = ["std", "perf"] }
+url = "2"
+rayon = "1"
+sha1 = "0.10"
+miniz_oxide = "0.8"
+memchr = "2"
+ignore = "0.4"
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+strip = true
+
+[target.'cfg(windows)'.dependencies]
+jpeg-encoder = "0.6"
+windows = { version = "0.61", features = ["Win32_Foundation", "Win32_System_Com", "Win32_System_Ole", "Win32_System_Variant", "Win32_System_Threading", "Win32_System_LibraryLoader", "Win32_UI_Accessibility", "Win32_UI_WindowsAndMessaging", "Win32_UI_Input_KeyboardAndMouse", "Win32_UI_HiDpi", "Win32_UI_Shell", "Win32_Graphics_Gdi", "Win32_Graphics_Dwm", "Win32_Storage_FileSystem", "Win32_Storage_Xps", "Win32_Security_Cryptography"] }

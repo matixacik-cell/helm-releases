@@ -1,0 +1,147 @@
+/* The Classic layout keeps its original surfaces with Codex. */
+:root[data-layout='classic'][data-colorway='codex'] {
+  --color-action: var(--way-accent);
+  --color-action-ink: var(--way-accentText);
+  --color-action-hi: color-mix(in srgb, var(--way-accent) 92%, black);
+  --color-press: color-mix(in srgb, var(--way-accent) 86%, black);
+  --color-knob: var(--way-accentText);
+  --color-link: var(--way-link);
+  --color-success: var(--way-link);
+  --color-accent-a: var(--way-link);
+  --color-accent-b: color-mix(in srgb, var(--way-link) 76%, var(--color-fg));
+  --color-bubble: color-mix(in srgb, var(--color-app) 83%, var(--way-accent));
+  --color-bubble-line: color-mix(in srgb, var(--color-app) 70%, var(--way-accent));
+}
+
+/* The other themes also supply their own surfaces. */
+:root[data-layout][data-colorway]:where(:not([data-colorway='codex'])) {
+  --color-frame: var(--way-sidebar);
+  --color-app: var(--way-surface);
+  --color-raised: var(--way-raised);
+  --color-field: var(--way-raised);
+  --color-shelf: color-mix(in srgb, var(--way-raised) 55%, var(--way-surface));
+  --color-tile: color-mix(in srgb, var(--way-raised) 91%, var(--way-text));
+  --color-pop: var(--way-raised);
+  --color-pill: color-mix(in srgb, var(--way-sidebar) 82%, var(--way-accent));
+  /* Crispness pass: clearer lines and text steps. */
+  --color-line: color-mix(in srgb, var(--way-border) 68%, var(--way-sidebar));
+  --color-line2: var(--way-border);
+  --color-line3: color-mix(in srgb, var(--way-border) 82%, var(--way-text));
+  --color-focus: var(--way-accent);
+  --color-fg: var(--way-text);
+  --color-fg2: color-mix(in srgb, var(--way-text) 86%, var(--way-muted));
+  --color-fg3: color-mix(in srgb, var(--way-text) 34%, var(--way-muted));
+  --color-fg4: var(--way-muted);
+  --color-fg5: color-mix(in srgb, var(--way-muted) 94%, var(--way-surface));
+  --color-action: var(--way-accent);
+  --color-action-hi: color-mix(in srgb, var(--way-accent) 90%, var(--way-text));
+  --color-action-ink: var(--way-accentText);
+  --color-press: color-mix(in srgb, var(--way-accent) 85%, var(--way-text));
+  --color-link: var(--way-link);
+  --color-success: var(--way-link);
+  --color-accent-a: var(--way-link);
+  --color-accent-b: color-mix(in srgb, var(--way-link) 76%, var(--way-text));
+  --color-blue-bubble: color-mix(in srgb, var(--way-surface) 79%, var(--way-accent));
+  --color-bubble: var(--color-blue-bubble);
+  --color-bubble-line: color-mix(in srgb, var(--way-border) 60%, var(--way-accent));
+  --color-select: color-mix(in srgb, var(--way-accent) 27%, transparent);
+  --color-seg-on: var(--color-pill);
+  --color-btn: var(--way-raised);
+  --color-btn-hi: var(--color-tile);
+  --color-plus: var(--color-field);
+  --color-plus-line: var(--color-line3);
+  --color-knob: var(--way-accentText);
+  --color-hatch: var(--color-line3);
+  --color-unread: var(--way-accent);
+  --color-voice: var(--way-accent);
+  --color-voice-hi: var(--color-action-hi);
+  --color-voice-ink: var(--way-accentText);
+
+  --id-ink: var(--way-text);
+  --id-ground: var(--color-field);
+  --id-line: var(--color-line3);
+  --id-line-on: var(--color-focus);
+  --id-answer: var(--color-raised);
+
+  --dock-fill: color-mix(in srgb, var(--way-raised) 88%, transparent);
+  --dock-selected: var(--item-selected);
+  --item-selected: color-mix(in srgb, var(--way-accent) 19%, transparent);
+  --item-hover: color-mix(in srgb, var(--way-accent) 9%, transparent);
+}
+
+/* Ember has white lettering in both modes, so its pressed states get darker. */
+:root[data-layout][data-colorway='ember'] {
+  --color-action-hi: color-mix(in srgb, var(--way-accent) 88%, black);
+  --color-press: color-mix(in srgb, var(--way-accent) 76%, black);
+}
+
+:root[data-layout][data-colorway='mono'] {
+  --color-action-hi: color-mix(in srgb, var(--way-accent) 88%, var(--way-surface));
+  --color-press: color-mix(in srgb, var(--way-accent) 78%, var(--way-surface));
+  --color-project-glyph: var(--color-fg2);
+  --color-tile-periwinkle: var(--color-fg2);
+  --color-tile-denim: var(--color-fg2);
+  --color-tile-slate: var(--color-fg2);
+  --color-tile-periwinkle-bg: var(--color-tile);
+  --color-tile-denim-bg: var(--color-tile);
+  --color-tile-slate-bg: var(--color-tile);
+  --color-tile-blue: var(--color-fg2);
+  --color-tile-sky: var(--color-fg2);
+  --color-tile-amber: var(--color-fg2);
+  --color-tile-orange: var(--color-fg2);
+  --color-tile-rose: var(--color-fg2);
+  --color-tile-blue-bg: var(--color-tile);
+  --color-tile-sky-bg: var(--color-tile);
+  --color-tile-amber-bg: var(--color-tile);
+  --color-tile-orange-bg: var(--color-tile);
+  --color-tile-rose-bg: var(--color-tile);
+}
+
+:root[data-colorway='mono'][data-identity='outline'] [data-brand],
+:root[data-colorway='mono'] .discovery-tile > svg {
+  color: var(--color-fg2);
+  fill: currentColor;
+}
+
+:root[data-colorway][data-identity='outline'] [data-user-message] [data-chat-text]:not([data-dot-chat] *) {
+  color: var(--color-fg);
+}
+
+:root[data-colorway] .md a.source-chip {
+  color: var(--color-link);
+}
+
+:root[data-colorway] .md a.source-chip:hover {
+  color: var(--color-fg);
+}
+
+:root[data-colorway] .helm-mode-switch {
+  --mode-track: var(--color-shelf);
+  --mode-thumb: var(--color-pill);
+  --mode-ink: var(--color-fg);
+  --mode-edge: var(--color-line2);
+}
+
+:root[data-layout='codex'][data-colorway='liquid-glass'] {
+  /* The OS draws the frosted backdrop. These sheet tints keep text readable over it. */
+  --color-frame: color-mix(in srgb, var(--way-sidebar) 82%, transparent);
+  --color-app: color-mix(in srgb, var(--way-surface) 79%, transparent);
+  --color-raised: color-mix(in srgb, var(--way-raised) 90%, transparent);
+  --color-field: var(--color-raised);
+  --color-pop: var(--color-raised);
+  --glass-edge: color-mix(in srgb, var(--way-border) 68%, white);
+  --id-line: var(--glass-edge);
+  --dock-fill: var(--color-raised);
+}
+
+/* On light glass a line mixed with white disappears: the theme's own border. */
+:root[data-layout='codex'][data-colorway='liquid-glass'][data-theme='light'] { --glass-edge: var(--way-border); }
+
+:root[data-colorway='liquid-glass'],
+:root[data-colorway='liquid-glass'] :is(body, #root, [data-app-shell]) {
+  background: transparent;
+}
+
+:root[data-colorway='liquid-glass'] [role='menu'] {
+  border-color: var(--glass-edge);
+}

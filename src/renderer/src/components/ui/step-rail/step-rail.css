@@ -1,0 +1,95 @@
+/*
+ * The steps of a job: a ring per step on one line, a drawn check, a dot while it works.
+ * The ring, check, sizes and timings (step-ping, check-draw) are adapted from T3 Code,
+ * MIT, Copyright (c) 2026 T3 Tools Inc. The full notice is LICENSE.txt beside this file.
+ * Colours are the theme's own. Nothing here loops: the running name uses the chat's .activity-sweep.
+ */
+.step-rail {
+  --step-live: var(--way-accent, var(--color-action));
+  --step-ease: cubic-bezier(0, 0, 0.2, 1);
+  isolation: isolate;
+}
+[data-theme='light'] .step-rail { --step-live: oklch(from var(--way-accent, var(--color-action)) min(l, 0.58) c h); }
+[data-theme='light'] .step-mark-ring { stroke: color-mix(in srgb, var(--color-fg3) 75%, transparent); }
+:root[data-identity='outline'] .step-rail { --step-live: var(--color-action); }
+.step-mark { position: relative; display: block; width: 20px; height: 20px; flex-shrink: 0; }
+.step-mark > svg { display: block; width: 20px; height: 20px; overflow: visible; }
+.step-mark-ring { fill: none; stroke: color-mix(in srgb, var(--color-fg3) 50%, transparent); stroke-width: 1.6; transition: stroke 200ms var(--step-ease); }
+.step-mark-dot { fill: var(--step-live); opacity: 0; scale: 0.3; transform-origin: 10px 10px; transition: opacity 120ms var(--step-ease), scale 200ms var(--step-ease), fill 200ms var(--step-ease); }
+/* A sign is drawn like a pen stroke. Its dash is longer than any of the paths. */
+.step-mark-sign {
+  fill: none;
+  stroke: var(--color-fg3);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 12;
+  stroke-dashoffset: 12;
+  opacity: 0;
+}
+.step-mark-sign.is-on { opacity: 1; stroke-dashoffset: 0; transition: stroke-dashoffset 200ms var(--step-ease); }
+.step-mark-number { fill: var(--color-fg3); font-size: 10.5px; font-weight: var(--font-weight-medium, 500); text-anchor: middle; font-variant-numeric: tabular-nums; }
+
+.step-mark[data-state='running'] .step-mark-ring { stroke: var(--step-live); }
+.step-mark:is([data-state='running'], [data-state='started']) .step-mark-dot { opacity: 1; scale: 1; }
+.step-mark[data-state='started'] .step-mark-dot { fill: color-mix(in srgb, var(--color-fg3) 60%, transparent); }
+[data-theme='light'] .step-mark[data-state='started'] .step-mark-dot { fill: color-mix(in srgb, var(--color-fg3) 75%, transparent); }
+.step-mark[data-state='failed'] .step-mark-ring,
+.step-mark[data-state='failed'] .step-mark-sign { stroke: var(--color-red); }
+
+/* The short ring around the dot when a step starts, once. */
+.step-mark-ping {
+  position: absolute;
+  inset: 2px;
+  border: 2px solid var(--step-live);
+  border-radius: 50%;
+  opacity: 0;
+  pointer-events: none;
+  animation: helm-step-ping 520ms var(--step-ease);
+}
+@keyframes helm-step-ping {
+  from { opacity: 0.55; scale: 0.7; }
+  to { opacity: 0; scale: 1.45; }
+}
+
+/* From this ring's edge to the next one's. It grows down to a step that arrives. */
+.step-link {
+  position: absolute;
+  top: 25px;
+  bottom: -7px;
+  left: 9px;
+  width: 2px;
+  background: var(--color-line2);
+  transform-origin: top;
+  pointer-events: none;
+  z-index: 1; /* over a row's highlight, so the line stays whole */
+}
+.step-link.is-new { animation: helm-step-link 200ms var(--step-ease) both; }
+@keyframes helm-step-link { from { transform: scaleY(0); } }
+/* The part already behind the running step. Once the job is over it goes quiet. */
+.step-link-fill {
+  position: absolute;
+  inset: 0;
+  background: var(--step-live);
+  transform-origin: top;
+  transition: transform 260ms var(--step-ease), opacity 300ms var(--step-ease);
+}
+.step-link[data-fill='ahead'] > .step-link-fill { transform: scaleY(0); }
+.step-link[data-fill='over'] > .step-link-fill { opacity: 0; }
+
+.step-name { position: relative; display: block; width: fit-content; max-width: 100%; color: color-mix(in srgb, var(--color-fg) 75%, transparent); transition: color 200ms var(--step-ease); }
+.step-name[data-state='pending'] { color: var(--color-fg3); }
+.step-name[data-state='running'] { color: var(--color-fg); font-weight: var(--font-weight-medium, 500); }
+.step-name > .activity-sweep { color: var(--color-link); }
+/* A plan's step is Markdown: its lines are as high as the ring, so they sit level.
+   Every look sets its own chat line height with a longer selector, hence !important. */
+.step-name .md { line-height: 20px !important; }
+/* Black and white looks: the accent is the text colour, so the light is a grey one. */
+:root:is([data-colorway='mono'], [data-identity='outline']) .step-name > .activity-sweep { color: var(--color-fg5); }
+
+@media (prefers-reduced-motion: reduce) {
+  .step-rail :is(.step-enter, .step-link, .step-mark-ping) { animation: none; }
+  .step-rail :is(.step-mark-ring, .step-mark-dot, .step-mark-sign, .step-link-fill, .step-name) { transition: none; }
+}
+:root[data-motion='reduce'] .step-rail :is(.step-enter, .step-link, .step-mark-ping) { animation: none; }
+:root[data-motion='reduce'] .step-rail :is(.step-mark-ring, .step-mark-dot, .step-mark-sign, .step-link-fill, .step-name) { transition: none; }

@@ -1,0 +1,7 @@
+{
+  "name": "Tinihero",
+  "default": "classic",
+  "box": [100, 100, 824, 824],
+  "colors": {},
+  "poses": { "classic": "classic.svg" }
+}

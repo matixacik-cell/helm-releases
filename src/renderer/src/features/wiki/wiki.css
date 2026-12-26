@@ -1,0 +1,18 @@
+/* Repo Wiki pages: the chat's markdown, a little roomier, with file citations. */
+.wiki-md { font-size: 14px; line-height: 25px; }
+.wiki-md h2 { font-size: 1.22em; margin-top: 1.6em; padding-bottom: 6px; border-bottom: 1px solid var(--color-line); }
+.wiki-md h3 { margin-top: 1.3em; }
+.wiki-md table { display: block; max-width: 100%; overflow-x: auto; }
+.wiki-md a.wiki-cite {
+  font-family: var(--font-mono);
+  font-size: 0.86em;
+  text-decoration: none;
+  padding: 0.1em 0.4em;
+  border-radius: 4px;
+  background: var(--color-tile);
+  color: var(--color-link);
+  white-space: nowrap;
+}
+[data-theme='light'] .wiki-md a.wiki-cite { background: var(--color-raised); }
+.wiki-md a.wiki-cite code { padding: 0; background: transparent; color: inherit; font-size: 1em; }
+.wiki-md .wiki-cite-icon { display: inline-block; vertical-align: -1px; margin-right: 4px; }

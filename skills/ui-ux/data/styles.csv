@@ -1,0 +1,4 @@
+Style ID,Style Category,Status,Keywords,Best For,Implementation Checklist,rtl_level
+reading,Editorial,active,book article reading,Long articles,Set a readable line length and group each caption with its image,full
+workspace,Compact,active,dashboard admin workspace,Frequent tasks,Keep search near the list and actions near the selection,full
+catalog,Gallery,active,portfolio catalog gallery,Visual collections,Reserve image space before loading and keep titles visible,full

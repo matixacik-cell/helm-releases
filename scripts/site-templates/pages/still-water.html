@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Still Water Yoga</title>
+<style>
+  :root {
+    --sand: #efe8dc;
+    --sand-2: #e6ddcd;
+    --paper: #f7f3ec;
+    --sage: #a9b79a;
+    --sage-2: #c7d0b9;
+    --sage-deep: #6f7f5e;
+    --olive: #34381f;
+    --olive-2: #565b3c;
+    --line: #d6ccb9;
+    --r: 18px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--sand);
+    color: var(--olive);
+    font-family: ui-rounded, "SF Pro Rounded", -apple-system, "SF Pro Display", system-ui, sans-serif;
+    font-size: 17px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 1140px; margin: 0 auto; padding: 0 40px; }
+  a { color: inherit; text-decoration: none; }
+
+  /* nav */
+  nav { height: 76px; display: flex; align-items: center; justify-content: space-between; }
+  .brand { display: flex; align-items: center; gap: 12px; font-weight: 700; font-size: 20px; letter-spacing: -0.01em; }
+  .mark { width: 34px; height: 34px; border-radius: 50%; background: var(--olive); display: grid; place-items: center; }
+  .links { display: flex; gap: 34px; font-size: 15px; color: var(--olive-2); font-weight: 500; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 10px;
+    background: var(--olive); color: var(--paper);
+    padding: 13px 22px; border-radius: 999px; font-weight: 600; font-size: 15px;
+    box-shadow: 0 3px 0 #1f2212;
+  }
+  .btn.ghost { background: transparent; color: var(--olive); box-shadow: inset 0 0 0 1.5px var(--olive); }
+
+  /* hero */
+  .hero { display: grid; grid-template-columns: 1.05fr 1fr; gap: 56px; align-items: center; padding: 24px 0 32px; }
+  .hero h1 { font-size: 68px; line-height: 1.02; letter-spacing: -0.035em; font-weight: 700; }
+  .hero h1 em { font-style: normal; color: var(--sage-deep); }
+  .hero p.lead { margin-top: 24px; font-size: 20px; color: var(--olive-2); max-width: 30ch; }
+  .hero .ctas { display: flex; gap: 14px; margin-top: 34px; }
+  .hero .note { margin-top: 44px; display: flex; gap: 36px; padding-top: 24px; border-top: 1.5px solid var(--line); max-width: 480px; }
+  .hero .note b { display: block; font-size: 26px; letter-spacing: -0.02em; }
+  .hero .note span { font-size: 14px; color: var(--olive-2); }
+  .art {
+    position: relative; height: 500px; border-radius: 280px 280px var(--r) var(--r);
+    background: var(--sage-2); overflow: hidden;
+  }
+  .art .sun { position: absolute; width: 150px; height: 150px; border-radius: 50%; background: #e9d9b4; top: 70px; right: 80px; }
+  .art .hill { position: absolute; left: -10%; right: -10%; bottom: -180px; height: 300px; border-radius: 50%; background: var(--sage); }
+  .art .hill.b { bottom: -230px; left: 30%; right: -40%; background: var(--sage-deep); }
+  .art svg { position: absolute; left: 50%; bottom: 40px; transform: translateX(-50%); }
+  .art .tag {
+    position: absolute; left: 24px; bottom: 24px; background: var(--paper); border-radius: 14px;
+    padding: 12px 16px; font-size: 14px; box-shadow: 0 3px 0 rgba(52,56,31,.25);
+  }
+  .art .tag b { display: block; font-size: 15px; }
+
+  section { padding: 48px 0; }
+  h2 { font-size: 40px; letter-spacing: -0.03em; line-height: 1.05; font-weight: 700; }
+  .sub { margin-top: 12px; color: var(--olive-2); max-width: 56ch; }
+
+  /* schedule */
+  .sched { background: var(--paper); border-radius: var(--r); margin-top: 26px; border: 1.5px solid var(--line); overflow: hidden; }
+  .days { display: grid; grid-template-columns: repeat(7, 1fr); }
+  .day { border-right: 1.5px solid var(--line); padding: 16px 14px 12px; }
+  .day:last-child { border-right: 0; }
+  .day h4 { font-size: 15px; font-weight: 700; padding-bottom: 12px; margin-bottom: 12px; border-bottom: 1.5px solid var(--line); display: flex; justify-content: space-between; }
+  .day h4 span { color: var(--olive-2); font-weight: 500; }
+  .cls { border-radius: 12px; padding: 9px 11px; margin-bottom: 7px; background: var(--sand); }
+  .cls.s { background: var(--sage-2); }
+  .cls.d { background: var(--olive); color: var(--paper); }
+  .cls .t { font-size: 12.5px; font-weight: 600; opacity: .8; }
+  .cls .n { font-size: 14.5px; font-weight: 700; line-height: 1.25; margin-top: 2px; }
+  .cls .m { font-size: 12.5px; margin-top: 4px; opacity: .85; }
+  .legend { display: flex; gap: 24px; padding: 14px 18px; border-top: 1.5px solid var(--line); font-size: 13.5px; color: var(--olive-2); }
+  .legend i { display: inline-block; width: 12px; height: 12px; border-radius: 4px; margin-right: 7px; vertical-align: -1px; }
+
+  /* pricing */
+  .prices { display: grid; grid-template-columns: 1fr 1.15fr 1fr; gap: 20px; margin-top: 28px; align-items: end; }
+  .price { background: var(--paper); border: 1.5px solid var(--line); border-radius: var(--r); padding: 24px 26px; }
+  .price.hot { background: var(--olive); color: var(--paper); border-color: var(--olive); padding: 30px 28px; box-shadow: 6px 6px 0 var(--sage); }
+  .price h3 { font-size: 20px; font-weight: 700; }
+  .price .amt { font-size: 46px; font-weight: 700; letter-spacing: -0.04em; margin: 14px 0 4px; }
+  .price .amt small { font-size: 17px; font-weight: 500; letter-spacing: 0; opacity: .75; }
+  .price ul { list-style: none; margin: 10px 0 16px; font-size: 15px; }
+  .price li { padding: 4px 0; display: flex; gap: 10px; }
+  .price li::before { content: ""; width: 14px; height: 8px; border-left: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(-45deg) translate(2px, 2px); flex: none; margin-top: 4px; opacity: .7; }
+  .price .btn { width: 100%; justify-content: center; }
+  .price.hot .btn { background: var(--sand); color: var(--olive); box-shadow: 0 3px 0 #a99f8a; }
+  .ribbon { display: inline-block; background: var(--sage); color: var(--olive); border-radius: 999px; padding: 4px 12px; font-size: 13px; font-weight: 700; margin-bottom: 14px; }
+
+  /* teachers + visit */
+  .duo { display: grid; grid-template-columns: 1.35fr 1fr; gap: 48px; align-items: start; }
+  .teachers { margin-top: 20px; display: grid; gap: 12px; }
+  .teacher { display: grid; grid-template-columns: 96px 1fr; gap: 20px; align-items: center; background: var(--paper); border: 1.5px solid var(--line); border-radius: var(--r); padding: 11px; }
+  .portrait { width: 96px; height: 96px; border-radius: 14px; position: relative; overflow: hidden; }
+  .portrait .head { position: absolute; width: 42px; height: 50px; border-radius: 50% 50% 46% 46%; left: 50%; top: 24px; transform: translateX(-50%); }
+  .portrait .hair { position: absolute; left: 50%; transform: translateX(-50%); }
+  .portrait .body { position: absolute; width: 84px; height: 60px; border-radius: 42px 42px 0 0; left: 50%; bottom: -20px; transform: translateX(-50%); }
+  .teacher h3 { font-size: 19px; font-weight: 700; display: inline; }
+  .teacher .role { display: inline; margin-left: 10px; font-size: 14px; color: var(--sage-deep); font-weight: 600; }
+  .teacher p { margin-top: 4px; font-size: 15px; color: var(--olive-2); }
+  .visit { background: var(--olive); color: var(--paper); border-radius: var(--r); overflow: hidden; margin-top: 4px; box-shadow: 6px 6px 0 var(--sage); }
+  .visit .info { padding: 26px 28px 28px; }
+  .visit h3 { font-size: 26px; letter-spacing: -0.02em; }
+  .visit dl { margin-top: 14px; display: grid; grid-template-columns: 96px 1fr; row-gap: 8px; font-size: 15.5px; }
+  .visit dt { color: var(--sage-2); opacity: .8; }
+  .visit dd { font-weight: 600; }
+  .park-note { margin-top: 16px; font-size: 14px; color: var(--sage-2); }
+  .map { position: relative; background: var(--sage-2); height: 170px; }
+  .map .road { position: absolute; background: var(--paper); }
+  .map .pin { position: absolute; width: 40px; height: 40px; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); background: var(--olive); box-shadow: 3px 3px 0 rgba(52,56,31,.25); }
+  .map .pin::after { content: ""; position: absolute; width: 13px; height: 13px; border-radius: 50%; background: var(--sand); left: 13px; top: 13px; }
+  .map .park { position: absolute; background: var(--sage); border-radius: 14px; }
+  .map .water { position: absolute; background: #b9c9c6; }
+  .map .label { position: absolute; font-size: 11px; font-weight: 700; color: var(--olive-2); letter-spacing: .02em; }
+
+  footer { padding: 36px 0 30px; margin-top: 52px; border-top: 1.5px solid var(--line); }
+  .foot { display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr; gap: 32px; font-size: 15px; color: var(--olive-2); }
+  .foot h5 { font-size: 14px; color: var(--olive); margin-bottom: 10px; font-weight: 700; }
+  .foot p { margin-bottom: 6px; }
+  .legal { margin-top: 24px; font-size: 13.5px; color: var(--olive-2); display: flex; justify-content: space-between; }
+
+  @media (max-width: 860px) {
+    .hero, .duo, .prices, .foot { grid-template-columns: 1fr; }
+    .days { grid-template-columns: 1fr 1fr; }
+    .links { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav>
+    <a class="brand" href="#">
+      <span class="mark">
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="#efe8dc" stroke-width="1.8" stroke-linecap="round"><path d="M2 11c2.3-2 4.7-2 7 0s4.7 2 7 0"/><path d="M2 6.5c2.3-2 4.7-2 7 0s4.7 2 7 0"/></svg>
+      </span>
+      Still Water Yoga
+    </a>
+    <div class="links">
+      <a href="#schedule">Schedule</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#teachers">Teachers</a>
+      <a href="#visit">Visit</a>
+    </div>
+    <a class="btn" href="#schedule">Book a class</a>
+  </nav>
+
+  <header class="hero">
+    <div>
+      <h1>Slow down for an hour. <em>Breathe like you mean it.</em></h1>
+      <p class="lead">A small, sunny studio on Elm Street with 14 mats, real heat in winter, and teachers who learn your name.</p>
+      <div class="ctas">
+        <a class="btn" href="#pricing">Try 2 weeks for $39</a>
+        <a class="btn ghost" href="#schedule">See the schedule</a>
+      </div>
+      <div class="note">
+        <div><b>32</b><span>classes a week</span></div>
+        <div><b>14</b><span>mats per room, max</span></div>
+        <div><b>Since 2016</b><span>in Burlington, VT</span></div>
+      </div>
+    </div>
+    <div class="art">
+      <div class="sun"></div>
+      <div class="hill"></div>
+      <div class="hill b"></div>
+      <svg width="270" height="324" viewBox="0 0 300 360" fill="none" stroke="#34381f" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+        <!-- tree pose, line art -->
+        <circle cx="150" cy="64" r="22" fill="#f7f3ec"/>
+        <path d="M150 86 V96"/>
+        <path d="M150 96 C150 140 148 170 150 206"/>
+        <path d="M150 112 C132 92 128 60 146 22"/>
+        <path d="M150 112 C168 92 172 60 154 22"/>
+        <path d="M146 22 Q150 14 154 22"/>
+        <path d="M150 206 C146 250 146 290 148 334"/>
+        <path d="M148 334 H128"/>
+        <path d="M150 206 C176 222 196 246 186 262 C178 274 160 262 152 252"/>
+        <path d="M104 340 H196" stroke-width="2.4" opacity=".5"/>
+      </svg>
+      <div class="tag"><b>Sunrise Flow, 6:30 am</b>3 mats left today</div>
+    </div>
+  </header>
+</div>
+
+<section id="schedule">
+  <div class="wrap">
+    <h2>This week at the studio</h2>
+    <p class="sub">Book up to 7 days out. Two drop-in mats are held for every class.</p>
+    <div class="sched">
+      <div class="days">
+        <div class="day"><h4>Mon <span>11</span></h4>
+          <div class="cls"><div class="t">6:30 am</div><div class="n">Sunrise Flow</div><div class="m">Priya, all levels</div></div>
+          <div class="cls s"><div class="t">12:15 pm</div><div class="n">Lunch Stretch</div><div class="m">Dana, beginner</div></div>
+          <div class="cls d"><div class="t">6:00 pm</div><div class="n">Power Vinyasa</div><div class="m">Marcus, level 2</div></div>
+        </div>
+        <div class="day"><h4>Tue <span>12</span></h4>
+          <div class="cls s"><div class="t">7:00 am</div><div class="n">Gentle Hatha</div><div class="m">Dana, beginner</div></div>
+          <div class="cls"><div class="t">5:30 pm</div><div class="n">Slow Flow</div><div class="m">Priya, all levels</div></div>
+          <div class="cls"><div class="t">7:15 pm</div><div class="n">Yin + Breath</div><div class="m">Priya, all levels</div></div>
+        </div>
+        <div class="day"><h4>Wed <span>13</span></h4>
+          <div class="cls"><div class="t">6:30 am</div><div class="n">Sunrise Flow</div><div class="m">Marcus, all levels</div></div>
+          <div class="cls d"><div class="t">12:15 pm</div><div class="n">Core + Balance</div><div class="m">Marcus, level 2</div></div>
+          <div class="cls s"><div class="t">6:00 pm</div><div class="n">Yoga 101</div><div class="m">Dana, beginner</div></div>
+        </div>
+        <div class="day"><h4>Thu <span>14</span></h4>
+          <div class="cls s"><div class="t">7:00 am</div><div class="n">Gentle Hatha</div><div class="m">Dana, beginner</div></div>
+          <div class="cls d"><div class="t">5:30 pm</div><div class="n">Power Vinyasa</div><div class="m">Marcus, level 2</div></div>
+          <div class="cls"><div class="t">7:15 pm</div><div class="n">Restorative</div><div class="m">Priya, all levels</div></div>
+        </div>
+        <div class="day"><h4>Fri <span>15</span></h4>
+          <div class="cls"><div class="t">6:30 am</div><div class="n">Sunrise Flow</div><div class="m">Priya, all levels</div></div>
+          <div class="cls s"><div class="t">12:15 pm</div><div class="n">Lunch Stretch</div><div class="m">Dana, beginner</div></div>
+          <div class="cls"><div class="t">5:30 pm</div><div class="n">Candlelight Yin</div><div class="m">Priya, all levels</div></div>
+        </div>
+        <div class="day"><h4>Sat <span>16</span></h4>
+          <div class="cls d"><div class="t">8:00 am</div><div class="n">Long Flow, 90 min</div><div class="m">Marcus, level 2</div></div>
+          <div class="cls s"><div class="t">10:00 am</div><div class="n">Yoga 101</div><div class="m">Dana, beginner</div></div>
+          <div class="cls"><div class="t">4:00 pm</div><div class="n">Partner Yoga</div><div class="m">Priya, all levels</div></div>
+        </div>
+        <div class="day"><h4>Sun <span>17</span></h4>
+          <div class="cls"><div class="t">9:00 am</div><div class="n">Slow Flow</div><div class="m">Dana, all levels</div></div>
+          <div class="cls"><div class="t">11:00 am</div><div class="n">Prenatal</div><div class="m">Priya, all levels</div></div>
+          <div class="cls s"><div class="t">5:00 pm</div><div class="n">Sound + Yin</div><div class="m">Priya, beginner</div></div>
+        </div>
+      </div>
+      <div class="legend">
+        <span><i style="background:#c7d0b9"></i>Beginner friendly</span>
+        <span><i style="background:#efe8dc;box-shadow:inset 0 0 0 1.5px #d6ccb9"></i>All levels</span>
+        <span><i style="background:#34381f"></i>Level 2, some practice helps</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="pricing" style="padding-top:20px">
+  <div class="wrap">
+    <h2>New here? Start easy. Mats and tea included.</h2>
+    <div class="prices">
+      <div class="price">
+        <h3>Single drop-in</h3>
+        <div class="amt">$22</div>
+        <ul><li>Any class on the schedule</li><li>Valid for 30 days</li><li>Mat and towel included</li></ul>
+        <a class="btn ghost" href="#">Buy a drop-in</a>
+      </div>
+      <div class="price hot">
+        <span class="ribbon">Most people start here</span>
+        <h3>Two weeks unlimited</h3>
+        <div class="amt">$39 <small>one time</small></div>
+        <ul><li>Every class for 14 days</li><li>One free Yoga 101 private, 20 min</li><li>$20 off your first month after</li></ul>
+        <a class="btn" href="#">Start my two weeks</a>
+      </div>
+      <div class="price">
+        <h3>Monthly unlimited</h3>
+        <div class="amt">$128 <small>/ month</small></div>
+        <ul><li>Book 7 days ahead</li><li>Bring a friend free, once a month</li><li>Pause anytime, no fee</li></ul>
+        <a class="btn ghost" href="#">Join monthly</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="teachers" style="padding-top:8px;padding-bottom:0">
+  <div class="wrap duo">
+    <div>
+      <h2>Your teachers</h2>
+      <div class="teachers">
+        <div class="teacher">
+          <div class="portrait" style="background:#d9cdb2">
+            <div class="hair" style="width:62px;height:74px;border-radius:31px 31px 14px 14px;background:#34381f;top:16px"></div>
+            <div class="head" style="background:#a7714f"></div>
+            <div class="body" style="background:#6f7f5e"></div>
+          </div>
+          <div><h3>Priya Raman</h3><div class="role">Founder, E-RYT 500</div><p>Opened Still Water after a decade teaching in Boston. Loves long holds and slow mornings.</p></div>
+        </div>
+        <div class="teacher">
+          <div class="portrait" style="background:#c7d0b9">
+            <div class="head" style="background:#6b4a34"></div>
+            <div class="hair" style="width:50px;height:22px;border-radius:25px 25px 6px 6px;background:#2a2417;top:20px"></div>
+            <div class="body" style="background:#34381f"></div>
+          </div>
+          <div><h3>Marcus Bell</h3><div class="role">Power and Vinyasa</div><p>Former college rower. Sweaty, precise classes that always end with a real savasana.</p></div>
+        </div>
+        <div class="teacher">
+          <div class="portrait" style="background:#e9d9b4">
+            <div class="hair" style="width:58px;height:42px;border-radius:29px 29px 10px 10px;background:#b9773e;top:17px"></div>
+            <div class="head" style="background:#e6bf9c;top:28px"></div>
+            <div class="body" style="background:#a9b79a"></div>
+          </div>
+          <div><h3>Dana Kowalski</h3><div class="role">Beginners and Hatha</div><p>A physical therapist by day. Ask her about your knees, your back, or which props to grab.</p></div>
+        </div>
+      </div>
+    </div>
+    <div class="visit" id="visit">
+      <div class="map">
+        <div class="water" style="left:0;top:0;bottom:0;width:44px"></div>
+        <div class="park" style="left:74px;top:22px;width:110px;height:70px"></div>
+        <div class="road" style="left:44px;right:0;top:112px;height:18px"></div>
+        <div class="road" style="left:214px;top:0;bottom:0;width:18px"></div>
+        <div class="label" style="left:290px;top:94px">ELM ST</div>
+        <div class="label" style="left:90px;top:48px">City Hall Park</div>
+        <div class="pin" style="left:238px;top:62px"></div>
+      </div>
+      <div class="info">
+        <h3>Come say hi</h3>
+        <dl>
+          <dt>Address</dt><dd>218 Elm Street, 2nd floor<br>Burlington, VT 05401</dd>
+          <dt>Weekdays</dt><dd>6 am to 8:30 pm</dd>
+          <dt>Weekends</dt><dd>7:30 am to 6 pm</dd>
+          <dt>Call</dt><dd>(802) 555-0147</dd>
+        </dl>
+        <p class="park-note">Free lot behind Maple Street Bakery after 5 pm.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="foot">
+      <div>
+        <a class="brand" href="#"><span class="mark"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="#efe8dc" stroke-width="1.8" stroke-linecap="round"><path d="M2 11c2.3-2 4.7-2 7 0s4.7 2 7 0"/><path d="M2 6.5c2.3-2 4.7-2 7 0s4.7 2 7 0"/></svg></span>Still Water Yoga</a>
+        <p style="margin-top:14px;max-width:30ch">A neighborhood yoga studio in downtown Burlington. Small classes, warm rooms, no mirrors.</p>
+      </div>
+      <div><h5>Practice</h5><p>Schedule</p><p>Pricing</p><p>Gift cards</p></div>
+      <div><h5>Studio</h5><p>Teachers</p><p>Teacher training</p><p>FAQ</p></div>
+      <div><h5>Follow</h5><p>Instagram</p><p>Newsletter</p><p>Mindbody</p></div>
+    </div>
+    <div class="legal"><span>© 2026 Still Water Yoga LLC</span><span>218 Elm Street, Burlington, VT</span></div>
+  </div>
+</footer>
+</body>
+</html>

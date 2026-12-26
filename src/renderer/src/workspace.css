@@ -1,0 +1,1169 @@
+/* Workspace controls share each theme's button, label and link colors. Codex's
+ * measured surfaces override these defaults in theme-green.css. */
+:root[data-workspace-look][data-colorway] {
+  --workspace-accent: var(--way-accent);
+  --color-action: var(--way-accent);
+  --color-action-ink: var(--way-accentText);
+  --color-voice: var(--color-action);
+  --color-voice-hi: var(--color-action-hi);
+  --color-voice-ink: var(--color-action-ink);
+  --color-link: var(--way-link);
+  --color-accent-a: var(--color-link);
+  --color-accent-b: color-mix(in srgb, var(--color-link), var(--color-ink) 18%);
+  --color-unread: var(--color-link);
+  --color-badge: color-mix(in srgb, var(--workspace-accent) 18%, transparent);
+  --color-badge-ink: var(--color-link);
+  --color-pop-head-ink: var(--color-link);
+  --color-menu-red: #f23c5a;
+}
+
+:root[data-workspace-look]:not([data-theme='light']) {
+  --color-access-full: #e69988;
+}
+
+:root[data-workspace-look][data-theme='light'] {
+  --color-menu-red: #c22641;
+}
+
+:root[data-workspace-look][data-colorway]:where(:not([data-colorway='codex'])) {
+  --workspace-selected: var(--color-pill);
+  --hover-fill: color-mix(in srgb, var(--color-action) 12%, transparent);
+  --workspace-chip-on: var(--color-pill);
+  --color-menu-on: color-mix(in srgb, var(--color-action) 11%, var(--color-pop));
+  --color-tile-soft: var(--color-menu-on);
+  --color-rail-on: var(--color-action);
+  --color-rail-on-ink: var(--color-action-ink);
+  --color-pop-head: color-mix(in srgb, var(--color-action) 14%, var(--way-surface));
+  --color-pop-head-end: color-mix(in srgb, var(--color-action) 26%, var(--way-surface));
+  --color-pop-head-line: color-mix(in srgb, var(--color-action) 32%, var(--way-raised));
+}
+
+/* Shell: the rail and sidebar sit on the window; the work is a card 4 pt in from its edges. */
+:root[data-workspace-look] [data-app-shell] { background: var(--color-frame); }
+:root[data-workspace-look] [data-app-shell] [data-main-panel] {
+  margin: 4px 4px 4px 0;
+  border-radius: 16px;
+  box-shadow: inset 0 0 0 1px var(--color-line);
+}
+/* The sidebar's fold (codex/sidebar-fold.ts): 1 shown, 0 folded. Every part has its own copy of the number, on the same
+   clock, so a frame restyles these few boxes and never the chat inside them. */
+@property --sidebar-open { syntax: '<number>'; inherits: false; initial-value: 1; }
+:root[data-workspace-look] [data-app-shell]:not([data-sidebar-shown]) :is([data-main-panel], [data-sidebar-fold], [data-sidebar-fold] > div, [data-sidebar-edge]) { --sidebar-open: 0; }
+:root[data-workspace-look] [data-sidebar-moving] :is([data-main-panel], [data-sidebar-fold], [data-sidebar-fold] > div, [data-sidebar-edge]) {
+  transition: --sidebar-open 300ms var(--ease-out-quint);
+}
+/* The top edge stays down until the panel is nearly clear of the window's own buttons, so its title never crosses them. */
+:root[data-workspace-look] [data-app-shell] [data-main-panel] { margin-top: calc(44px - 40px * clamp(0, (var(--sidebar-open) - 0.3) / 0.7, 1)); }
+[data-sidebar-fold] { width: calc(var(--sidebar-w) * var(--sidebar-open)); }
+[data-sidebar-fold] > div { opacity: var(--sidebar-open); translate: calc(var(--sidebar-w) * (var(--sidebar-open) - 1)); }
+[data-sidebar-edge] { left: calc(var(--edge-x) * var(--sidebar-open)); }
+/* Text that will wrap differently has its last width from the first frame; its left side stays where the panel puts it. */
+[data-column-held] { overflow-x: clip; }
+:root[data-workspace-look] [data-chat-id] [data-column-held] > .desktop-chat-column { width: var(--held-width); margin-inline: max(var(--held-gap), (100% - var(--held-most)) / 2) 0; }
+:root[data-workspace-look] :is(.desktop-panel-width, .monitor-neighbour) { transition: none; }
+:root[data-workspace-look] [data-code-sidebar] { box-shadow: none; }
+/* Both halves of Dots let the panel show through: a colour of their own covers the panel's outline. */
+:root[data-workspace-look] :is(.dots-sidebar, [data-dots-desktop] > [data-dots-view]) { background: transparent; }
+/* Glass leaves the shell clear. Tint the sidebar without stacking a second tint under the chat. */
+:root[data-workspace-look][data-colorway='liquid-glass'] :is([data-workspace-rail], .desktop-panel-width) {
+  background: var(--color-frame);
+}
+:root[data-workspace-look] .workspace-chrome { gap: 2px; }
+:root[data-workspace-look] .workspace-chrome button:not(:disabled) { color: var(--color-fg); }
+:root[data-workspace-look] .workspace-chrome button svg { width: 16px; height: 16px; }
+
+/*
+ * The rail: a pill of areas and, under it, Usage and the account. The two
+ * are rows of one grid; the row between them (the connector) is 16 pt when they are joined and takes
+ * all the room when they are apart, so the account pill glides to the window's foot.
+ */
+@property --rail-neck { syntax: '<length>'; inherits: true; initial-value: 0px; }
+[data-workspace-rail] {
+  --rail-face: color-mix(in srgb, var(--color-rail-surface, var(--color-tile)) 80%, var(--color-fg));
+  --rail-ink: var(--color-fg);
+  width: 52px;
+  padding: 52px 0 12px 12px;
+}
+.workspace-rail-sections {
+  display: grid;
+  grid-template-columns: 36px;
+  grid-template-rows: max-content minmax(24px, 1fr) auto minmax(0, 0fr);
+  height: 100%;
+  min-height: 0;
+  isolation: isolate;
+  /*
+   * --rail-neck is how wide the two halves are joined at their waist: 0 apart, the pill's whole 36 pt
+   * as one. It has its own clock (the design, frame by frame): parting, the pill lets go 34 ms in;
+   * joining, the halves stay two round ends until they meet at 220 ms, then the waist fills in 44 ms.
+   */
+  --rail-neck: 0px;
+  transition: grid-template-rows 340ms cubic-bezier(0.32, 0, 0.16, 1), --rail-neck 16ms linear 34ms;
+}
+.workspace-rail-sections[data-joined='true'] {
+  grid-template-rows: max-content minmax(16px, 0fr) auto minmax(0, 1fr);
+  --rail-neck: 36px;
+  transition: grid-template-rows 340ms cubic-bezier(0.32, 0, 0.16, 1), --rail-neck 44ms linear 220ms;
+}
+.workspace-rail-surface {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 16px;
+  background: var(--rail-face);
+}
+/*
+ * Both halves keep their round ends in every frame. Their outline lies under everything, and the neck
+ * (below) lies between the outline and the halves: where the neck is, it hides the round ends' outline
+ * and fills the corners, so joined they read as one straight pill, and nothing turns sharp before they meet.
+ */
+.workspace-rail-surface::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  border-radius: inherit;
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--rail-face) 90%, var(--rail-ink));
+  pointer-events: none;
+}
+.workspace-rail-surface[data-rail-capsule] { grid-row: 1; min-height: 0; }
+.workspace-rail-surface[data-rail-account] { grid-row: 3; }
+.workspace-rail-item {
+  position: relative;
+  display: grid;
+  width: 28px;
+  height: 28px;
+  flex: none;
+  place-items: center;
+  border-radius: 12px;
+  color: color-mix(in srgb, var(--rail-ink) 58%, transparent);
+}
+.workspace-rail-item svg { width: 16px; height: 16px; }
+.workspace-rail-item[data-rail-item='sites'] svg { width: 14px; height: 14px; }
+[data-workspace-rail] .workspace-rail-item:is(:enabled:hover, [aria-expanded='true']) { color: var(--rail-ink); }
+[data-workspace-rail] .workspace-rail-item[aria-current='page'] { color: var(--rail-ink); background: color-mix(in srgb, var(--rail-ink) 14%, transparent); }
+[data-workspace-rail] .workspace-rail-item[data-rail-item='home'][aria-current='page'] { color: var(--color-rail-on-ink, var(--rail-ink)); background: var(--color-rail-on, var(--color-action)); }
+.workspace-rail-sep { width: 20px; height: 1px; flex: none; margin: 0; background: color-mix(in srgb, var(--rail-ink) 15%, transparent); }
+.workspace-rail-dot {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  width: 6px;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--color-unread);
+}
+.workspace-rail-account { display: grid; width: 28px; height: 28px; place-items: center; }
+.workspace-rail-account [data-sidebar-footer] { width: 28px; height: 28px; border-radius: 12px; }
+.workspace-rail-account [data-sidebar-footer] > span { width: 20px !important; height: 20px !important; }
+.workspace-rail-account [data-sidebar-footer] > span > * { width: 20px !important; height: 20px !important; }
+/* The pointer is a hand on everything the rail offers. */
+[data-workspace-rail] :is(.workspace-rail-item:enabled, .workspace-rail-account button) { cursor: pointer; }
+/* A rail tip: dark, one line, the shortcut quieter after the name; there at once, gone in a blink. */
+.workspace-rail-tip {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 27px;
+  /* The design's tip sits a little above the middle of its icon. */
+  margin-top: -2.5px;
+  padding: 0 8px;
+  border-radius: 8px;
+  border-color: var(--color-line2);
+  background: var(--color-app);
+  color: var(--color-fg);
+  font-size: 12px;
+  line-height: 16px;
+  animation: none;
+  transition: opacity 90ms linear;
+}
+.workspace-rail-tip[data-closing] { opacity: 0; }
+.workspace-rail-tip [data-tooltip-hint] { color: var(--color-fg4); }
+/* The connector: the pill's neck while joined, the dotted guide and its grip while apart. */
+.workspace-rail-connector {
+  position: relative;
+  grid-row: 2;
+  display: grid;
+  place-items: center;
+  container-type: size;
+}
+.workspace-rail-neck {
+  position: absolute;
+  top: -16px;
+  bottom: -16px;
+  left: -1px; /* not centred by a translate: that lands between pixels in a zoomed window and doubles the outline */
+  z-index: -1;
+  /* Nothing at all while there is no neck; whole as soon as there is one (its shape does the rest). */
+  width: clamp(0px, calc(var(--rail-neck) * 40), 38px);
+  overflow: hidden;
+  /* How far each side is drawn in at the waist. */
+  --in: calc((36px - var(--rail-neck)) / 2);
+}
+.workspace-rail-neck::before,
+.workspace-rail-neck::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 1px;
+  width: 36px;
+}
+/*
+ * The waist (measured on the design's one frame of it): from the straight sides above the upper
+ * round end the outline draws in to the waist and out again to the lower half, in two soft curves,
+ * and the lower half's shoulders are already square. At the full width the curves are straight lines: one pill.
+ */
+.workspace-rail-neck::before {
+  --top: calc(var(--in) * 0.33);
+  --foot: calc(100% - var(--in) * 1.33);
+  background: var(--rail-face);
+  clip-path: shape(
+    from 0px var(--top),
+    hline to 36px,
+    curve to calc(36px - var(--in)) 46% with 36px calc(var(--top) / 2 + 23%) / calc(36px - var(--in)) calc(var(--top) / 2 + 23%),
+    curve to 36px var(--foot) with calc(36px - var(--in)) calc(73% - var(--in) * 0.665) / 36px calc(73% - var(--in) * 0.665),
+    vline to 100%,
+    hline to 0px,
+    vline to var(--foot),
+    curve to var(--in) 46% with 0px calc(73% - var(--in) * 0.665) / var(--in) calc(73% - var(--in) * 0.665),
+    curve to 0px var(--top) with var(--in) calc(var(--top) / 2 + 23%) / 0px calc(var(--top) / 2 + 23%),
+    close
+  );
+}
+/* The outline's two sides, there only once the two are one straight pill. */
+.workspace-rail-neck::after {
+  left: calc(1px - clamp(0px, calc(var(--rail-neck) - 35px), 1px));
+  box-sizing: content-box;
+  border-inline: 0 solid color-mix(in srgb, var(--rail-face) 90%, var(--rail-ink));
+  border-inline-width: clamp(0px, calc(var(--rail-neck) - 35px), 1px);
+}
+.workspace-rail-guide {
+  position: absolute;
+  top: max(6px, calc(34px - 50cqh));
+  left: 50%;
+  /* A drawing keeps its own 150 px height unless told: the line runs the whole way between the two parts. */
+  height: calc(100% - 2 * max(6px, calc(34px - 50cqh)));
+  translate: -50% 0;
+  color: var(--color-line3);
+  transition: opacity 120ms ease-out;
+}
+.workspace-rail-sections[data-joined='true'] .workspace-rail-guide { opacity: 0; }
+.workspace-rail-grip {
+  position: relative;
+  display: grid;
+  width: 28px;
+  height: 16px;
+  place-items: center;
+  cursor: col-resize;
+  opacity: 0;
+  transition: opacity 120ms ease-out;
+}
+/* The handle answers a hover with its brighter line only, never with a tile. */
+.workspace-rail-grip:is(:hover, :active, :focus-visible, [aria-pressed='true']) { background: none; }
+.workspace-rail-grip::before { content: ''; position: absolute; inset: -4px 0; }
+.workspace-rail-grip > span { width: 20px; height: 1px; background: color-mix(in srgb, var(--rail-ink) 15%, transparent); transition: background-color var(--hover-fade); }
+.workspace-rail-grip:is(:hover, :focus-visible) > span { background: color-mix(in srgb, var(--rail-ink) 55%, transparent); }
+/* After a join the dividing line only shows once the halves have met (the design: three frames later). */
+.workspace-rail-sections[data-rail-moved] .workspace-rail-grip > span { animation: rail-line-in 360ms linear both; }
+@keyframes rail-line-in { 0%, 80% { opacity: 0; } 100% { opacity: 1; } }
+[data-motion='reduce'] .workspace-rail-sections[data-rail-moved] .workspace-rail-grip > span { animation: none; }
+.workspace-rail-sections[data-joined='true'] .workspace-rail-grip,
+.workspace-rail-connector:hover .workspace-rail-grip,
+.workspace-rail-grip:focus-visible { opacity: 1; }
+/* Apart: a small round button in the middle of the dotted line, there while the pointer is on the line. */
+.workspace-rail-sections:not([data-joined='true']) .workspace-rail-grip {
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  cursor: pointer;
+  color: var(--color-fg);
+  background: color-mix(in srgb, var(--color-frame), var(--color-app));
+  box-shadow: inset 0 0 0 1px var(--color-line2);
+}
+
+/* Sidebar: 28 pt rows 2 pt apart, 13 pt type, quiet section names. */
+:root[data-workspace-look] [data-sidebar-actions] { gap: 4px; padding: 6px 12px 0 8px; }
+:root[data-workspace-look] [data-sidebar-actions] .sidebar-action {
+  height: 28px;
+  gap: 8px;
+  padding-left: 8px;
+  border-radius: 8px;
+  color: var(--color-fg);
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: var(--font-weight-normal, 400);
+}
+:root[data-workspace-look] [data-sidebar-actions] .sidebar-action svg { width: 14px; height: 14px; color: var(--color-fg2); }
+:root[data-workspace-look] [data-sidebar-actions] [data-code-new] svg { width: 14px; height: 14px; }
+:root[data-workspace-look] [data-sidebar-actions] .sidebar-action.is-active { background: var(--workspace-selected); }
+/* The where strip: two 24 pt tiles, the chosen one filled. */
+.workspace-where { display: flex; flex: none; gap: 6px; height: 24px; margin: 19.9px 0 12px; padding-left: 12px; }
+.workspace-where-tile {
+  display: grid;
+  width: 24px;
+  height: 24px;
+  place-items: center;
+  border-radius: 6px;
+  color: color-mix(in srgb, var(--color-fg4) 60%, transparent);
+}
+.workspace-where-tile:hover { color: var(--color-fg); }
+.workspace-where-tile[aria-selected='true'] { color: var(--color-fg); background: var(--workspace-selected); }
+/* Light mode: these quiet labels keep the label colour whole; faded, they were 2.3:1. */
+:root[data-workspace-look][data-theme='light'] :is([data-workspace-section-head] h3, [data-code-sidebar] [data-sidebar-muted], [data-settings-nav-label], .workspace-where-tile:not(:hover, [aria-selected='true'])) { color: var(--color-fg4); }
+[data-theme='light'] .workspace-where-tile span > svg:first-child { opacity: 0.6; }
+[data-theme='light'] [data-code-sidebar] [data-pinned] { opacity: 0.8; }
+:root[data-theme='light'] [data-sidebar-actions] .sidebar-action:is(:hover, :focus-visible) [data-action-hint], [data-theme='light'] .sidebar-hover-row:hover .area-count { color: var(--color-fg2); }
+:root[data-workspace-look] [data-where-strip] + [data-sidebar-scroll] > div { padding-top: 17.9px; }
+:root[data-workspace-look] [data-workspace-section-head] { height: 18px; margin: 0 0 5.5px; padding: 0 3px 0 16px; }
+/* The list's scrollbar lives in the 12 pt between the rows and the card, so rows never move when it shows. */
+:root[data-workspace-look] [data-code-sidebar] [data-sidebar-scroll] { margin-right: 4px; scrollbar-gutter: stable; }
+/*
+ * The list's scrollbar: a thin bar a little in from the edge, there only while the pointer is on the list
+ * itself (not on the rows above it), fading in and out in 0.15 s. A scrollbar part
+ * cannot fade on its own: it is drawn in the list's border colour (the list has no border), which can.
+ */
+:root[data-workspace-look] [data-code-sidebar] [data-sidebar-scroll] { border-color: transparent; transition: border-color var(--hover-ink-fade); }
+:root[data-workspace-look] [data-code-sidebar] [data-sidebar-scroll]:hover { border-color: var(--workspace-scrollbar, color-mix(in srgb, var(--color-ink) 10%, transparent)); }
+:root[data-workspace-look] [data-code-sidebar] [data-sidebar-scroll]::-webkit-scrollbar { width: 6px; }
+:root[data-workspace-look] [data-code-sidebar] [data-sidebar-scroll]::-webkit-scrollbar-track { margin: 14px 0 10px; }
+:root[data-workspace-look] [data-code-sidebar] [data-sidebar-scroll]::-webkit-scrollbar-thumb { border: 0 solid; border-right-width: 6px; border-color: inherit; border-radius: 3px; background-color: transparent; }
+:root[data-workspace-look] [data-workspace-section-head] h3 {
+  color: color-mix(in srgb, var(--color-fg4) 60%, transparent);
+  font-size: 13px;
+  line-height: 16px;
+  font-weight: var(--font-weight-medium, 500);
+  letter-spacing: 0;
+  text-transform: none;
+}
+:root[data-workspace-look] [data-workspace-section-head] h3 button { height: 16px; --hover-inset: -4px 0 -4px -6px; border-radius: 6px; }
+:root[data-workspace-look] [data-workspace-section-head] h3 svg { opacity: 0; }
+:root[data-workspace-look] [data-workspace-section-head]:hover h3 svg,
+:root[data-workspace-look] [data-workspace-section-head] h3 button[aria-expanded='false'] svg { opacity: 1; }
+:root[data-workspace-look] [data-workspace-add] { opacity: 0; }
+:root[data-workspace-look] [data-workspace-section-head]:hover [data-workspace-add],
+:root[data-workspace-look] [data-workspace-add]:has(:focus-visible) { opacity: 1; }
+:root[data-workspace-look] [data-chats-section] { margin-top: 14px; }
+:root[data-workspace-look] [data-chats-section] > div:last-child { gap: 0; padding: 0 2px 0 8px; }
+/* A task row: an 8 px squircle corner (squarer than a round arc). Its fill sits half a point above its text line. */
+:root[data-workspace-look] [data-code-sidebar] .dots-row { height: 28px; margin-bottom: 2px; border-radius: 8px; corner-shape: squircle; translate: 0 -0.5px; }
+:root[data-workspace-look] [data-code-sidebar] .dots-row::before { corner-shape: inherit; }
+:root[data-workspace-look] [data-code-sidebar] .dots-row > :not([data-row-more]) { translate: 0 0.5px; }
+:root[data-workspace-look] [data-code-sidebar] .dots-row .row-main { padding-left: 8px; gap: 5px; }
+/* A row under the pointer wears the shared hover (hover.css, whose values were measured here): it leaves as slowly as it
+   comes, so a sweep draws a trail of half-lit rows. The name and the three dots change faster. The pointer is a hand. */
+/* The top rows' fill has the task rows' corner (the design's 8 pt squircle). */
+:root[data-workspace-look] [data-code-sidebar] [data-sidebar-actions] .sidebar-action { corner-shape: squircle; }
+:root[data-workspace-look] [data-code-sidebar] [data-sidebar-actions] .sidebar-action::before { corner-shape: inherit; }
+:root[data-workspace-look] [data-code-sidebar] .dots-row.sidebar-hover-row .dots-row-name { transition: color var(--hover-ink-fade); }
+:root[data-workspace-look] [data-code-sidebar] :is(.dots-row, .dots-row button, [data-sidebar-actions] .sidebar-action, section[data-workspace] > div:first-child, section[data-workspace] > div:first-child button, [data-workspace-section-head] button, .workspace-where-tile) { cursor: pointer; }
+:root[data-workspace-look]:not([data-identity='outline']) [data-code-sidebar] .dots-row:is(.dots-row, .is-selected) .dots-row-name {
+  color: var(--color-fg3);
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: var(--font-weight-normal, 400);
+}
+:root[data-workspace-look]:not([data-identity='outline']) [data-code-sidebar] .dots-row:is(:hover, .is-menu):is(.dots-row) .dots-row-name { color: var(--color-fg); }
+:root[data-workspace-look]:not([data-identity='outline']) [data-code-sidebar] .dots-row.is-selected:is(.dots-row) .dots-row-name { color: var(--color-fg); }
+:root[data-workspace-look] [data-code-sidebar] .dots-row [data-row-more] { opacity: 0; transition: opacity var(--hover-ink-fade); }
+:root[data-workspace-look] [data-code-sidebar] .dots-row:is(:hover, :has(:focus-visible), .is-menu) [data-row-more] { opacity: 1; }
+:root[data-workspace-look] [data-code-sidebar] .dots-row [data-row-more] { color: var(--color-fg3); }
+/* The dots have no tile of their own under the pointer, and sit a point and a half further right. */
+:root[data-workspace-look] [data-code-sidebar] .dots-row [data-row-more] button { --sidebar-hover-color: transparent; }
+:root[data-workspace-look] [data-code-sidebar] .dots-row [data-row-more] svg { translate: 1.5px 0; }
+:root[data-workspace-look] [data-code-sidebar] .dots-row.is-selected { background: var(--workspace-selected); }
+/* A chat pressed to be dragged shows the closed hand (the design's draggable rows). */
+:root[data-workspace-look] [data-code-sidebar] .dots-row[data-reorder]:active:not(:has([data-row-more]:active)),
+:root[data-workspace-look] [data-code-sidebar] .dots-row[data-reorder]:active:not(:has([data-row-more]:active)) button { cursor: grabbing; }
+:root[data-workspace-look] [data-code-sidebar] section[data-workspace] { margin-bottom: 2px; }
+:root[data-workspace-look] [data-code-sidebar] section[data-workspace] > div:first-child {
+  height: 28px;
+  margin: 0 2px 0 8px;
+  padding-left: 8px;
+  border-radius: 12px;
+}
+/* A workspace row: the shared hover on a 12 pt squircle. Its "+" is there and gone with the pointer, on a small tile of
+   the sidebar's own colour, 6 pt in from the row's end. */
+:root[data-workspace-look] [data-code-sidebar] section[data-workspace] > div:first-child.sidebar-hover-row { padding-right: 6px; corner-shape: squircle; }
+:root[data-workspace-look] [data-code-sidebar] section[data-workspace] > div:first-child .sidebar-hover-affordance { gap: 6px; opacity: 1; }
+:root[data-workspace-look] [data-code-sidebar] section[data-workspace] > div:first-child .sidebar-hover-affordance button {
+  width: 18px;
+  height: 18px;
+  border-radius: 6px;
+  corner-shape: squircle;
+  background: none;
+  --sidebar-hover-color: transparent;
+  opacity: 0;
+}
+:root[data-workspace-look] [data-code-sidebar] section[data-workspace] > div:first-child .sidebar-hover-affordance button:first-child { transition: opacity var(--hover-ink-fade); }
+:root[data-workspace-look] [data-code-sidebar] section[data-workspace] > div:first-child .sidebar-hover-affordance button:last-child { background: var(--color-frame); }
+:root[data-workspace-look] [data-code-sidebar] section[data-workspace] > div:first-child:is(:hover, :has(:focus-visible)) .sidebar-hover-affordance button,
+:root[data-workspace-look] [data-code-sidebar] section[data-workspace] > div:first-child .sidebar-hover-affordance.opacity-100 button { opacity: 1; }
+/* The top rows name their shortcut at the right while the pointer is on them. */
+:root[data-workspace-look] [data-sidebar-actions] [data-action-hint] { margin-left: auto; padding-right: 8px; color: var(--color-fg4); font-size: 12px; line-height: 18px; opacity: 0; transition: opacity var(--hover-ink-fade); }
+:root[data-workspace-look] [data-sidebar-actions] .sidebar-action:is(:hover, :focus-visible) [data-action-hint] { opacity: 1; }
+:root[data-workspace-look] [data-code-sidebar] [data-section-toggle] { gap: 4px; color: var(--color-fg3); font-size: 13px; line-height: 18px; font-weight: var(--font-weight-normal, 400); }
+:root[data-workspace-look] [data-code-sidebar] [data-section-toggle]:hover { color: var(--color-fg2); }
+:root[data-workspace-look] [data-code-sidebar] [data-section-toggle] > svg:last-child { opacity: 0; }
+:root[data-workspace-look] [data-code-sidebar] section[data-workspace] > div:not(:first-child) { padding: 0 2px 0 8px; }
+:root[data-workspace-look] [data-new-project] {
+  width: calc(100% - 19px);
+  height: 28px;
+  margin: 0 11px 2px 8px;
+  padding-left: 8px;
+  border-radius: 8px;
+}
+
+:root[data-workspace-look] [data-search-palette] {
+  top: clamp(72px, 13vh, 156px);
+  left: 50%;
+  width: min(580px, calc(100vw - 32px));
+  border-radius: 16px;
+  corner-shape: squircle;
+  translate: -50% 0;
+  box-shadow: 0 16px 48px rgb(0 0 0 / 0.28);
+}
+
+/* Home: the card, title, subtitle with the model, the composer at the foot. Placed and set:
+   14% of the window under the top bar, both lines 20 px medium. */
+[data-workspace-home] [data-home-column] { justify-content: flex-end; padding-bottom: 10px; }
+[data-workspace-home] [data-home-intro] {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  min-height: 0;
+  overflow: auto;
+  scrollbar-width: none; /* a bar would push the middle off the message box's */
+  padding: calc(clamp(64px, 14vh, 220px) + 2px) 0 0;
+}
+[data-workspace-home] [data-home-intro] > * { flex-shrink: 0; }
+[data-workspace-home] :is([data-home-title], [data-home-subtitle]) { font-size: 20px; font-weight: var(--font-weight-medium, 500); }
+[data-workspace-home] [data-home-title] { margin-top: 16px; line-height: 32px; }
+[data-workspace-home] [data-home-subtitle] {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 6px;
+  color: var(--color-fg4);
+  line-height: 24px;
+  white-space: nowrap;
+}
+[data-workspace-home] [data-home-model] {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 0 4px;
+  border-radius: 6px;
+  text-decoration: underline var(--color-line3);
+  text-underline-offset: 4px;
+  min-width: 0;
+}
+[data-workspace-home] [data-home-model] svg { flex: none; color: var(--color-fg3); }
+[data-workspace-home] [data-home-model]:hover,
+[data-workspace-home] [data-home-model][aria-expanded='true'] { color: var(--color-fg2); }
+[data-workspace-home] [data-home-composer] { margin-top: 0; flex: none; }
+
+/* Home card: a 174 x 100 frame around a 140 x 72 card. The postmark reaches past the card's edge.
+   --home-card-size is the one number for how large it is (1 = the measures below). A short page or split pane takes it
+   back toward 1, and leaves it out where the greeting and the message box take the whole height. */
+[data-layout='codex'] [data-codex-home][data-sections-home] { container-type: size; }
+.home-card {
+  --home-card-size: 1.5;
+  zoom: clamp(1, (100cqh - 14vh - 250px) / 100px, var(--home-card-size));
+  position: relative;
+  flex: none;
+  width: 174px;
+  height: 100px;
+  margin: 0 auto;
+  font-family: var(--font-mono);
+  font-weight: var(--font-weight-medium, 500);
+  white-space: nowrap;
+  user-select: none;
+}
+@container (max-height: calc(269px + 8vh)) { .home-card { display: none; } }
+:root:not([data-theme='light']) .home-card { filter: brightness(0.86) saturate(0.92); }
+.home-card::before { content: ''; position: absolute; inset: 14px 20px 14px 14px; border: 1px solid var(--color-line); background: var(--color-pop); }
+.home-card > * { position: absolute; }
+.home-card-tile {
+  top: 18px;
+  left: 18px;
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  overflow: hidden;
+  color: var(--color-fg);
+  background: var(--home-tile, color-mix(in srgb, var(--color-action) 42%, var(--color-raised)));
+}
+[data-theme='light'] .home-card { --home-tile: color-mix(in srgb, var(--color-action) 28%, var(--color-raised)); }
+.home-card-number { top: 20px; left: 91px; color: var(--color-fg); font-size: 12px; line-height: 12px; }
+.home-card-line { top: 65px; left: 91px; color: var(--color-fg4); font-size: 6px; line-height: 8px; }
+.home-card-line + .home-card-line { top: 74px; }
+.home-card-stamp { top: 32px; left: 120px; display: grid; place-items: center; width: 52px; height: 52px; color: var(--color-fg4); opacity: 0.9; }
+.home-card-stamp > * { grid-area: 1 / 1; }
+.home-card-stamp > :last-child { translate: 1px; }
+.home-card-stamp > img { filter: grayscale(1); }
+.home-card-stamp text { fill: currentColor; stroke: none; font-size: 5px; letter-spacing: 0.12em; text-anchor: middle; }
+
+/* Profile > Activity: a year of chats. */
+.workspace-activity {
+  width: 100%;
+  padding: 14px 16px 10px;
+  border-radius: 12px;
+  background: var(--color-raised);
+  box-shadow: inset 0 0 0 1px var(--color-line);
+}
+.workspace-activity-head { display: flex; align-items: center; gap: 14px; height: 20px; margin-bottom: 14px; }
+.workspace-activity-tab { color: var(--color-fg); font-size: 13px; }
+.workspace-activity-total { margin-left: auto; color: var(--color-fg4); font-size: 12px; }
+.workspace-activity-grid {
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-rows: repeat(7, 1fr);
+  grid-template-columns: repeat(53, minmax(0, 1fr));
+  aspect-ratio: 53 / 7.4;
+  gap: 2.8px;
+}
+.workspace-activity-grid > span { border-radius: 2px; background: color-mix(in srgb, var(--color-ink) 8%, var(--color-raised)); }
+.workspace-activity-grid [data-level='1'] { background: color-mix(in srgb, var(--color-action) 40%, var(--color-raised)); }
+.workspace-activity-grid [data-level='2'] { background: color-mix(in srgb, var(--color-action) 60%, var(--color-raised)); }
+.workspace-activity-grid [data-level='3'] { background: color-mix(in srgb, var(--color-action) 80%, var(--color-raised)); }
+.workspace-activity-grid [data-level='4'] { background: var(--color-action); }
+.workspace-activity-grid [data-level='future'] { visibility: hidden; }
+.workspace-activity-months {
+  display: grid;
+  grid-template-columns: repeat(53, minmax(0, 1fr));
+  height: 18px;
+  margin-top: 8px;
+  color: var(--color-fg4);
+  font-size: 10.5px;
+  line-height: 18px;
+  white-space: nowrap;
+}
+
+/* Chat: a 40 pt header (12 pt name, 28 pt buttons in its slots), a column 21 pt in from the card. */
+:root[data-workspace-look] [data-codex-topbar] { height: 40px; padding-left: 21px !important; padding-right: 13px; border-bottom: 0; }
+:root[data-workspace-look] [data-codex-topbar] > div:first-child { gap: 6px; }
+:root[data-workspace-look] [data-codex-topbar] h1 { font-size: 12px; line-height: 16px; font-weight: var(--font-weight-medium, 500); color: var(--color-fg); }
+:root[data-workspace-look] [data-codex-topbar] [aria-label='Task options'] { width: 24px; height: 24px; color: var(--color-fg2); }
+:root[data-workspace-look] [data-codex-topbar] [aria-label='Task options'] svg { width: 16px; height: 16px; }
+:root[data-workspace-look] [data-codex-topbar] > div:last-child { position: relative; top: 1px; gap: 0; margin-right: 0; }
+:root[data-workspace-look] [data-codex-topbar] > div:last-child > button { width: 28px; height: 28px; border-radius: 16px; corner-shape: squircle; color: var(--color-fg2); }
+:root[data-workspace-look] [data-codex-topbar] > div:last-child > button svg { width: 16px; height: 16px; }
+/* The header's slots: the second one stays empty. */
+:root[data-workspace-look] [data-codex-topbar] [data-topbar-action='monitor'] { margin-left: 32px; }
+:root[data-workspace-look] [data-codex-topbar] [data-topbar-action='terminal'] { margin-left: 5px; }
+:root[data-workspace-look] [data-codex-topbar] [data-topbar-action='panel'] { margin-left: 6px; }
+:root[data-workspace-look] :is([data-chat-id], .monitor-neighbour.keeps-still) { --desktop-column-max: 768px; }
+:root[data-workspace-look][data-content-width='wide'] :is([data-chat-id], .monitor-neighbour.keeps-still) { --desktop-column-max: 968px; }
+:root[data-workspace-look] [data-chat-id] {
+  --reply-gap: 36px;
+  --turn-gap: 20px;
+  --step-gap: 16px;
+}
+:root[data-workspace-look] [data-chat-id] .md { font-size: 14px; line-height: 24px; }
+:root[data-workspace-look] [data-chat-id] .md > * + * { margin-top: 12px; }
+/* Inline code: its own short line box, so a line with a path in it stays 24 px high like every other line. */
+:root[data-workspace-look] [data-chat-id] .md :not(pre) > code { padding: 2px 4px; font-size: 13px; line-height: 18px; background: var(--color-line); }
+:root[data-workspace-look] [data-chat-id] [data-user-message] [data-chat-text] {
+  padding: 12px 13px;
+  border: 0;
+  border-radius: 16px;
+  corner-shape: squircle;
+  font-size: 14px;
+  line-height: 20px;
+}
+/* The step line ("Processed"): the chevron in a 20 pt bordered box before the words. */
+:root[data-workspace-look] [data-chat-id] .activity-line { height: 24px; font-size: 13px; line-height: 24px; color: var(--color-fg3); }
+:root[data-workspace-look] [data-chat-id] .activity-step { min-height: 24px; font-size: 13px; line-height: 20px; }
+:root[data-workspace-look] [data-chat-id] .activity-fold .activity-layer { gap: 8px; }
+:root[data-workspace-look] [data-chat-id] .activity-fold .activity-chevron {
+  order: -1;
+  display: grid;
+  width: 20px;
+  height: 20px;
+  place-items: center;
+  border-radius: 6px;
+  background: var(--color-raised);
+  /* One quiet line, and a little light just inside its top edge (the user's full size picture shows both). */
+  border: 1px solid var(--color-line2);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--color-ink) 21%, transparent);
+  color: var(--color-fg2);
+}
+:root[data-workspace-look] [data-chat-id] .activity-fold .activity-chevron svg { width: 11px; height: 11px; }
+/* The reply's icon row (copy, branch): small, even, quiet icons. */
+:root[data-workspace-look] [data-chat-id] [data-reply-actions] { gap: 2px; height: 24px; margin-top: 12px; margin-left: -4px; padding: 0; }
+:root[data-workspace-look] [data-chat-id] [data-reply-actions] button { width: 24px; height: 24px; color: var(--color-fg3); }
+:root[data-workspace-look] [data-chat-id] [data-reply-actions] button svg { width: 16px; height: 16px; }
+/* The box: 76 pt of text over a dashed line and a 42 pt row of 28 pt controls. */
+:root[data-workspace-look] [data-chat-id] [data-composer-dock] { padding-bottom: 9px; }
+:root[data-workspace-look] :is([data-chat-id], [data-workspace-home]) [data-composer] {
+  display: flex;
+  flex-direction: column;
+  min-height: 120px;
+  border-color: var(--color-line2);
+  border-radius: 16px;
+  background: var(--color-field);
+}
+:root[data-workspace-look] :is([data-chat-id], [data-workspace-home]) [data-composer] > .relative:has(> textarea) { flex: 1; min-height: 76px; }
+:root[data-workspace-look] :is([data-chat-id], [data-workspace-home]) [data-composer]:focus-within { border-color: var(--color-line3); }
+:root[data-workspace-look] :is([data-chat-id], [data-workspace-home]) [data-composer-row] {
+  height: 42px;
+  flex: none;
+  padding: 0 6px;
+}
+:root[data-workspace-look] [data-composer-footer] { height: 24px; margin-top: 7.5px; color: var(--color-fg2); font-size: 12px; }
+:root[data-workspace-look] [data-composer-footer] > * { height: 24px; }
+:root[data-workspace-look] [data-composer-footer] svg { width: 14px; height: 14px; }
+:root[data-workspace-look] [data-send-button] { border-radius: 14px; corner-shape: squircle; }
+
+/* Settings: its own list from the window's edge, grouped pages, darker cards on a lighter page. */
+:root[data-workspace-look] [data-codex-settings-nav] { padding: 0 5px 0 8px; }
+.workspace-settings-back {
+  display: flex;
+  align-items: center;
+  gap: 8.4px;
+  width: 100%;
+  height: 30px;
+  margin-top: 2px;
+  padding: 0 8.1px;
+  border-radius: 6px;
+  color: color-mix(in srgb, var(--color-fg2) 45%, var(--color-fg3));
+  font-size: 13px;
+}
+.workspace-settings-back:hover { color: var(--color-fg); }
+:root[data-workspace-look] [data-codex-settings-nav] > label {
+  width: 223.5px;
+  height: 31.5px;
+  margin: 12.5px 0 0 4.5px;
+  padding: 0 8.4px;
+  border-radius: 14px;
+  corner-shape: squircle;
+  border-color: var(--color-line2);
+  background: var(--settings-card, var(--color-app));
+}
+:root[data-workspace-look] [data-codex-settings-nav] > label svg { width: 14px; height: 14px; }
+:root[data-workspace-look] [data-codex-settings-nav] input { font-size: 13px; }
+:root[data-workspace-look] [data-codex-settings-nav] .settings-row { font-size: 12px; }
+:root[data-workspace-look] [data-codex-settings-nav] nav::-webkit-scrollbar { width: 6px; }
+:root[data-workspace-look] [data-codex-settings-nav] nav::-webkit-scrollbar-thumb { border: 0; border-radius: 3px; background-color: color-mix(in srgb, var(--color-ink) 12%, transparent); }
+:root[data-workspace-look] [data-codex-settings-nav] nav { margin-top: 10.85px; padding-right: 7px; }
+:root[data-workspace-look] [data-codex-settings-nav] .settings-row {
+  position: relative;
+  height: 28px;
+  margin: 0 0 2px;
+  gap: 8.75px;
+  padding: 0 9.1px;
+  border-radius: 6px;
+  corner-shape: squircle;
+  color: color-mix(in srgb, var(--color-ink) 77%, transparent);
+}
+:root[data-workspace-look] [data-codex-settings-nav] .settings-row svg { width: 14px; height: 14px; color: inherit; }
+:root[data-workspace-look] [data-codex-settings-nav] .settings-row:hover { color: var(--color-fg); }
+:root[data-workspace-look] [data-codex-settings-nav] .settings-row[aria-current='page'] { background: var(--workspace-selected); color: var(--color-fg); }
+:root[data-workspace-look] [data-codex-settings-nav] .settings-row[aria-current='page'] svg { color: var(--color-fg); }
+:root[data-workspace-look] [data-settings-nav-group] { margin-top: 11px; }
+:root[data-workspace-look] [data-settings-nav-group]:first-child { margin-top: 0; }
+:root[data-workspace-look] [data-settings-nav-label] {
+  height: 21px;
+  padding-bottom: 1px !important;
+  padding: 0 8px;
+  color: color-mix(in srgb, var(--color-fg4) 78%, transparent);
+  font-size: 12px;
+  font-weight: var(--font-weight-medium, 500);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+:root[data-workspace-look] [data-area-surface] {
+  --area-title-size: 20px;
+  --area-body-size: 13px;
+  --area-label-size: 14px;
+  --area-control: 30px;
+  --area-gap: 12px;
+}
+:root[data-workspace-look] [data-settings-surface] { position: relative; border-radius: 16px; background: var(--settings-ground, var(--color-raised)); box-shadow: inset 0 0 0 1px var(--settings-line, var(--color-line2)); }
+:root[data-workspace-look] [data-settings-surface] [data-settings-page] { max-width: 817px; padding-top: 38px; }
+:root[data-workspace-look] [data-settings-surface] [data-settings-head] { padding: 0 12px; }
+:root[data-workspace-look] [data-settings-surface] [data-settings-title] {
+  font-family: inherit;
+  font-size: 20px;
+  font-weight: var(--font-weight-medium, 500);
+  line-height: 28px;
+  letter-spacing: -0.01em;
+}
+:root[data-workspace-look] [data-settings-surface] [data-settings-desc] { padding: 0 12px; }
+:root[data-workspace-look] [data-settings-surface] [data-settings-body] { margin-top: 22px; gap: 30px; }
+:root[data-workspace-look] [data-settings-surface] [data-settings-group-head] { margin-bottom: 10px; padding: 0 15px; border-bottom: 0; }
+:root[data-workspace-look] [data-settings-surface] [data-settings-group-title] {
+  color: var(--color-fg);
+  font-size: 14px;
+  font-weight: var(--font-weight-semibold, 600);
+}
+:root[data-workspace-look] [data-settings-surface] [data-settings-footer] { padding: 0 15px; }
+:root[data-workspace-look] [data-settings-surface] [data-settings-card] {
+  border-radius: 11px;
+  background: var(--color-app);
+  box-shadow: inset 0 0 0 1px var(--color-line2);
+  padding-inline: 16px;
+}
+:root[data-workspace-look] [data-settings-surface] [data-settings-card] > * + * { border-top-style: dashed; border-top-color: var(--color-line3); }
+:root[data-workspace-look] [data-settings-surface] .settings-row { min-height: 54px; gap: 14px; }
+:root[data-workspace-look] [data-settings-surface] .settings-row:has([data-row-hint]) { min-height: 70px; }
+:root[data-workspace-look] [data-settings-surface] [data-row-label] { font-size: 13px; line-height: 19px; }
+:root[data-workspace-look] [data-settings-surface] [data-row-hint] { margin-top: 2px; color: var(--color-fg4); font-size: 12px; line-height: 17px; }
+:root[data-workspace-look] [data-settings-surface] [data-row-icon] {
+  display: grid;
+  width: 26px;
+  height: 26px;
+  align-self: center;
+  border-radius: 13px;
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--color-line3);
+  color: var(--color-fg3);
+}
+:root[data-workspace-look] [data-settings-surface] [data-row-icon] svg { width: 13px; height: 13px; }
+:root[data-workspace-look] [data-settings-surface] [data-select] {
+  height: 28px;
+  border-radius: 6px;
+  border-color: var(--color-line3);
+  background: var(--color-field);
+  font-size: 13px;
+}
+:root[data-workspace-look] [data-settings-surface] [role='switch'] { transition: none; }
+:root[data-workspace-look] [data-settings-surface] [role='switch'] > span {
+  left: 2px;
+  width: 16px;
+  transition: transform var(--quick-motion);
+}
+:root[data-workspace-look] [data-settings-surface] [role='switch'][aria-checked='true'] > span {
+  transform: translateX(14px);
+}
+
+/* Extensions: plain tabs on the card's top line, a full-width Discovery page, three flat columns. */
+:root[data-workspace-look] [data-feature-page='skills'] [data-extensions-header] {
+  width: 100%;
+  height: 40px;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 0 13px 0 12px;
+}
+/* Windows: clear of its own minimise, maximise and close (as .caption-pad). */
+:root[data-platform='win32'] [data-feature-page='skills'] [data-extensions-header] { padding-right: 146px; }
+:root[data-workspace-look] [data-extensions-header] > * { flex: none; }
+:root[data-workspace-look] [data-extensions-header] > .flex-1 { flex: 1 1 0; min-width: 0; }
+:root[data-workspace-look] [data-extensions-tabs] { gap: 18px; padding: 1px 0 0; margin-top: 1px; border-radius: 0; background: none; white-space: nowrap; }
+:root[data-workspace-look] [data-extensions-tab] {
+  height: 26px;
+  padding: 0;
+  border-radius: 0;
+  background: none !important;
+  box-shadow: none !important;
+  color: var(--color-fg4);
+  font-size: 13px;
+}
+:root[data-workspace-look] [data-extensions-tab] svg { display: none; }
+:root[data-workspace-look] [data-extensions-tab] { --hover-inset: -2px -8px; border-radius: 8px; }
+:root[data-workspace-look] [data-extensions-tab]:hover { color: var(--color-fg2); }
+:root[data-workspace-look] [data-extensions-tab][aria-selected='true'] { color: var(--color-fg); }
+:root[data-workspace-look] [data-extensions-tab] .accent-text { background-image: none; color: inherit; -webkit-text-fill-color: currentColor; }
+:root[data-workspace-look] [data-extensions-tab]:not([aria-selected='true']) { opacity: 1; }
+:root[data-workspace-look] [data-extensions-header] [data-extensions-action='refresh'] { width: 28px; height: 28px; border: 0; background: none; color: var(--color-fg2); }
+:root[data-workspace-look] [data-extensions-header] [data-extensions-action='refresh']:hover { color: var(--color-fg); }
+:root[data-workspace-look] [data-extensions-search] { width: 206px; height: 28px; border-radius: 8px; position: relative; background: var(--color-app); }
+/* The header has a magnifier, not a field: an empty, unfocused search folds to the icon. */
+:root[data-workspace-look] [data-extensions-search]:not(:focus-within):has(input:placeholder-shown) { width: 28px; padding: 0 5px; border-color: transparent; background: none; color: var(--color-fg2); }
+:root[data-workspace-look] [data-extensions-search]:not(:focus-within):has(input:placeholder-shown) > span { display: none; }
+:root[data-workspace-look] [data-extensions-search]:not(:focus-within):has(input:placeholder-shown) input { position: absolute; width: 1px; opacity: 0; }
+:root[data-workspace-look] [data-extensions-installed] { height: 28px; padding: 0 11px; border-radius: 6px; font-size: 13px; }
+:root[data-workspace-look] [data-extensions-add] { min-width: 97.5px; height: 28px; padding: 0 12px; border-radius: 14px; color: var(--extensions-add-ink, var(--color-action-ink)); font-size: 13px; }
+:root[data-workspace-look] [data-feature-page='skills'] [data-extensions-column] { width: 100%; max-width: 862px; padding: 59px 21px 72px 21px; container-type: inline-size; }
+:root[data-workspace-look] [data-discovery-hero] { min-height: 64px; margin-bottom: 53px; padding: 0; }
+:root[data-workspace-look] [data-discovery-art] { position: absolute; top: 0; right: 0; display: block; width: 220px; height: 64px; }
+:root[data-workspace-look] [data-discovery-art] > .discovery-tile { left: auto !important; width: 40px !important; height: 40px !important; border-radius: 16px; corner-shape: squircle; background: color-mix(in srgb, black 55%, var(--color-app)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-ink) 18%, transparent); }
+:root[data-workspace-look][data-theme='light'] [data-discovery-art] > .discovery-tile { background: var(--color-raised); }
+:root[data-workspace-look] [data-discovery-art] > .discovery-tile:nth-child(1) { top: 23px !important; right: 183px; }
+:root[data-workspace-look] [data-discovery-art] > .discovery-tile:nth-child(2) { top: -7px !important; right: 119.5px; rotate: -8deg; }
+:root[data-workspace-look] [data-discovery-art] > .discovery-tile:nth-child(3) { top: 33px !important; right: 75.5px; rotate: 8deg; }
+:root[data-workspace-look] [data-discovery-art] > .discovery-tile:nth-child(4) { top: 1.5px !important; right: 35.5px; rotate: -3deg; }
+:root[data-workspace-look] [data-discovery-title] {
+  gap: 8px;
+  font-family: inherit;
+  font-size: 20px;
+  font-weight: var(--font-weight-medium, 500);
+  line-height: 32px;
+  letter-spacing: 0;
+  color: color-mix(in srgb, var(--color-ink) 90%, transparent);
+}
+:root[data-workspace-look] [data-discovery-title] > span { gap: 14px; color: var(--color-action); }
+:root[data-workspace-look] [data-discovery-title] > span > span { position: relative; width: 24px; height: 24px; border-radius: 5px 5px 7px 9px; top: 2px; z-index: 0; rotate: -4deg; background: none; color: inherit; }
+:root[data-workspace-look] [data-discovery-title] > span > span::after { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: 8px; corner-shape: squircle; background: color-mix(in srgb, var(--color-ink) 4%, var(--color-app)); }
+:root[data-workspace-look] [data-discovery-title] > span > span::before { content: ''; position: absolute; inset: -4px -4px 4px 4px; z-index: -2; rotate: 8deg; border-radius: 8px; corner-shape: squircle; background: color-mix(in srgb, var(--color-ink) 5%, var(--color-bubble)); }
+:root[data-workspace-look] [data-discovery-title] { position: relative; z-index: 0; }
+:root[data-workspace-look] [data-discovery-subtitle] { margin: 0; color: color-mix(in srgb, var(--color-ink) 87%, transparent); font-weight: var(--font-weight-medium, 500); font-size: 20px; line-height: 32px; letter-spacing: 0; }
+:root[data-workspace-look] [data-discovery-subtitle] .underlined svg { top: 30px; left: -2px; rotate: -2deg; width: calc(100% + 4px); height: 14px; stroke-width: 2.1px; color: color-mix(in srgb, var(--color-link) 28%, var(--color-app)); }
+/* This stroke is written, start to end; its width follows the words. */
+:root[data-workspace-look] [data-discovery-subtitle] .underlined path { vector-effect: none; stroke-dasharray: 1 2; }
+/* The things listed after "With", on one line: all of them where there is room, else a phrase that does not fit gives way whole to the dots. */
+:root[data-workspace-look] [data-discovery-phrases] { margin-bottom: -12px; padding-bottom: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+:root[data-workspace-look] [data-discovery-phrases] [data-phrase] { display: inline-block; }
+:root[data-workspace-look] [data-discovery-hero]:has([data-discovery-phrases]) > div:first-child { flex: 0 1 calc(100% - 288px); }
+@container (max-width: 520px) {
+  :root[data-workspace-look] [data-discovery-art] { display: none; }
+  :root[data-workspace-look] [data-discovery-hero]:has([data-discovery-phrases]) > div:first-child { flex-basis: 100%; }
+}
+:root[data-workspace-look] [data-skills-page] [data-section-title] { min-height: 24px; margin: 38px 0 6.5px; padding: 0; }
+.market-chips + section [data-section-title] { margin-top: 44.5px !important; }
+:root[data-workspace-look] [data-skills-page] [data-section-title]:first-child { margin-top: 36.5px; }
+:root[data-workspace-look] [data-skills-page] [data-section-title] h2 { font-size: 14px; font-weight: var(--font-weight-medium, 500); }
+:root[data-workspace-look] [data-skills-page] [data-installed-list] > div:first-child { padding: 0; }
+/* The Connectors tab stands on the same left edge as the Skills tab. */
+:root[data-workspace-look] [data-skills-page] [data-list-inset] { margin-inline: 0; }
+:root[data-workspace-look] [data-skills-page] [data-list-inset='true'] { padding-inline: 0; }
+:root[data-workspace-look] [data-skills-page] [data-list-inset='note'] { padding-left: 52px; }
+/* The chips scroll sideways and fade out at the edge. */
+:root[data-workspace-look] .market-chips { margin-top: -2px; overflow-x: auto; scrollbar-width: none; mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent); }
+.market-chips::-webkit-scrollbar { display: none; }
+:root[data-workspace-look] [data-chip-bar] { gap: 8px; }
+:root[data-workspace-look] .market-chips [data-chip-bar] { width: max-content; flex-wrap: nowrap; padding-right: 32px; }
+:root[data-workspace-look] [data-chip-bar] > button {
+  height: 27.5px;
+  min-height: 0;
+  padding: 0 13px;
+  border-radius: 16px;
+  box-shadow: inset 0 0 0 1px var(--color-line);
+  color: var(--color-fg2);
+  font-size: 14px;
+  line-height: 20px;
+  white-space: nowrap;
+}
+:root[data-workspace-look] [data-chip-bar] > button[aria-checked='true'] { background: var(--color-tile); box-shadow: none; color: var(--color-fg); font-weight: var(--font-weight-medium, 500); }
+:root[data-workspace-look] [data-skills-page] :is([data-market-rows], [data-area-extension-grid], [data-workspace-extensions-grid]) { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4.5px; margin: 0 -16px; }
+/* Wide windows, by the design's own steps: two columns once the page holds 640, three (and a wider page) from 1280. */
+:root[data-workspace-look] [data-extensions-scroll] { container: extensions-view / inline-size; }
+@container (min-width: 640px) {
+  :root[data-workspace-look] [data-skills-page] :is([data-market-rows], [data-connectors-browse] > section > [data-area-extension-grid]) { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 32px; }
+}
+@container extensions-view (min-width: 1280px) {
+  :root[data-workspace-look] [data-feature-page='skills'] [data-extensions-column] { max-width: 1440px; padding-inline: 32px; }
+  :root[data-workspace-look] [data-skills-page] :is([data-market-rows], [data-connectors-browse] > section > [data-area-extension-grid]) { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 32px; }
+}
+:root[data-workspace-look] [data-skills-page] .extension-row { min-height: 65.5px; gap: 12px; padding: 0 16px; border-radius: 12px; background: transparent; }
+:root[data-workspace-look] [data-skills-page] .extension-row:is(:focus-visible, [aria-pressed='true']) { background: var(--color-raised); }
+:root[data-workspace-look] [data-skills-page] .extension-row [data-logo-tile] { width: 40px !important; height: 40px !important; margin-top: -1px; border-radius: 16px !important; position: relative; border-color: color-mix(in srgb, var(--color-ink) 14%, transparent); background: var(--color-field); }
+:root[data-workspace-look] [data-skills-page] .extension-row img[data-logo-tile] { border-color: color-mix(in srgb, var(--color-ink) 22%, transparent) !important; }
+/* the tile's edge catches light at two opposite corners */
+:root[data-workspace-look] [data-skills-page] .extension-row [data-logo-tile]::after { content: ''; position: absolute; inset: -1px; border: 1px solid color-mix(in srgb, var(--color-ink) 26%, transparent); border-radius: inherit; corner-shape: inherit; pointer-events: none; mask-image: linear-gradient(135deg, #000 15%, transparent 45%, transparent 55%, #000 85%); }
+:root[data-workspace-look] [data-skills-page] .extension-row [data-area-row-title] { font-size: 14px; font-weight: var(--font-weight-medium, 500); line-height: 20px; }
+:root[data-workspace-look] [data-skills-page] .extension-row [data-row-description] { margin-top: 4px; color: var(--color-fg4); font-size: 12px; line-height: 18px; }
+:root[data-workspace-look] [data-skills-page] .extension-row [data-row-add] { width: 28px; height: 28px; margin-top: -1px; border-radius: 16px; background: var(--color-field); color: var(--color-fg); }
+.market-more { display: flex; height: 28px; align-items: center; gap: 4px; margin-top: 5.5px; color: var(--color-fg3); font-size: 12px; --hover-inset: 0 -8px; border-radius: 8px; }
+.market-more:hover { color: var(--color-fg); }
+.market-more > span { display: flex; margin-right: 8px; }
+.market-more > span > * { margin-right: -4px; }
+/* The list's shape while it is read. */
+.market-skeleton i, .market-skeleton b { display: block; border-radius: 8px; background: color-mix(in srgb, var(--color-ink) 0.8%, var(--color-field)); }
+.market-skeleton > div { display: flex; gap: 8px; }
+.market-skeleton > div > i { width: 80px; height: 28px; }
+.market-skeleton > b { width: 64px; height: 12px; margin: 51px 0 12px; border-radius: 6px; }
+.market-skeleton > p { display: flex; height: 66px; align-items: center; gap: 12px; margin-bottom: 4px; }
+.market-skeleton > p > i { width: 40px; height: 40px; flex: none; }
+.market-skeleton > p > i:last-child { width: 28px; height: 28px; }
+.market-skeleton > p > span { flex: 1; }
+.market-skeleton > p > span > i { width: 66.667%; height: 12px; border-radius: 6px; }
+.market-skeleton > p > span > i + i { width: 50%; height: 10px; margin-top: 12px; }
+
+/* Area sidebars (Extensions, Sites...): the area's name on top, 30 pt rows. */
+.workspace-area-title { color: var(--color-fg); font-size: 14px; font-weight: var(--font-weight-medium, 500); }
+:root[data-workspace-look] [data-area-title-row] { height: 32px; padding: 0 13px 0 16px; }
+.area-count { flex: none; color: var(--color-fg4); font-family: var(--font-mono); font-size: 10px; }
+:root[data-workspace-look] [data-area-title-row] button { width: 26px; height: 26px; }
+:root[data-workspace-look] [data-area-title-row] button svg { width: 15px; height: 15px; }
+:root[data-workspace-look] [data-area-sidebar] { padding: 10px 12px 10px 8px; }
+:root[data-workspace-look] [data-area-sidebar] > section { margin-top: 24px; }
+:root[data-workspace-look] [data-area-sidebar] > section + section { margin-top: 24px; }
+:root[data-workspace-look] [data-area-sidebar] > section > h2 { height: 26px; padding: 0 8px; color: var(--color-fg3); font-size: 12px; font-weight: var(--font-weight-medium, 500); line-height: 26px; }
+:root[data-workspace-look] [data-area-sidebar] button[title] {
+  min-height: 32px;
+  margin-bottom: 2px;
+  gap: 8px;
+  padding: 0 8px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: var(--font-weight-normal, 400);
+}
+:root[data-workspace-look] [data-area-sidebar] button[title] > span:first-child { width: auto; min-width: 16px; }
+:root[data-workspace-look] [data-area-sidebar] button[title] > span:first-child > svg { width: 16px; height: 16px; }
+:root[data-workspace-look] [data-area-sidebar] button[title]:not([aria-current]) { color: color-mix(in srgb, var(--color-ink) 82%, transparent); }
+:root[data-workspace-look] [data-area-sidebar] button[title] > span:first-child svg { color: var(--color-fg2); }
+:root[data-workspace-look] [data-area-sidebar] button[title][aria-current='page'] { background: var(--workspace-selected); }
+
+/* The sidebar tip: the whole name and its age in one quiet line beside the row. */
+.workspace-chat-tip {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 300px;
+  height: 38px;
+  padding: 0 11px;
+  border-radius: 8px;
+  background: var(--color-frame);
+  box-shadow: inset 0 0 0 1px var(--color-line2);
+}
+.workspace-chat-tip-title { min-width: 0; flex: 1; overflow: hidden; color: var(--color-fg); font-size: 12px; line-height: 16px; font-weight: var(--font-weight-medium, 500); text-overflow: ellipsis; white-space: nowrap; }
+.workspace-chat-tip-age { flex: none; color: var(--color-fg4); font-size: 11px; line-height: 16px; translate: 0 -0.5px; }
+@keyframes workspace-fade { from { opacity: 0; } }
+/* This sidebar has no New project row: the + beside "Workspaces" adds one. */
+:root[data-workspace-look] [data-code-sidebar] [data-new-project] { display: none; }
+/* The column: the box and bubbles 21 pt from the card's sides, the answers 8 pt further in. */
+:root[data-workspace-look] [data-chat-id] .desktop-chat-column { box-sizing: border-box; width: calc(100cqw - 42px); padding-left: 0; }
+:root[data-workspace-look] [data-chat-id] [data-chat-content] { padding-top: 25px; padding-left: 8px; }
+:root[data-workspace-look] [data-code-sidebar] [data-sidebar-muted] { height: 28px; margin-top: 2.2px; padding-left: 20px; color: color-mix(in srgb, var(--color-fg4) 60%, transparent); font-size: 13px; line-height: 16px; }
+:root[data-workspace-look] [data-chat-id] [data-activity-group] { padding-top: 4px; }
+:root[data-workspace-look] [data-code-sidebar] section[data-workspace] { margin-bottom: 6.3px; }
+:root[data-workspace-look] [data-code-sidebar] section[data-workspace]:first-of-type { padding-top: 0.5px; }
+:root[data-workspace-look] [data-code-sidebar] section[data-workspace] [data-section-toggle] { font-size: 13px; line-height: 18px; }
+:root[data-workspace-look] [data-code-sidebar] section[data-workspace] [data-section-toggle] > :first-child { margin: 0 1px; }
+:root[data-workspace-look] [data-workspace-section-head] :is(h3, h3 button) { font-size: 13px; }
+:root[data-workspace-look] [data-composer-footer] { padding: 0; }
+:root[data-workspace-look] [data-composer-footer] > :is(button, span, div) { padding: 0 5px; font-size: 12px; }
+:root[data-workspace-look] [data-composer] [aria-label^='Access:'] { gap: 4px; margin-left: 1px; }
+:root[data-workspace-look] [data-composer-footer] > :is(button, span, div) { gap: 6px; }
+:root[data-workspace-look] [data-composer-footer] > :first-child { margin-left: -1px; }
+/* The meter is the bar alone, 26 pt in from the box's corner; the number is in its card and shows while compacting. */
+:root[data-workspace-look] [data-composer-footer] [data-context-meter]:not([data-compacting]) [data-meter-label] { display: none; }
+:root[data-workspace-look] [data-workspace-section-head] [data-section-toggle] { color: inherit; font-weight: var(--font-weight-medium, 500); }
+:root[data-workspace-look] [data-codex-topbar] h1 { position: relative; top: 1px; }
+/* Text is drawn the design's way: the system's own smoothing and default shaping (no forced thin strokes). */
+:root[data-workspace-look], :root[data-workspace-look] body { -webkit-font-smoothing: auto; text-rendering: auto; font-feature-settings: normal; }
+:root[data-workspace-look] [data-code-sidebar] [data-chats-section] { margin-top: 15.7px; }
+:root[data-workspace-look] [data-code-sidebar] [data-chats-section] [data-workspace-section-head] { margin-bottom: 6.3px; }
+:root[data-workspace-look] :is([data-chat-id], [data-workspace-home]) [data-composer] :is(textarea, [data-composer-hint], [data-dictation-transcript], [data-dictation-ghost]) { padding-top: 12.6px; padding-left: 12.5px; }
+:root[data-workspace-look] [data-composer-footer] [data-context-meter] { margin-right: 21px; }
+/* The meter is a lined box: the hatch fills it from behind and the used part is solid on top. */
+:root[data-workspace-look] [data-composer-footer] [data-context-meter] .meter-rest { top: 2px; height: 6px; border-color: var(--color-line2); background-color: transparent; -webkit-mask-image: none; }
+:root[data-workspace-look] [data-composer-footer] [data-context-meter] .meter-rest::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-color: var(--color-line3);
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='6'%3E%3Cpath d='M0 6 4 0' stroke='%23000' stroke-width='1'/%3E%3C/svg%3E");
+  -webkit-mask-size: 4px 6px;
+}
+:root[data-workspace-look] [data-codex-topbar] [data-topbar-action='open'] { margin-left: 1px; }
+
+/* ------------------------------------------------------------------ Blocks 3 and 4 */
+
+/* The box's top edge (reference: a 96 x 6 pill on the line, in a 112 x 16 grab area): there while the pointer is on the box. */
+.composer-resize {
+  position: absolute;
+  top: -0.5px;
+  left: 50%;
+  z-index: 2;
+  display: flex;
+  width: 112px;
+  height: 16px;
+  align-items: center;
+  justify-content: center;
+  translate: -50% -50%;
+  outline: none;
+  cursor: row-resize;
+  touch-action: none;
+  opacity: 0;
+  transition: opacity var(--hover-ink-fade);
+}
+.composer-resize > span {
+  box-sizing: border-box;
+  width: 96px;
+  height: 6px;
+  border: 1px solid var(--color-line);
+  border-radius: 3px;
+  background: var(--color-field);
+  transition: border-color var(--hover-fade), background-color var(--hover-fade);
+}
+/* Only the pointer shows it: focus in the text, a button or an open menu leaves the edge a plain line. */
+[data-composer]:is(:hover:not(:has([aria-expanded='true'])), [data-resizing]) .composer-resize, .composer-resize:focus-visible { opacity: 1; }
+.composer-resize:is(:hover, :focus-visible) > span { border-color: var(--color-line3); }
+.composer-resize[data-dragging] > span { background: var(--color-bubble); }
+.composer-resize[data-dragging]:not(:hover) > span { border-color: color-mix(in srgb, var(--color-action) 30%, var(--color-bubble)); }
+[data-composer][data-resizing] .composer-input-height { transition: none; }
+/* A long chat: it ends 12.5 pt above the box, its bar a 6 pt thumb on the card's edge. */
+:root[data-workspace-look] [data-chat-id] [data-chat-scroller] { bottom: 13.5px; }
+:root[data-workspace-look] [data-chat-id] [data-chat-content] { padding-bottom: 55px; }
+:root[data-workspace-look] [data-chat-scroller]::-webkit-scrollbar { width: 6px; }
+:root[data-workspace-look] [data-chat-scroller]::-webkit-scrollbar-thumb { border: 0; border-radius: 3px; background-color: var(--workspace-scrollbar, color-mix(in srgb, var(--color-ink) 10%, transparent)); }
+/* Measured again on the tall box: the step's little box is filled, the reply icons are 16 pt drawings. */
+:root[data-workspace-look] [data-chat-id] .activity-fold .activity-chevron { background: var(--color-field); color: var(--color-fg2); }
+:root[data-workspace-look] [data-chat-id] [data-reply-actions] button svg { width: 16px; height: 16px; }
+
+/* Needs you: no task list; the card fills the window and the rail floats on it. */
+:root[data-workspace-look] [data-app-shell][data-shell-flat] [data-main-panel] { margin: 4px; }
+:root[data-workspace-look] [data-app-shell][data-shell-flat] [data-workspace-rail] { position: absolute; inset: 0 auto 0 0; z-index: 3; }
+/* With the list hidden the strip stands on the page's left edge: the column centres in the room beside it. */
+:root[data-workspace-look] [data-app-shell][data-shell-flat] .attention-page { max-width: 930px; padding-left: 90px; }
+/* The rail's chosen area: one green circle that glides from the last area to the new one. */
+.workspace-rail-glide {
+  position: absolute;
+  top: 0;
+  left: 4px;
+  z-index: 1;
+  width: 28px;
+  height: 28px;
+  border-radius: 12px;
+  background: var(--color-rail-on, var(--color-action));
+  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+[data-workspace-rail] [data-rail-capsule] .workspace-rail-item[aria-current='page']:is(.workspace-rail-item, [data-rail-item='home']) { color: var(--color-rail-on-ink, var(--rail-ink)); background: transparent; }
+/* It passes over the icons on its way and stops under the chosen one, whose hover fill waits until the circle is there. */
+[data-workspace-rail] [data-rail-capsule] .workspace-rail-item[aria-current='page']::before { transition-delay: 120ms; }
+[data-workspace-rail] [data-rail-capsule] .workspace-rail-item[aria-current='page'] { position: relative; z-index: 2; }
+
+.attention-page {
+  display: flex;
+  box-sizing: border-box;
+  max-width: 900px; /* the design's 860 column (20 inside each edge), centred in the panel */
+  min-height: calc(100% - 8px); /* the 8 it slides in by: without them a scrollbar flashes and the page jumps sideways */
+  flex-direction: column;
+  margin-inline: auto;
+  padding: 25px 20px 24px;
+  animation: attention-in 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes attention-in { from { opacity: 0; transform: translateY(8px); } }
+.attention-tools { position: absolute; top: -34px; right: 17px; z-index: 2; display: flex; align-items: center; gap: 6px; }
+.attention-tools[data-windows] { right: 148px; }
+.attention-tools button { width: 28px; height: 28px; border-radius: 8px; color: var(--color-fg2); }
+.attention-tools input { width: 200px; height: 28px; padding: 0 10px; border: 1px solid var(--color-line2); border-radius: 8px; background: var(--color-field); color: var(--color-fg); font-size: 13px; outline: none; }
+.attention-head { display: flex; min-height: 100px; box-sizing: border-box; flex-direction: column; gap: 4px; margin-bottom: 40px; padding: 16px 0; }
+.attention-head :is(h1, p) { min-height: 32px; color: var(--color-fg2); font-size: 20px; line-height: 32px; font-weight: var(--font-weight-normal, 400); }
+.underlined { position: relative; display: inline-block; white-space: nowrap; }
+.underlined svg { position: absolute; display: none; }
+:root[data-workspace-look] .underlined svg { display: block; }
+.attention-head .underlined svg { top: 23.5px; left: 0; width: 87px; height: 13px; stroke-width: 1.5px; color: color-mix(in srgb, var(--color-link) 9%, color-mix(in srgb, var(--color-fg2) 13%, transparent)); }
+/* The stroke draws once, as it appears. With reduced motion it is simply there. */
+@media (prefers-reduced-motion: no-preference) {
+  .attention-head .underlined svg { animation: attention-draw 520ms cubic-bezier(0.6, 0, 0.5, 1) both; }
+  [data-discovery-subtitle] .underlined path { animation: stroke-draw 520ms cubic-bezier(0.6, 0, 0.5, 1) both; }
+}
+@keyframes attention-draw { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes stroke-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+.attention-count { position: relative; display: inline-block; width: 24px; height: 24px; margin: 0 8px 0 4px; vertical-align: -5px; }
+.attention-count::before { content: ''; position: absolute; inset: -4px -4px 4px 4px; border-radius: 5px; background: color-mix(in srgb, var(--color-ink) 5%, var(--color-bubble)); }
+.attention-count-face { position: absolute; inset: 0; border-radius: 5px 5px 7px 9px; rotate: -4deg; background: color-mix(in srgb, var(--color-ink) 15%, var(--color-app)); color: color-mix(in srgb, var(--color-link) 60%, var(--color-fg2)); font-size: 14px; line-height: 28px; font-weight: var(--font-weight-bold, 700); text-align: center; }
+/* The calendar leaf's top edge: a rule and two rings. */
+.attention-count-face::before { content: ''; position: absolute; inset: 5.5px 0 auto; height: 1px; background: color-mix(in srgb, var(--color-ink) 20%, transparent); }
+.attention-count-face::after { content: ''; position: absolute; top: 2px; left: 4px; width: 2px; height: 2px; border-radius: 50%; background: var(--color-fg2); box-shadow: 14px 0 0 var(--color-fg2); }
+.attention-count-face.is-long { font-size: 11px; }
+.attention-tabs { display: flex; gap: 20px; }
+.attention-tabs button { height: 24px; color: var(--color-fg4); font-size: 14px; line-height: 24px; font-weight: var(--font-weight-medium, 500); --hover-inset: 0 -8px; border-radius: 8px; }
+.attention-tabs button:is(:hover, [aria-selected='true']) { color: var(--color-fg); }
+.attention-empty { display: flex; flex: 1; flex-direction: column; align-items: center; justify-content: center; padding-bottom: 97px; text-align: center; }
+.attention-empty > span { display: grid; width: 100px; height: 100px; place-items: center; margin-bottom: 28px; opacity: 0.55; filter: grayscale(1); }
+.attention-empty h2 { color: var(--color-fg2); font-size: 13px; line-height: 18px; font-weight: var(--font-weight-medium, 500); }
+.attention-history { margin: 16px -8px 0; }
+.attention-history button { display: flex; width: 100%; height: 36px; align-items: center; gap: 12px; padding: 0 8px; border-radius: 8px; color: var(--color-fg2); font-size: 13px; text-align: left; }
+.attention-history button:hover { color: var(--color-fg); }
+.attention-history span { min-width: 0; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.attention-history time { flex: none; color: var(--color-fg4); font-size: 12px; }
+@media (prefers-reduced-motion: reduce) { .attention-page, .workspace-rail-glide { animation: none; transition: none; } }
+
+/* Extensions' header buttons sit a little wider apart. */
+:root[data-workspace-look] [data-extensions-header] > .no-drag:last-child { gap: 8px; }
+:root[data-workspace-look] [data-skills-page] [data-verified] svg { width: 13px; height: 13px; translate: -1.5px 0.25px; }
+:root[data-workspace-look] [data-extensions-scroll]::-webkit-scrollbar { width: 6px; }
+:root[data-workspace-look] [data-extensions-scroll]::-webkit-scrollbar-thumb { border: 0; border-radius: 3px; background-color: var(--workspace-scrollbar, color-mix(in srgb, var(--color-ink) 10%, transparent)); }
+:root[data-workspace-look] [data-skills-page] .extension-row > span:nth-child(2) { margin-top: -1px; }
+/* The design's corners are squircles, not round arcs. */
+:root[data-workspace-look] :is(
+  [data-area-sidebar] button[title], [data-extensions-search], [data-extensions-add], [data-skills-page] .extension-row,
+  [data-skills-page] .extension-row [data-logo-tile], [data-skills-page] .extension-row [data-row-add], [data-discovery-tile],
+  .market-chips button, .market-skeleton i, .market-skeleton b, .market-more > span > *, .attention-tools button, .attention-tools input, .attention-history button
+) { corner-shape: squircle; }
+:root[data-workspace-look] [data-extensions-header] [data-extensions-action='refresh'] svg { translate: 0 0; }
+:root[data-workspace-look] [data-extensions-search] svg { translate: 1px 0; }
+
+/* Settings: a greener window, the page a lighter card with one line around it. */
+:root[data-workspace-look] [data-app-shell]:has([data-settings-surface]) { --color-frame: var(--settings-frame, var(--color-raised)); }
+:root[data-workspace-look] [data-settings-surface] .workspace-profile { position: relative; width: 100%; max-width: 900px; margin: 0 auto; padding: 72.8px 29px 60px 33px; color: var(--color-fg); }
+:root[data-workspace-look] [data-settings-surface] .workspace-profile > [data-setting='profile-name'], :root[data-workspace-look] [data-settings-surface] .workspace-profile h2, .workspace-profile-more { margin-left: 16px; }
+/* The user's picture: under the pointer or the keyboard it greys in its own shape (a filter keeps the outline) and says Edit. No box behind
+* it. */
+.workspace-profile-picture { position: relative; display: block; background: none; cursor: pointer; }
+.workspace-profile-picture:focus-visible { outline: none; }
+.workspace-profile-picture > :is(svg, img) { transition: filter var(--hover-fade); }
+.workspace-profile-picture > span { position: absolute; inset: 0; display: grid; place-items: center; color: #fff; font-size: 15px; line-height: 20px; font-weight: var(--font-weight-semibold, 600); opacity: 0; pointer-events: none; transition: opacity var(--hover-fade); }
+.workspace-profile-picture:is(:hover, :focus-visible) > :is(svg, img) { filter: grayscale(0.65) contrast(0.55) brightness(0.58); }
+.workspace-profile-picture:is(:hover, :focus-visible) > span { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .workspace-profile-picture > :is(svg, img, span) { transition: none; } }
+.workspace-profile-who { display: flex; align-items: flex-end; margin: 23px 16px 0 0; }
+:root[data-workspace-look] [data-settings-surface] .workspace-profile h1 { color: color-mix(in srgb, var(--color-fg) 70%, #fff); font-size: 20px; letter-spacing: 0.1px; padding-left: 0.25px; translate: 0 0.4px; line-height: 28px; font-weight: 400; }
+[data-theme='light'][data-workspace-look] [data-settings-surface] .workspace-profile h1 { color: var(--color-fg); }
+.workspace-profile-who p { margin-top: 6.5px; color: var(--color-fg3); font-size: 12px; line-height: 20px; }
+.workspace-profile-bio { display: flex; min-width: 0; max-width: 214px; height: 20px; align-items: center; gap: 4.1px; padding: 0 12px 0 8px; font-weight: var(--font-weight-medium, 500); translate: 0 0.4px; border: 1px solid var(--color-line2); border-radius: 6px; font-size: 12px; }
+.workspace-profile-actions { translate: -3px 0; display: flex; flex: none; gap: 8px; }
+.workspace-profile-actions button { translate: 0 0.4px; height: 28px; padding: 0 12px; border-radius: 8px; background: color-mix(in srgb, var(--color-ink) 7%, transparent); color: var(--color-fg); font-size: 13px; font-weight: var(--font-weight-medium, 500); }
+.workspace-profile-more { --hover-inset: -2px -8px; border-radius: 8px; display: flex; align-items: center; gap: 4px; margin-top: 68.4px; color: var(--color-fg3); font-size: 12px; line-height: 20px; }
+.workspace-profile-more:hover { color: var(--color-fg); }
+.workspace-profile-numbers { display: grid; grid-template-columns: repeat(4, 1fr); height: 92px; margin-top: 12px; padding: 3.5px 15.8px 0 15.6px; align-items: center; border: 1px solid var(--color-line2); border-radius: 12px; background: var(--settings-card, var(--color-app)); text-align: center; }
+.workspace-profile-numbers span { display: block; }
+.workspace-profile-numbers span:first-child { font-family: var(--font-mono); font-size: 20px; line-height: 28px; }
+.workspace-profile-numbers span:last-child { color: var(--color-fg3); font-size: 12px; line-height: 20px; }
+:root[data-workspace-look] [data-settings-surface] .workspace-profile h2 { margin-top: 32px; font-size: 14px; line-height: 20px; font-weight: var(--font-weight-semibold, 600); }
+.workspace-profile-card { margin-top: 12px; padding: 0 16px; border: 1px solid var(--color-line2); border-radius: 12px; background: var(--settings-card, var(--color-app)); }
+.workspace-profile-card > div { display: flex; height: 70.5px; align-items: center; }
+.workspace-profile-card > div + div { border-top: 1px dashed var(--color-line2); }
+.workspace-profile-card span { display: block; font-size: 13px; line-height: 20px; }
+.workspace-profile-card span + span { margin-top: 3px; color: var(--color-fg3); font-size: 12px; }
+.workspace-profile-plan { height: 22px; padding: 0 10px; border: 1px solid var(--settings-plan-line, var(--color-line3)); translate: 0 -0.75px; font-weight: var(--font-weight-medium, 500); border-radius: 6px; font-size: 12px; }
+.workspace-profile-out { display: flex; height: 28px; align-items: center; gap: 6px; padding: 0 14px 0 12px; border-radius: 8px; background: var(--settings-out, color-mix(in srgb, #f0375f 14%, var(--color-app))); color: #f0375f; font-size: 13px; font-weight: var(--font-weight-medium, 500); translate: 0 -0.25px; }
+[data-theme='light'] .workspace-profile-out { background: color-mix(in srgb, var(--color-menu-red) 8%, var(--color-app)); color: var(--color-menu-red); }
+/* A faint grid of dots behind the top of the page, gone a hand's width down. */
+.workspace-profile-dots { position: absolute; top: 0; left: 0; width: 100%; height: 190px; pointer-events: none; color: color-mix(in srgb, var(--color-ink) 20%, transparent); mask-image: linear-gradient(#000, transparent); }
+:root[data-workspace-look] [data-settings-surface] .workspace-profile [data-avatar] { corner-shape: squircle; }
+.workspace-profile-actions button:last-child { min-width: 70.5px; }
+:root[data-workspace-look] [data-codex-settings-nav] > label input::placeholder, :root[data-workspace-look] [data-codex-settings-nav] > label svg { color: color-mix(in srgb, var(--color-ink) 62%, transparent); }
+
+.workspace-profile-bio svg { flex: none; margin: 0 0 0 0.25px; translate: 0 0.35px; }
+/* While it opens there is only the window behind it, not the dark card of the chat. */
+:root[data-workspace-look] [data-app-shell] [data-main-panel]:has(> [data-settings-surface]) { background: transparent; box-shadow: none; }
+/* Settings opens: the list and the page fade in and rise the last 6 pt together. */
+:root[data-workspace-look] :is([data-codex-settings-nav], [data-settings-surface]) { animation: settings-in 160ms cubic-bezier(0.22, 1, 0.36, 1) 30ms both; }
+@keyframes settings-in { from { opacity: 0; transform: translateY(6px); } }
+@media (prefers-reduced-motion: reduce) { :root[data-workspace-look] :is([data-codex-settings-nav], [data-settings-surface]) { animation: none; } }
+/* The window's own buttons (sidebar, back, forward): bright, the arrows a size smaller than the sidebar glyph. */
+:root[data-workspace-look] [data-workspace-chrome] button:not(:first-child) svg { width: 14px; height: 14px; }
+/* The sidebar button: a slightly lower outline with its left band wide and at full strength. */
+:root[data-workspace-look] [data-workspace-chrome] button:first-child svg rect:first-child { y: 5px; height: 13.25px; }
+:root[data-workspace-look] [data-workspace-chrome] button:first-child svg rect + rect { x: 5px; y: 7px; width: 4.5px; height: 9.25px; opacity: 1; }
+
+/* A glyph with two drawings: the workspace look shows its own, every other look the usual one. */
+.look-workspace { display: none; }
+:root[data-workspace-look] .look-workspace { display: block; }
+:root[data-workspace-look] .look-other { display: none; }
+
+/* The sidebar's edge (SidebarEdge.tsx): a line that follows the pointer, whole for 112 pt around it and gone 120 pt away. */
+.sidebar-edge-line {
+  position: absolute;
+  top: 0;
+  left: 6px;
+  width: 1px;
+  height: 240px;
+  background: var(--color-line3);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 64px, #000 176px, transparent 100%);
+  transform: translateY(calc(var(--edge-y, 50vh) - 120px));
+  transition: opacity 150ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* The model button: 180 pt at most, and in a message box of 640 pt or more 240 pt with the effort word. */
+.ws-model-effort { display: none; }
+@container (min-width: 642px) {
+  .ws-model-effort { display: inline; }
+  :root[data-workspace-look] [data-composer-row] [data-composer-model] { max-width: 240px; }
+  /* The effort's own name ("Effort High") does not come out of the model's name. */
+  :root[data-workspace-look] [data-composer-row] [data-composer-model]:has([data-effort-named]) { max-width: 300px; }
+  :root[data-workspace-look] [data-composer] [data-composer-row] [data-composer-model] [data-model-label] { max-width: none; }
+}

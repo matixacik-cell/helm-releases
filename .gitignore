@@ -1,0 +1,22 @@
+node_modules/
+out/
+dist/
+.env*
+!.env.example
+.DS_Store
+*.log
+*.tsbuildinfo
+
+# Pictures and numbers written by the tests in scripts/
+test-output/
+
+# Staged Pi engine (scripts/stage-pi.mjs) and release output
+build/pi/
+release/
+release-out/
+dist-next/
+
+# Windows dictation build cache (compiler + sources, scripts/dictation/build-win.mjs)
+.cache/
+# Rust build output (native/helm-tools)
+native/helm-tools/target/

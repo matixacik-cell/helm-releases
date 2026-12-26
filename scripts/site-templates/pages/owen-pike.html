@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Owen Pike, Product Designer</title>
+<style>
+  :root {
+    --bg: #fafaf8;
+    --card: #ffffff;
+    --ink: #151517;
+    --ink-2: #55555c;
+    --ink-3: #8b8b92;
+    --line: #e4e4df;
+    --red: #e3361f;
+    --red-soft: #fde8e4;
+    --well: #f1f1ed;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg); color: var(--ink);
+    font-family: -apple-system, "SF Pro Display", "Helvetica Neue", Arial, sans-serif;
+    font-size: 16px; line-height: 1.5; -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; text-decoration: none; }
+  .mono { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 12.5px; letter-spacing: .01em; }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 0 40px; }
+
+  header .wrap { height: 72px; display: flex; align-items: center; justify-content: space-between; }
+  .name { font-weight: 700; font-size: 17px; letter-spacing: -0.01em; display: flex; align-items: center; gap: 10px; }
+  .sq { width: 14px; height: 14px; background: var(--red); }
+  .nav { display: flex; gap: 30px; align-items: center; color: var(--ink-2); font-size: 15px; }
+  .avail { display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--line); background: var(--card); padding: 6px 12px; border-radius: 999px; color: var(--ink); }
+  .avail i { width: 7px; height: 7px; border-radius: 50%; background: #1f9d55; }
+
+  .intro { padding: 64px 0 56px; display: grid; grid-template-columns: 3fr 1fr; gap: 48px; align-items: end; }
+  .intro h1 { font-size: 54px; line-height: 1.06; letter-spacing: -0.035em; font-weight: 600; max-width: 18ch; }
+  .intro h1 span { color: var(--red); }
+  .intro .side { color: var(--ink-2); font-size: 15px; border-left: 1px solid var(--line); padding-left: 20px; }
+  .intro .side div { margin-bottom: 10px; }
+  .intro .side b { color: var(--ink); font-weight: 600; }
+
+  .cases { display: grid; grid-template-columns: repeat(12, 1fr); gap: 20px; }
+  .cases .c:nth-child(1), .cases .c:nth-child(4) { grid-column: span 7; }
+  .cases .c:nth-child(2), .cases .c:nth-child(3) { grid-column: span 5; }
+  .case { background: var(--card); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; box-shadow: 0 1px 0 var(--line); }
+  .stage { height: 360px; background: var(--well); border-bottom: 1px solid var(--line); display: grid; place-items: center; position: relative; overflow: hidden; }
+  .meta { padding: 20px 22px 22px; display: grid; grid-template-columns: 1fr auto; gap: 6px 20px; }
+  .meta h3 { font-size: 19px; letter-spacing: -0.015em; font-weight: 600; }
+  .meta p { color: var(--ink-2); font-size: 14.5px; grid-column: 1; }
+  .meta .res { grid-row: 1 / 3; grid-column: 2; text-align: right; align-self: center; }
+  .meta .res b { display: block; font-size: 26px; letter-spacing: -0.03em; color: var(--red); font-weight: 600; }
+  .tags { grid-column: 1 / -1; display: flex; gap: 18px; color: var(--ink-3); margin-top: 8px; padding-top: 12px; border-top: 1px dashed var(--line); }
+
+  /* mock: checkout */
+  .ck { width: 520px; background: #fff; border: 1px solid #dcdcd6; border-radius: 10px; display: grid; grid-template-columns: 1.2fr 1fr; box-shadow: 4px 4px 0 #e1e1db; }
+  .ck .l { padding: 18px; border-right: 1px solid #ececea; }
+  .ck .r { padding: 18px; background: #fbfbf9; border-radius: 0 10px 10px 0; }
+  .ck h5 { font-size: 13px; margin-bottom: 10px; }
+  .inp { border: 1px solid #dcdcd6; border-radius: 6px; padding: 8px 10px; font-size: 12px; color: var(--ink-2); margin-bottom: 8px; background: #fff; }
+  .inp.f { border-color: var(--ink); color: var(--ink); box-shadow: 0 0 0 2px #e9e9e4; }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .pay { display: flex; gap: 6px; margin-bottom: 10px; }
+  .pay span { flex: 1; text-align: center; font-size: 11px; border: 1px solid #dcdcd6; border-radius: 6px; padding: 6px 0; }
+  .pay span.on { border-color: var(--ink); font-weight: 600; }
+  .line { display: flex; justify-content: space-between; font-size: 12px; color: var(--ink-2); padding: 5px 0; }
+  .line.t { color: var(--ink); font-weight: 700; border-top: 1px solid #ececea; margin-top: 6px; padding-top: 10px; font-size: 13px; }
+  .item { display: flex; gap: 10px; align-items: center; margin-bottom: 10px; font-size: 12px; }
+  .thumb { width: 38px; height: 38px; border-radius: 6px; }
+  .paybtn { background: var(--red); color: #fff; text-align: center; border-radius: 7px; padding: 10px; font-size: 13px; font-weight: 600; margin-top: 10px; box-shadow: 0 2px 0 #a8240f; }
+
+  /* mock: phone */
+  .phone { width: 230px; height: 440px; background: #151517; border-radius: 36px; padding: 9px; margin-top: 100px; }
+  .scr { background: #fff; border-radius: 28px; height: 100%; padding: 22px 14px; overflow: hidden; }
+  .scr .top { display: flex; justify-content: space-between; font-size: 11px; font-weight: 600; margin-bottom: 14px; }
+  .scr h6 { font-size: 19px; letter-spacing: -0.02em; margin-bottom: 4px; }
+  .scr .s { font-size: 11px; color: var(--ink-3); margin-bottom: 14px; }
+  .ring { width: 110px; height: 110px; margin: 0 auto 14px; }
+  .habit { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border: 1px solid #ececea; border-radius: 12px; margin-bottom: 7px; font-size: 12px; }
+  .chk { width: 18px; height: 18px; border-radius: 6px; border: 1.5px solid #cfcfc9; }
+  .chk.on { background: var(--red); border-color: var(--red); }
+
+  /* mock: dashboard tile */
+  .dash { width: 380px; background: #fff; border: 1px solid #dcdcd6; border-radius: 10px; padding: 18px; box-shadow: 4px 4px 0 #e1e1db; }
+  .dash .hd { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--ink-2); }
+  .dash .big { font-size: 34px; font-weight: 600; letter-spacing: -0.03em; margin: 6px 0 2px; }
+  .delta { font-size: 11.5px; color: #1f9d55; font-weight: 600; }
+  .bars { display: flex; align-items: end; gap: 6px; height: 110px; margin-top: 16px; border-bottom: 1px solid #ececea; }
+  .bars span { flex: 1; background: #e3e3de; border-radius: 3px 3px 0 0; }
+  .bars span.r { background: var(--ink); }
+  .axis { display: flex; justify-content: space-between; font-size: 10.5px; color: var(--ink-3); margin-top: 6px; }
+  .seg { display: flex; gap: 4px; background: #f3f3ef; padding: 3px; border-radius: 7px; }
+  .seg span { font-size: 11px; padding: 3px 8px; border-radius: 5px; }
+  .seg span.on { background: #fff; box-shadow: 0 1px 0 #dcdcd6; color: var(--ink); font-weight: 600; }
+
+  /* mock: booking */
+  .bk { width: 560px; background: #fff; border: 1px solid #dcdcd6; border-radius: 10px; padding: 18px; box-shadow: 4px 4px 0 #e1e1db; }
+  .steps { display: flex; gap: 6px; margin-bottom: 14px; font-size: 11.5px; color: var(--ink-3); }
+  .steps span { flex: 1; border-top: 3px solid #e6e6e1; padding-top: 6px; }
+  .steps span.d { border-color: var(--ink); color: var(--ink); }
+  .steps span.a { border-color: var(--red); color: var(--ink); font-weight: 600; }
+  .bkgrid { display: grid; grid-template-columns: 1.1fr 1fr; gap: 16px; }
+  .cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; font-size: 11px; text-align: center; }
+  .cal b { color: var(--ink-3); font-weight: 500; padding-bottom: 3px; }
+  .cal span { padding: 6px 0; border-radius: 5px; }
+  .cal span.x { color: #c6c6c0; }
+  .cal span.sel { background: var(--ink); color: #fff; font-weight: 600; }
+  .slots { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; align-content: start; }
+  .slots span { border: 1px solid #dcdcd6; border-radius: 6px; padding: 7px 0; text-align: center; font-size: 12px; }
+  .slots span.on { border-color: var(--red); background: var(--red-soft); color: #a8240f; font-weight: 600; }
+  .slots span.off { color: #c6c6c0; text-decoration: line-through; }
+
+  section { padding: 96px 0 0; }
+  .about { display: grid; grid-template-columns: 1fr 1fr; gap: 72px; }
+  .about h2 { font-size: 34px; letter-spacing: -0.03em; font-weight: 600; line-height: 1.15; }
+  .about p { color: var(--ink-2); margin-top: 16px; font-size: 16.5px; max-width: 52ch; }
+  .clients { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid var(--ink); }
+  .cl { padding: 16px 0; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; align-items: baseline; }
+  .cl:nth-child(odd) { padding-right: 24px; }
+  .cl:nth-child(even) { padding-left: 24px; border-left: 1px solid var(--line); }
+  .cl b { font-weight: 600; }
+  .cl span { color: var(--ink-3); }
+
+  .contact { margin-top: 96px; background: var(--ink); color: #f4f4f1; border-radius: 14px; padding: 56px; display: grid; grid-template-columns: 1.6fr 1fr; gap: 48px; align-items: end; }
+  .contact h2 { font-size: 46px; letter-spacing: -0.035em; font-weight: 600; line-height: 1.05; }
+  .contact .mail { display: inline-block; margin-top: 26px; font-size: 22px; border-bottom: 2px solid var(--red); padding-bottom: 4px; }
+  .contact dl { color: #b4b4ae; }
+  .contact dt { color: #7d7d78; margin-top: 12px; }
+  .contact dd { color: #f4f4f1; }
+  .contact .btn { display: inline-block; margin-top: 22px; background: var(--red); color: #fff; padding: 13px 20px; border-radius: 8px; font-weight: 600; box-shadow: 0 3px 0 #8f1f0d; }
+
+  footer .wrap { padding-top: 40px; padding-bottom: 44px; display: flex; justify-content: space-between; color: var(--ink-3); }
+  @media (max-width: 900px) { .intro, .cases, .about, .contact { grid-template-columns: 1fr; } .cases .c { grid-column: auto !important; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <a class="name" href="#"><span class="sq"></span>Owen Pike</a>
+    <div class="nav">
+      <a href="#work">Work</a>
+      <a href="#about">About</a>
+      <a href="#contact">Contact</a>
+      <span class="avail mono"><i></i>Available for 2 projects from January</span>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="intro">
+    <h1>I design the screens where people <span>pay, book and come back.</span></h1>
+    <div class="side">
+      <div><b>Independent product designer</b></div>
+      <div>9 years, ex-Shopify. Works with seed to Series B teams on checkout, onboarding and booking flows.</div>
+      <div class="mono">Portland, OR / remote</div>
+    </div>
+  </div>
+
+  <div class="cases" id="work">
+    <!-- 1 checkout -->
+    <article class="case c">
+      <div class="stage">
+        <div class="ck">
+          <div class="l">
+            <h5>Shipping</h5>
+            <div class="inp f">Lena Okafor</div>
+            <div class="inp">2214 NE Alberta St</div>
+            <div class="row2"><div class="inp">Portland</div><div class="inp">97211</div></div>
+            <h5 style="margin-top:6px">Payment</h5>
+            <div class="pay"><span class="on">Card</span><span>Apple Pay</span><span>Shop Pay</span></div>
+            <div class="inp">4242 4242 4242 4242</div>
+          </div>
+          <div class="r">
+            <div class="item"><div class="thumb" style="background:#d8c6a6"></div><div>Field Tote, Oat<br><span style="color:#8b8b92">Qty 1</span></div></div>
+            <div class="item"><div class="thumb" style="background:#3b4a3f"></div><div>Wool Beanie<br><span style="color:#8b8b92">Qty 2</span></div></div>
+            <div class="line"><span>Subtotal</span><span>$148.00</span></div>
+            <div class="line"><span>Shipping</span><span>Free</span></div>
+            <div class="line t"><span>Total</span><span>$148.00</span></div>
+            <div class="paybtn">Pay $148.00</div>
+          </div>
+        </div>
+      </div>
+      <div class="meta">
+        <h3>Kestrel Goods, one-page checkout</h3>
+        <p>Cut a 4-step checkout to one screen with inline address lookup.</p>
+        <div class="res"><b>+18%</b><span class="mono">conversion</span></div>
+        <div class="tags mono"><span>Role: lead designer</span><span>2025</span><span>Shopify Plus</span></div>
+      </div>
+    </article>
+
+    <!-- 2 phone -->
+    <article class="case c">
+      <div class="stage" style="background:#f6e3df">
+        <div class="phone">
+          <div class="scr">
+            <div class="top"><span>9:41</span><span>Thu</span></div>
+            <h6>Good morning, Ava</h6>
+            <div class="s">3 of 5 habits done</div>
+            <svg class="ring" viewBox="0 0 110 110"><circle cx="55" cy="55" r="44" fill="none" stroke="#efefea" stroke-width="12"/><circle cx="55" cy="55" r="44" fill="none" stroke="#e3361f" stroke-width="12" stroke-dasharray="166 277" transform="rotate(-90 55 55)" stroke-linecap="round"/><text x="55" y="62" text-anchor="middle" font-size="22" font-weight="700" fill="#151517" font-family="-apple-system, sans-serif">60%</text></svg>
+            <div class="habit"><span class="chk on"></span>Walk 20 min</div>
+            <div class="habit"><span class="chk on"></span>Read 10 pages</div>
+          </div>
+        </div>
+      </div>
+      <div class="meta">
+        <h3>Tally, habit tracker app</h3>
+        <p>Redesigned the home screen around one daily ring.</p>
+        <div class="res"><b>2.3x</b><span class="mono">day-30 retention</span></div>
+        <div class="tags mono"><span>Role: solo designer</span><span>2024</span><span>iOS</span></div>
+      </div>
+    </article>
+
+    <!-- 3 dashboard -->
+    <article class="case c">
+      <div class="stage">
+        <div class="dash">
+          <div class="hd"><span>Net revenue</span><div class="seg"><span>7d</span><span class="on">30d</span><span>90d</span></div></div>
+          <div class="big">$84,210</div>
+          <div class="delta">+12.4% vs last 30 days</div>
+          <div class="bars">
+            <span style="height:38%"></span><span style="height:52%"></span><span style="height:44%"></span><span style="height:61%"></span><span style="height:57%"></span><span style="height:70%"></span><span style="height:64%"></span><span style="height:78%"></span><span style="height:72%"></span><span class="r" style="height:92%"></span>
+          </div>
+          <div class="axis"><span>Oct 6</span><span>Oct 20</span><span>Nov 4</span></div>
+        </div>
+      </div>
+      <div class="meta">
+        <h3>Parcel, merchant analytics</h3>
+        <p>A tile system finance teams can read in five seconds.</p>
+        <div class="res"><b>-41%</b><span class="mono">support tickets</span></div>
+        <div class="tags mono"><span>Role: design lead</span><span>2023</span><span>Web app</span></div>
+      </div>
+    </article>
+
+    <!-- 4 booking -->
+    <article class="case c">
+      <div class="stage" style="background:#ecebe6">
+        <div class="bk">
+          <div class="steps"><span class="d">Service</span><span class="d">Groomer</span><span class="a">Date and time</span><span>Confirm</span></div>
+          <div class="bkgrid">
+            <div class="cal">
+              <b>M</b><b>T</b><b>W</b><b>T</b><b>F</b><b>S</b><b>S</b>
+              <span class="x">3</span><span class="x">4</span><span>5</span><span>6</span><span>7</span><span>8</span><span class="x">9</span>
+              <span>10</span><span>11</span><span class="sel">12</span><span>13</span><span>14</span><span>15</span><span class="x">16</span>
+              <span>17</span><span>18</span><span>19</span><span>20</span><span>21</span><span>22</span><span class="x">23</span>
+            </div>
+            <div class="slots"><span>9:00 am</span><span class="off">9:30 am</span><span class="on">10:30 am</span><span>11:00 am</span><span class="off">1:00 pm</span><span>2:30 pm</span><span>3:00 pm</span><span>4:15 pm</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="meta">
+        <h3>Pawsh, grooming bookings</h3>
+        <p>Booking flow for a 12-location pet salon chain.</p>
+        <div class="res"><b>-63%</b><span class="mono">phone bookings</span></div>
+        <div class="tags mono"><span>Role: UX + UI</span><span>2025</span><span>Web + SMS</span></div>
+      </div>
+    </article>
+  </div>
+
+  <section id="about">
+    <div class="about">
+      <div>
+        <h2>Small teams, measurable screens.</h2>
+        <p>I spent six years on Shopify's checkout team, then went independent in 2022. I work as a senior designer inside your team for 6 to 12 weeks: research calls, Figma, a prototype your engineers can build from, and the numbers after launch.</p>
+        <p>I do not do logos or pitch decks. I do the flows that move a metric.</p>
+      </div>
+      <div class="clients">
+        <div class="cl"><b>Kestrel Goods</b><span class="mono">E-commerce</span></div>
+        <div class="cl"><b>Tally</b><span class="mono">Consumer app</span></div>
+        <div class="cl"><b>Parcel</b><span class="mono">Fintech</span></div>
+        <div class="cl"><b>Pawsh</b><span class="mono">Services</span></div>
+        <div class="cl"><b>Shopify</b><span class="mono">2016 to 2022</span></div>
+        <div class="cl"><b>Brightwheel</b><span class="mono">Edtech</span></div>
+        <div class="cl"><b>Rover Labs</b><span class="mono">Marketplace</span></div>
+        <div class="cl"><b>Juniper Health</b><span class="mono">Healthcare</span></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="contact" id="contact">
+    <div>
+      <h2>Have a flow that leaks customers?</h2>
+      <a class="mail" href="#">owen@owenpike.example</a>
+    </div>
+    <div>
+      <dl class="mono">
+        <dt>Engagements</dt><dd>6 to 12 weeks, from $18k</dd>
+        <dt>Next opening</dt><dd>January 12, 2027</dd>
+      </dl>
+      <a class="btn" href="#">Book an intro call</a>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap mono">
+    <span>© 2026 Owen Pike Design LLC</span>
+    <span>Read.cv / LinkedIn / Dribbble</span>
+  </div>
+</footer>
+</body>
+</html>

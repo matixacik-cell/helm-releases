@@ -1,0 +1,6 @@
+#!/bin/sh
+# Wrapper so the tool works as a plain command. Uses HELM_COMPUTER_NODE (Helm passes its
+# own Electron binary, which runs as Node with ELECTRON_RUN_AS_NODE=1), else node on PATH.
+DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+NODE_BIN="${HELM_COMPUTER_NODE:-node}"
+ELECTRON_RUN_AS_NODE=1 exec "$NODE_BIN" "$DIR/helm-computer-mcp.mjs" "$@"

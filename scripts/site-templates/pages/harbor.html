@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Harbor, Today</title>
+<style>
+  :root {
+    --bg: #121417;
+    --card: #1a1d21;
+    --card-2: #20242a;
+    --line: #2a2e35;
+    --line-2: #23272d;
+    --ink: #eceef1;
+    --ink-2: #a3a9b3;
+    --ink-3: #6c737e;
+    --coral: #ff7a5c;
+    --coral-bg: #3a2521;
+    --coral-ink: #ffc2b3;
+    --blue: #6aa4f0;
+    --blue-bg: #1c2a3b;
+    --blue-ink: #bcd6fa;
+    --green: #5cc58f;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg); color: var(--ink);
+    font-family: -apple-system, "SF Pro Text", "SF Pro Display", "Helvetica Neue", Arial, sans-serif;
+    font-size: 14px; line-height: 1.45; -webkit-font-smoothing: antialiased;
+  }
+  .num { font-variant-numeric: tabular-nums; }
+  .app { display: grid; grid-template-columns: 220px 1fr; min-height: 1600px; }
+
+  aside { border-right: 1px solid var(--line); padding: 18px 12px; display: flex; flex-direction: column; background: #15171a; }
+  .logo { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 17px; padding: 4px 10px 22px; letter-spacing: -0.01em; }
+  .logo .m { width: 28px; height: 28px; border-radius: 8px; background: var(--coral); display: grid; place-items: center; }
+  .nav a { display: flex; align-items: center; gap: 11px; padding: 9px 10px; border-radius: 8px; color: var(--ink-2); font-weight: 500; margin-bottom: 2px; }
+  .nav a.on { background: var(--card-2); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); }
+  .nav a .ct { margin-left: auto; font-size: 11.5px; color: var(--ink-3); }
+  .nav a.on .ct { color: var(--coral); font-weight: 700; }
+  .lbl { font-size: 11.5px; color: var(--ink-3); font-weight: 600; padding: 16px 10px 6px; }
+  .shop { margin-top: auto; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 12px; }
+  .shop b { display: block; font-size: 13px; }
+  .shop span { color: var(--ink-3); font-size: 12px; }
+  .shop .open { color: var(--green); font-weight: 600; }
+
+  main { padding: 0 24px 32px; }
+  .top { height: 66px; display: flex; align-items: center; gap: 12px; border-bottom: 1px solid var(--line); margin: 0 -24px 20px; padding: 0 24px; }
+  .top h1 { font-size: 19px; letter-spacing: -0.015em; }
+  .top .date { color: var(--ink-2); margin-right: auto; margin-left: 4px; }
+  .ctl { display: flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--card); }
+  .ctl span { padding: 7px 12px; color: var(--ink-2); border-right: 1px solid var(--line); }
+  .ctl span:last-child { border-right: 0; }
+  .ctl span.on { background: var(--card-2); color: var(--ink); font-weight: 600; }
+  .btn { background: var(--coral); color: #2a120c; font-weight: 700; padding: 8px 14px; border-radius: 8px; box-shadow: 0 2px 0 #b84a31; }
+  .icon-btn { width: 34px; height: 34px; border: 1px solid var(--line); border-radius: 8px; display: grid; place-items: center; color: var(--ink-2); background: var(--card); }
+
+  .grid { display: grid; grid-template-columns: 1fr 300px; gap: 20px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; }
+
+  /* calendar */
+  .cal-head { display: grid; grid-template-columns: 56px repeat(4, 1fr); border-bottom: 1px solid var(--line); }
+  .staff { padding: 12px 12px; display: flex; align-items: center; gap: 10px; border-left: 1px solid var(--line-2); }
+  .staff .av { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: 12px; color: #121417; }
+  .staff b { display: block; font-size: 13.5px; }
+  .staff span { font-size: 12px; color: var(--ink-3); }
+  .cal-body { position: relative; display: grid; grid-template-columns: 56px repeat(4, 1fr); height: 960px; }
+  .times { position: relative; }
+  .times span { position: absolute; right: 10px; font-size: 11.5px; color: var(--ink-3); transform: translateY(-7px); }
+  .col { position: relative; border-left: 1px solid var(--line-2); }
+  .hr { position: absolute; left: 56px; right: 0; border-top: 1px solid var(--line-2); }
+  .hr.half { border-top-style: dashed; border-color: #1f2328; }
+  .appt { position: absolute; left: 6px; right: 6px; border-radius: 8px; padding: 7px 9px; overflow: hidden; border-left: 3px solid; }
+  .appt b { display: block; font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .appt .s { font-size: 12px; }
+  .appt .t { font-size: 11.5px; opacity: .8; margin-top: 1px; }
+  .appt.c { background: var(--coral-bg); border-color: var(--coral); color: var(--coral-ink); }
+  .appt.c b { color: #ffe3dc; }
+  .appt.b { background: var(--blue-bg); border-color: var(--blue); color: var(--blue-ink); }
+  .appt.b b { color: #e2eefe; }
+  .appt.x { background: transparent; border: 1px dashed #3a3f47; border-left: 3px solid #3a3f47; color: var(--ink-3); }
+  .appt.ns { background: #23262b; border-color: #555b65; color: var(--ink-3); }
+  .appt.ns b { color: var(--ink-2); text-decoration: line-through; }
+  .appt .tag { position: absolute; top: 7px; right: 8px; font-size: 10.5px; font-weight: 700; border-radius: 4px; padding: 0 5px; }
+  .now { position: absolute; left: 50px; right: 0; border-top: 2px solid var(--coral); z-index: 2; }
+  .now::before { content: "2:40"; position: absolute; left: -48px; top: -10px; background: var(--coral); color: #2a120c; font-size: 11px; font-weight: 700; border-radius: 5px; padding: 1px 6px; }
+
+  /* right panel */
+  .panel { display: flex; flex-direction: column; gap: 16px; }
+  .p-h { display: flex; justify-content: space-between; align-items: center; padding: 14px 16px 10px; }
+  .p-h h2 { font-size: 14.5px; letter-spacing: -0.01em; }
+  .p-h a { color: var(--ink-3); font-size: 12.5px; }
+  .rev { padding: 16px; }
+  .rev .v { font-size: 32px; font-weight: 650; letter-spacing: -0.03em; margin-top: 2px; }
+  .rev .sub { color: var(--ink-2); font-size: 12.5px; }
+  .rev .up { color: var(--green); font-weight: 600; }
+  .split { display: flex; height: 8px; border-radius: 4px; overflow: hidden; gap: 2px; margin: 14px 0 10px; }
+  .keys { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 12px; font-size: 12.5px; color: var(--ink-2); }
+  .keys i { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 6px; }
+  .keys b { color: var(--ink); font-weight: 600; float: right; }
+  .up-item { display: grid; grid-template-columns: 48px 1fr auto; gap: 10px; padding: 10px 16px; border-top: 1px solid var(--line-2); align-items: center; }
+  .up-item .tm { font-weight: 600; font-size: 13px; }
+  .up-item .tm span { display: block; color: var(--ink-3); font-weight: 500; font-size: 11.5px; }
+  .up-item b { display: block; font-size: 13.5px; font-weight: 600; }
+  .up-item .who { color: var(--ink-3); font-size: 12.5px; }
+  .chip { font-size: 11.5px; font-weight: 600; border-radius: 6px; padding: 2px 7px; }
+  .chip.c { background: var(--coral-bg); color: var(--coral); }
+  .chip.b { background: var(--blue-bg); color: var(--blue); }
+  .chip.g { background: #1c3127; color: var(--green); }
+  .ns-row { display: flex; align-items: center; gap: 10px; padding: 10px 16px; border-top: 1px solid var(--line-2); }
+  .ns-row .av { width: 28px; height: 28px; border-radius: 50%; background: #2b2f36; display: grid; place-items: center; font-size: 11px; font-weight: 700; color: var(--ink-2); }
+  .ns-row b { display: block; font-size: 13px; }
+  .ns-row span { font-size: 12px; color: var(--ink-3); }
+  .ns-row .act { margin-left: auto; font-size: 12px; font-weight: 600; color: var(--coral); border: 1px solid #4a2c25; border-radius: 6px; padding: 4px 8px; }
+  .ns-sum { padding: 4px 16px 14px; display: flex; gap: 18px; }
+  .ns-sum div b { display: block; font-size: 20px; letter-spacing: -0.02em; }
+  .ns-sum div span { font-size: 12px; color: var(--ink-3); }
+
+  .week { margin-top: 20px; grid-column: 1; }
+  .week .p-h { padding: 16px 18px 6px; }
+  .lg { display: inline-flex; align-items: center; gap: 6px; color: var(--ink-2); font-size: 12.5px; margin-left: 14px; }
+  .lg i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+  .chairs { padding: 16px; }
+  .chair { display: grid; grid-template-columns: 70px 1fr 40px; gap: 10px; align-items: center; padding: 6px 0; font-size: 12.5px; color: var(--ink-2); }
+  .chair .bar { height: 8px; border-radius: 4px; background: var(--blue); }
+  .chair .pct { text-align: right; color: var(--ink); font-weight: 600; }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside>
+    <div class="logo"><span class="m"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#2a120c" stroke-width="2" stroke-linecap="round"><circle cx="4.5" cy="11.5" r="2"/><circle cx="11.5" cy="11.5" r="2"/><path d="M6 10L12.5 2.5M10 10L3.5 2.5"/></svg></span>Harbor</div>
+    <div class="nav">
+      <a class="on"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="1.5" y="2.5" width="13" height="12" rx="2"/><path d="M1.5 6h13M5 1v3M11 1v3"/></svg>Calendar<span class="ct num">31</span></a>
+      <a><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="8" cy="5.5" r="2.8"/><path d="M2.5 14c.8-3 3-4.3 5.5-4.3s4.7 1.3 5.5 4.3"/></svg>Clients<span class="ct num">1,912</span></a>
+      <a><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 3.5h12M2 8h12M2 12.5h8"/></svg>Services</a>
+      <a><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="5.5" cy="6" r="2.2"/><circle cx="11" cy="6" r="2.2"/><path d="M1.5 13.5c.6-2.2 2.1-3.2 4-3.2s3.4 1 4 3.2M9.5 10.4c.5-.1 1-.1 1.5-.1 1.9 0 3.4 1 4 3.2"/></svg>Staff</a>
+      <a><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2.5 13.5h11M4 10.5v-3M8 10.5V3.5M12 10.5V6"/></svg>Reports</a>
+      <div class="lbl">Front desk</div>
+      <a><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="1.5" y="3.5" width="13" height="9" rx="1.5"/><path d="M1.5 6.5h13"/></svg>Checkout</a>
+      <a><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2.5 3.5h11v7h-6l-3 2.5v-2.5h-2z"/></svg>Messages<span class="ct num">4</span></a>
+      <a><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M8 2.5v11M2.5 8h11"/></svg>Waitlist<span class="ct num">6</span></a>
+      <div class="lbl">Shop</div>
+      <a><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="8" cy="8" r="2.2"/><path d="M8 1.5v2M8 12.5v2M1.5 8h2M12.5 8h2"/></svg>Settings</a>
+    </div>
+    <div class="shop"><b>Copper &amp; Comb</b><span>411 Main St, Durham NC</span><br><span class="open">Open</span><span> until 7:00 pm</span></div>
+  </aside>
+
+  <main>
+    <div class="top">
+      <h1>Today</h1>
+      <span class="date">Saturday, November 7</span>
+      <div class="ctl"><span>‹</span><span class="on">Today</span><span>›</span></div>
+      <div class="ctl"><span class="on">Day</span><span>Week</span><span>Month</span></div>
+      <div class="icon-btn"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="6" cy="6" r="4.2"/><path d="M9.2 9.2L12.5 12.5"/></svg></div>
+      <div class="btn">New booking</div>
+    </div>
+
+    <div class="grid">
+      <div>
+        <div class="card">
+          <div class="cal-head">
+            <div></div>
+            <div class="staff"><span class="av" style="background:#ff7a5c">RV</span><div><b>Rosa V.</b><span>Color, owner</span></div></div>
+            <div class="staff"><span class="av" style="background:#6aa4f0">DM</span><div><b>Dante M.</b><span>Barber</span></div></div>
+            <div class="staff"><span class="av" style="background:#e8c07a">KJ</span><div><b>Keisha J.</b><span>Stylist</span></div></div>
+            <div class="staff"><span class="av" style="background:#8fd3b6">TR</span><div><b>Tomás R.</b><span>Barber</span></div></div>
+          </div>
+          <div class="cal-body" id="cal">
+            <div class="times" id="times"></div>
+            <div class="col" id="c0"></div>
+            <div class="col" id="c1"></div>
+            <div class="col" id="c2"></div>
+            <div class="col" id="c3"></div>
+          </div>
+        </div>
+
+        <div class="card week">
+          <div class="p-h">
+            <h2>Bookings this week</h2>
+            <div><span class="lg"><i style="background:#6aa4f0"></i>Cuts and shaves</span><span class="lg"><i style="background:#ff7a5c"></i>Color and treatments</span></div>
+          </div>
+          <svg id="wk" width="652" height="250" style="display:block;margin:4px 18px 16px"></svg>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="card rev">
+          <div class="sub">Today's revenue</div>
+          <div class="v num">$2,486</div>
+          <div class="sub"><span class="up">+$312</span> vs last Saturday, $1,140 still booked</div>
+          <div class="split"><span style="width:52%;background:#ff7a5c"></span><span style="width:31%;background:#6aa4f0"></span><span style="width:11%;background:#e8c07a"></span><span style="width:6%;background:#5c636e"></span></div>
+          <div class="keys num">
+            <span><i style="background:#ff7a5c"></i>Color <b>$1,290</b></span>
+            <span><i style="background:#6aa4f0"></i>Cuts <b>$772</b></span>
+            <span><i style="background:#e8c07a"></i>Retail <b>$274</b></span>
+            <span><i style="background:#5c636e"></i>Tips <b>$150</b></span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="p-h"><h2>Up next</h2><a>See all 11</a></div>
+          <div class="up-item"><div class="tm num">2:45<span>pm</span></div><div><b>Marcus Hill</b><span class="who">Skin fade, Dante</span></div><span class="chip g">Checked in</span></div>
+          <div class="up-item"><div class="tm num">3:00<span>pm</span></div><div><b>Priya Nair</b><span class="who">Balayage, Rosa</span></div><span class="chip c">2h 30m</span></div>
+          <div class="up-item"><div class="tm num">3:15<span>pm</span></div><div><b>Jordan Ellis</b><span class="who">Beard trim, Tomás</span></div><span class="chip b">20m</span></div>
+          <div class="up-item"><div class="tm num">3:30<span>pm</span></div><div><b>Hannah Cho</b><span class="who">Silk press, Keisha</span></div><span class="chip c">1h 15m</span></div>
+          <div class="up-item"><div class="tm num">4:00<span>pm</span></div><div><b>Luis Ortega</b><span class="who">Cut + shave, Dante</span></div><span class="chip b">45m</span></div>
+        </div>
+
+        <div class="card">
+          <div class="p-h"><h2>No-shows</h2><a>This month</a></div>
+          <div class="ns-sum num">
+            <div><b>2</b><span>today</span></div>
+            <div><b>3.8%</b><span>this month</span></div>
+            <div><b>$110</b><span>fees charged</span></div>
+          </div>
+          <div class="ns-row"><span class="av">BK</span><div><b>Brandon Kim</b><span>11:00 am, Tomás</span></div><span class="act">Charge $25</span></div>
+          <div class="ns-row"><span class="av">AW</span><div><b>Alyssa Webb</b><span>1:30 pm, Keisha</span></div><span class="act">Rebook</span></div>
+        </div>
+
+        <div class="card">
+          <div class="p-h"><h2>Chairs booked today</h2></div>
+          <div class="chairs num">
+            <div class="chair"><span>Rosa</span><div class="bar" style="width:94%;background:#ff7a5c"></div><span class="pct">94%</span></div>
+            <div class="chair"><span>Dante</span><div class="bar" style="width:88%"></div><span class="pct">88%</span></div>
+            <div class="chair"><span>Keisha</span><div class="bar" style="width:71%;background:#e8c07a"></div><span class="pct">71%</span></div>
+            <div class="chair"><span>Tomás</span><div class="bar" style="width:76%;background:#8fd3b6"></div><span class="pct">76%</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+  (function () {
+    var H = 96, start = 9;
+    var cal = document.getElementById('cal'), times = document.getElementById('times');
+    for (var h = 9; h <= 19; h++) {
+      var y = (h - start) * H;
+      var lbl = (h > 12 ? h - 12 : h) + (h >= 12 ? ' pm' : ' am');
+      if (h < 19) times.innerHTML += '<span style="top:' + y + 'px">' + lbl + '</span>';
+      if (h > 9) cal.insertAdjacentHTML('beforeend', '<div class="hr" style="top:' + y + 'px"></div>');
+      if (h < 19) cal.insertAdjacentHTML('beforeend', '<div class="hr half" style="top:' + (y + H / 2) + 'px"></div>');
+    }
+    // [col, startHour, durationHours, kind, name, service, time, tag]
+    var A = [
+      [0, 9, 2.5, 'c', 'Erin Walsh', 'Full highlights + tone', '9:00 to 11:30'],
+      [0, 11.5, 0.5, 'x', 'Lunch', '', ''],
+      [0, 12, 2, 'c', 'Bianca Russo', 'Root touch-up + gloss', '12:00 to 2:00'],
+      [0, 15, 2.5, 'c', 'Priya Nair', 'Balayage', '3:00 to 5:30'],
+      [0, 17.5, 1, 'b', 'Megan Doyle', 'Trim + blowout', '5:30 to 6:30'],
+      [1, 9, 0.75, 'b', 'Caleb Ford', 'Skin fade', '9:00 to 9:45'],
+      [1, 9.75, 0.5, 'b', 'Andre Lewis', 'Lineup', '9:45 to 10:15'],
+      [1, 10.5, 0.75, 'b', 'Sam Patel', 'Cut + beard', '10:30 to 11:15'],
+      [1, 11.5, 0.75, 'b', 'Nate Brooks', 'Taper', '11:30 to 12:15'],
+      [1, 12.5, 0.5, 'x', 'Break', '', ''],
+      [1, 13, 0.75, 'b', 'Victor Hale', 'Hot towel shave', '1:00 to 1:45'],
+      [1, 13.75, 0.75, 'b', 'Eli Grant', 'Skin fade', '1:45 to 2:30'],
+      [1, 14.75, 0.75, 'b', 'Marcus Hill', 'Skin fade', '2:45 to 3:30', 'In'],
+      [1, 16, 0.75, 'b', 'Luis Ortega', 'Cut + shave', '4:00 to 4:45'],
+      [1, 17, 0.75, 'b', 'Owen Park', 'Kids cut', '5:00 to 5:45'],
+      [2, 9.5, 1.5, 'c', 'Tasha Green', 'Deep condition + style', '9:30 to 11:00'],
+      [2, 11.25, 1.25, 'b', 'Lena Morris', 'Bob cut + style', '11:15 to 12:30'],
+      [2, 13.5, 0.75, 'ns', 'Alyssa Webb', 'Trim', '1:30 to 2:15', 'No-show'],
+      [2, 15.5, 1.25, 'c', 'Hannah Cho', 'Silk press', '3:30 to 4:45'],
+      [2, 17, 1.5, 'c', 'Grace Adeyemi', 'Gloss + cut', '5:00 to 6:30'],
+      [3, 9.5, 0.75, 'b', 'Ryan Cole', 'Fade + design', '9:30 to 10:15'],
+      [3, 11, 0.5, 'ns', 'Brandon Kim', 'Beard trim', '11:00 to 11:30', 'No-show'],
+      [3, 11.75, 0.75, 'b', 'Theo Martin', 'Scissor cut', '11:45 to 12:30'],
+      [3, 13, 1, 'x', 'Lunch', '', ''],
+      [3, 14, 0.75, 'b', 'Isaac Reed', 'Taper + lineup', '2:00 to 2:45'],
+      [3, 15.25, 0.33, 'b', 'Jordan Ellis', 'Beard trim', '3:15'],
+      [3, 16, 1, 'c', 'Diego Vargas', 'Gray blending', '4:00 to 5:00'],
+      [3, 17.5, 0.75, 'b', 'Felix Wu', 'Skin fade', '5:30 to 6:15']
+    ];
+    A.forEach(function (a) {
+      var top = (a[1] - start) * H + 2, h = a[2] * H - 4;
+      var tag = a[7] ? '<span class="tag" style="background:' + (a[7] === 'In' ? '#1c3127;color:#5cc58f' : '#2b2f36;color:#a3a9b3') + '">' + a[7] + '</span>' : '';
+      var body = a[3] === 'x'
+        ? '<div class="s">' + a[4] + '</div>'
+        : '<b>' + a[4] + '</b>' + (h > 34 ? '<div class="s">' + a[5] + '</div>' : '') + (h > 62 ? '<div class="t">' + a[6] + '</div>' : '');
+      document.getElementById('c' + a[0]).insertAdjacentHTML('beforeend',
+        '<div class="appt ' + a[3] + '" style="top:' + top + 'px;height:' + h + 'px' + (h < 34 ? ';padding-top:4px' : '') + (a[7] ? ';padding-right:64px' : '') + '">' + tag + body + '</div>');
+    });
+    cal.insertAdjacentHTML('beforeend', '<div class="now" style="top:' + ((14 + 40 / 60 - start) * H) + 'px"></div>');
+
+    // week chart
+    var days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+    var cuts = [0, 22, 19, 24, 31, 38, 0], color = [0, 9, 11, 10, 14, 17, 0];
+    var W = 652, Hh = 250, L = 34, B = 26, T = 10, max = 60, bw = 54;
+    var y = function (v) { return T + (1 - v / max) * (Hh - T - B); };
+    var g = '';
+    [0, 20, 40, 60].forEach(function (v) {
+      g += '<line x1="' + L + '" x2="' + W + '" y1="' + y(v) + '" y2="' + y(v) + '" stroke="#262a30"/>';
+      g += '<text x="' + (L - 8) + '" y="' + (y(v) + 4) + '" text-anchor="end" font-size="11" fill="#6c737e">' + v + '</text>';
+    });
+    var step = (W - L) / 7;
+    days.forEach(function (d, i) {
+      var cx = L + step * i + step / 2, x = cx - bw / 2;
+      if (cuts[i] + color[i] === 0) {
+        g += '<rect x="' + x + '" y="' + (y(0) - 3) + '" width="' + bw + '" height="3" rx="1.5" fill="#2e333a"/>';
+        g += '<text x="' + cx + '" y="' + (y(0) - 12) + '" text-anchor="middle" font-size="11" fill="#6c737e">Closed</text>';
+      } else {
+        var y1 = y(cuts[i]), y2 = y(cuts[i] + color[i]);
+        g += '<rect x="' + x + '" y="' + y1 + '" width="' + bw + '" height="' + (y(0) - y1) + '" rx="4" fill="#6aa4f0"' + (i === 5 ? '' : ' fill-opacity=".85"') + '/>';
+        g += '<rect x="' + x + '" y="' + y2 + '" width="' + bw + '" height="' + (y1 - y2 - 2) + '" rx="4" fill="#ff7a5c"' + (i === 5 ? '' : ' fill-opacity=".85"') + '/>';
+        g += '<text x="' + cx + '" y="' + (y2 - 8) + '" text-anchor="middle" font-size="12" font-weight="600" fill="' + (i === 5 ? '#eceef1' : '#a3a9b3') + '">' + (cuts[i] + color[i]) + '</text>';
+      }
+      g += '<text x="' + cx + '" y="' + (Hh - 6) + '" text-anchor="middle" font-size="12" fill="' + (i === 5 ? '#eceef1' : '#6c737e') + '" font-weight="' + (i === 5 ? 700 : 400) + '">' + d + (i === 5 ? ', today' : '') + '</text>';
+    });
+    document.getElementById('wk').innerHTML = g;
+  })();
+</script>
+</body>
+</html>

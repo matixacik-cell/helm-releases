@@ -1,0 +1,132 @@
+{
+  "projects": [
+    {
+      "id": "p1",
+      "name": "rescue-animals",
+      "path": "/w/rescue-animals",
+      "color": "#5ba4f7",
+      "icon": {
+        "kind": "lucide",
+        "name": "gamepad-2",
+        "color": "#5ba4f7"
+      },
+      "collapsed": false
+    }
+  ],
+  "chats": {
+    "c1": {
+      "id": "c1",
+      "projectId": "p1",
+      "title": "Slow boss",
+      "brain": "claude",
+      "access": "full",
+      "timeline": [
+        {
+          "kind": "user",
+          "id": "user_my3710r01",
+          "text": "Make the boss slower",
+          "at": 1000,
+          "intent": "roblox",
+          "by": "claude"
+        },
+        {
+          "kind": "tools",
+          "id": "tools_5b646660-b147-4705-a424-567ac9e2799b",
+          "steps": [
+            {
+              "id": "t1",
+              "kind": "edit",
+              "title": "Edited Boss",
+              "status": "ok",
+              "startedAt": 1798215413006,
+              "tool": "mcp__helm-roblox__multi_edit",
+              "endedAt": 1798215413007
+            },
+            {
+              "id": "t2",
+              "kind": "other",
+              "title": "Took a screenshot",
+              "status": "ok",
+              "startedAt": 1798215413007,
+              "tool": "mcp__helm-roblox__screen_capture",
+              "endedAt": 1798215413007
+            }
+          ],
+          "startedAt": 1798215413006,
+          "endedAt": 1798215413007
+        },
+        {
+          "kind": "roblox-shot",
+          "id": "shot_9ffbd4f0-34d6-483a-b376-79d24f6bd4a6",
+          "path": "/u/Helm/roblox-shots/one.png",
+          "at": 2000
+        },
+        {
+          "kind": "roblox-console",
+          "id": "con_ed44ea70-5ea1-4f41-af09-466677efef5b",
+          "lines": [
+            {
+              "at": 2100,
+              "kind": "output",
+              "text": "Boss spawned"
+            },
+            {
+              "at": 2200,
+              "kind": "error",
+              "text": "ServerScriptService.Server.Boss:42: attempt to index nil"
+            }
+          ]
+        },
+        {
+          "kind": "text",
+          "id": "x1",
+          "text": "The boss is slower now.",
+          "done": true
+        },
+        {
+          "kind": "changes",
+          "id": "turn1",
+          "files": [
+            {
+              "path": "src/server/Boss.server.luau",
+              "name": "Boss.server.luau",
+              "adds": 1,
+              "dels": 1
+            }
+          ],
+          "saved": true,
+          "undone": {
+            "restored": [
+              "src/server/Boss.server.luau"
+            ],
+            "skipped": [],
+            "studio": true,
+            "note": "One part could not be put back in Studio."
+          }
+        }
+      ],
+      "running": false,
+      "needsYou": false,
+      "createdAt": 900,
+      "updatedAt": 1798215413007,
+      "pendingNote": "(Note from Tinihero: The user pressed Undo on your changes. These files are back to how they were before that turn: src/server/Boss.server.luau. Read them again before you edit them.)",
+      "queue": [
+        {
+          "id": "q1",
+          "text": "Now test it",
+          "intent": "roblox"
+        }
+      ],
+      "queuePaused": true
+    }
+  },
+  "draft": {
+    "brain": "claude",
+    "access": "full"
+  },
+  "activeProjectId": "p1",
+  "helpers": {},
+  "groups": [],
+  "pinnedCollapsed": false,
+  "recentOrder": []
+}

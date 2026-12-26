@@ -1,0 +1,29 @@
+@import "tailwindcss";
+@import "../theme.css";
+@import "../hover.css";
+@import "./shape.css";
+
+/*
+ * The Dynamic Island page (island.html). Transparent window; one black shape that
+ * hugs the top edge: the collapsed pill (wrapping the notch) grows into the card on
+ * hover. Flat black, no shadow or glow: it reads as part of the hardware.
+ */
+:root {
+  color-scheme: dark;
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  /* The shimmer blends its letters between the text and this background. */
+  --color-app: var(--color-island);
+}
+
+html,
+body,
+#island {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  background: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: default;
+}

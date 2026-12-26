@@ -1,0 +1,137 @@
+/*
+ * The Dynamic Island's shape and motion (shared by island.html and the island
+ * preview in Settings > Dynamic Island). No :root rules here: the app imports it too.
+ */
+
+/* Light-on-black text in every theme: the island's own tokens, scoped to it. */
+.island-scope {
+  --color-fg: var(--color-island-fg);
+  --color-fg2: var(--color-island-fg2);
+  --color-fg3: var(--color-island-fg3);
+  --color-fg4: var(--color-island-fg4);
+  --color-ink: var(--color-island-ink);
+  --color-app: var(--color-island);
+  color: var(--color-fg);
+}
+
+/* The Settings preview is a still picture of the pill. */
+.island-scope[data-preview] .step-ring,
+.island-scope[data-preview] .island-status-in,
+.island-scope[data-preview] .island-check-pop {
+  animation: none !important;
+}
+
+/*
+ * Smooth hover (no layout per frame, no window resize): the shape is always the card's
+ * size and the pill is a clip of it. Opening = flipping [data-expanded] on the root (no
+ * React render): one clip-path transition on a snappy spring-like curve, the shoulders
+ * slide with transform, the rows fade in once it has started; folding is quicker.
+ * Timings come from ISLAND_MOTION (src/shared/island.ts) as variables on the root.
+ */
+.island-shape {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--color-island);
+  overflow: hidden;
+  /* Its own compositor layer: the clip moves without repainting what is inside. */
+  will-change: clip-path, transform;
+  clip-path: var(--clip-pill);
+  transition: clip-path var(--island-fold-ms) var(--island-fold-curve);
+}
+[data-expanded='true'] .island-shape {
+  clip-path: var(--clip-card);
+  transition: clip-path var(--island-grow-ms) var(--island-grow-curve);
+}
+
+/* The concave fillets where the pill meets the top edge (like the notch's own). */
+.island-shoulder {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  color: var(--color-island);
+  will-change: transform;
+  transition: transform var(--island-fold-ms) var(--island-fold-curve);
+}
+.island-shoulder[data-side='left'] { transform: translateX(var(--shoulder-l-pill)); }
+.island-shoulder[data-side='right'] { transform: translateX(var(--shoulder-r-pill)); }
+[data-expanded='true'] .island-shoulder { transition: transform var(--island-grow-ms) var(--island-grow-curve); }
+[data-expanded='true'] .island-shoulder[data-side='left'] { transform: translateX(var(--shoulder-l-card)); }
+[data-expanded='true'] .island-shoulder[data-side='right'] { transform: translateX(var(--shoulder-r-card)); }
+
+/* The card's rows: gone in the first part of the fold, in one after another once it opens. */
+.island-row-in {
+  opacity: 0;
+  transform: translateY(-4px);
+  transition: opacity var(--island-fade-ms) ease-out, transform var(--island-fade-ms) ease-out;
+}
+[data-expanded='true'] .island-row-in {
+  opacity: 1;
+  transform: none;
+  transition: opacity 0.16s ease var(--d, var(--island-content-ms)), transform var(--island-grow-ms) var(--island-grow-curve) var(--d, var(--island-content-ms));
+}
+
+/*
+ * The pointer always shows over the island: an arrow on the pill and the card, a hand on
+ * what can be clicked.
+ */
+.island-scope,
+.island-scope * {
+  cursor: default;
+}
+.island-scope [data-island-head],
+.island-scope [data-island-row] > [role='button'],
+.island-scope button:not(:disabled) {
+  cursor: pointer;
+}
+
+/* A new status on the pill: a quick fade + settle (0.18 s). */
+@keyframes island-status-in {
+  from { opacity: 0; transform: translateY(2px) scale(0.96); }
+  to { opacity: 1; transform: none; }
+}
+.island-status-in { animation: island-status-in 0.18s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+
+/* The confirmation after Allow / Deny on the island: the line drops in, its check pops. */
+@keyframes island-confirm-in {
+  from { opacity: 0; transform: translateY(-3px); }
+  to { opacity: 1; transform: none; }
+}
+.island-confirm-in { animation: island-confirm-in 0.2s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@keyframes island-check-pop {
+  0% { opacity: 0; transform: scale(0.4); }
+  70% { opacity: 1; transform: scale(1.12); }
+  100% { opacity: 1; transform: none; }
+}
+.island-check-pop { animation: island-check-pop 0.24s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+
+[data-motion='reduce'] .island-shape,
+[data-motion='reduce'] .island-shoulder,
+[data-motion='reduce'] .island-row-in {
+  transition: none !important;
+}
+[data-motion='reduce'] .island-status-in,
+[data-motion='reduce'] .island-confirm-in,
+[data-motion='reduce'] .island-check-pop,
+[data-motion='reduce'] .step-ring {
+  animation: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .island-shape,
+  .island-shoulder,
+  .island-row-in {
+    transition: none !important;
+  }
+  .island-status-in,
+  .island-confirm-in,
+  .island-check-pop {
+    animation: none !important;
+  }
+}
+
+/* The Settings preview is a picture, not a control. */
+.island-scope[data-preview],
+.island-scope[data-preview] * {
+  cursor: default;
+}

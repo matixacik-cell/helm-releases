@@ -1,0 +1,18 @@
+# Test fixtures, fakes and committed build output: kept out of GitHub's language stats and folded in diffs.
+src/main/engines/*/__fixtures__/** linguist-vendored
+src/main/browser/e2e/fixtures/** linguist-vendored
+src/main/engines/pi/testing/fake-pi.ts linguist-vendored
+src/main/together-fake.ts linguist-vendored
+src/main/helpers/testing.ts linguist-vendored
+src/main/knowledge/testing.ts linguist-vendored
+scripts/lib/fake-* linguist-vendored
+scripts/lib/compress-fixture.mjs linguist-vendored
+scripts/computer/pointer-fixture* linguist-vendored
+
+# Made by a tool, not written by hand.
+build/computer/** linguist-generated
+build/dictation/** linguist-generated
+build/dictation-win/** linguist-generated
+build/mac/** linguist-generated
+package-lock.json linguist-generated
+native/helm-tools/Cargo.lock linguist-generated

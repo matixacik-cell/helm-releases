@@ -1,0 +1,17 @@
+{
+  "manifest_version": 3,
+  "name": "Tinihero for Chrome",
+  "version": "0.1.1",
+  "description": "Lets Tinihero use your Chrome with your own logins: open tabs, read pages, click and type. Connects only to Tinihero on this computer.",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA1h0E7FbOwb7Sen0SeKgTvgY2gqN+UCS0OZMHpX7OTRwrePwhDtI1cR5KFh4B/cDd0VGnkZUdrherLqIaE8JnjPvlUvb42/WMc4pJq5VyVKrQqyT0ID01MHI/2TqtAix5t81KFAU4nuwDg2wWraMnvpkQSBnq8sQ24JoOUZHZaJVM9Yz/GeBlaRolUbr3wA4WJGmGM0lQriWhWcEdRsvRaUNm+uKFwjoGYYjtcrsaw2057kcfRWlhrBaWRlC7PsQM8dd1tRdFbWWE75Bqlio50KhJ2XtFzK/pIgHTp4DUAHvf443UBLzCYkAVLSVWdDl/dKPXcjlXQaNZxawyu2eewwIDAQAB",
+  "minimum_chrome_version": "120",
+  "background": { "service_worker": "background.js", "type": "module" },
+  "permissions": ["tabs", "tabGroups", "scripting", "storage", "alarms", "webNavigation"],
+  "host_permissions": ["<all_urls>"],
+  "action": {
+    "default_title": "Tinihero for Chrome",
+    "default_popup": "popup.html",
+    "default_icon": { "16": "icon-16.png", "48": "icon-48.png", "128": "icon-128.png" }
+  },
+  "icons": { "16": "icon-16.png", "48": "icon-48.png", "128": "icon-128.png" }
+}

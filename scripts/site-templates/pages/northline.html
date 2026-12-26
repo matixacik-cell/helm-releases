@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Northline | Estimates and invoices for contractors</title>
+<style>
+  :root {
+    --paper: #f6f5f1;
+    --paper-2: #eeece6;
+    --card: #fdfcfa;
+    --ink: #16171b;
+    --ink-2: #4a4c55;
+    --ink-3: #7b7d86;
+    --line: #dcd9d1;
+    --cobalt: #2448d8;
+    --cobalt-ink: #1a36a8;
+    --cobalt-tint: #e3e8fb;
+    --sans: -apple-system, "SF Pro Display", "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
+    --mono: ui-monospace, "SF Mono", Menlo, monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--paper); color: var(--ink); font-family: var(--sans); -webkit-font-smoothing: antialiased; font-size: 16px; line-height: 1.5; }
+  a { color: inherit; text-decoration: none; }
+  .wrap { max-width: 1160px; margin: 0 auto; padding: 0 32px; }
+
+  /* nav */
+  nav { height: 72px; display: flex; align-items: center; justify-content: space-between; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 19px; letter-spacing: -0.02em; }
+  .brand-mark { width: 28px; height: 28px; border-radius: 7px; background: var(--ink); display: grid; place-items: center; }
+  .nav-links { display: flex; gap: 32px; font-size: 15px; color: var(--ink-2); }
+  .nav-right { display: flex; align-items: center; gap: 20px; font-size: 15px; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; height: 44px; padding: 0 20px; border-radius: 8px; font-weight: 600; font-size: 15px; white-space: nowrap; border: 1px solid transparent; }
+  .btn-sm { height: 38px; padding: 0 16px; font-size: 14px; }
+  .btn-primary { background: var(--cobalt); color: #fbfbfd; box-shadow: 0 2px 0 var(--cobalt-ink); }
+  .btn-ghost { background: var(--card); border-color: var(--line); color: var(--ink); box-shadow: 0 2px 0 var(--line); }
+
+  /* hero */
+  .hero { display: grid; grid-template-columns: 1.02fr 1fr; gap: 56px; align-items: center; padding: 36px 0 48px; }
+  .pill { display: inline-flex; gap: 8px; align-items: center; font-size: 13px; font-weight: 600; color: var(--cobalt-ink); background: var(--cobalt-tint); border-radius: 999px; padding: 6px 12px; margin-bottom: 24px; }
+  h1 { font-size: 60px; line-height: 1.02; letter-spacing: -0.035em; font-weight: 700; }
+  h1 em { font-style: normal; color: var(--cobalt); }
+  .lede { font-size: 19px; color: var(--ink-2); margin-top: 22px; max-width: 30em; line-height: 1.5; }
+  .hero-ctas { display: flex; gap: 12px; margin-top: 32px; }
+
+  /* invoice mock */
+  .stage { position: relative; height: 560px; }
+  .stage-bg { position: absolute; inset: 24px 0 0 48px; background: var(--paper-2); border-radius: 18px; border: 1px solid var(--line); }
+  .stage-bg::before { content: ""; position: absolute; inset: 0; border-radius: 18px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18'%3E%3Ccircle cx='9' cy='9' r='1' fill='%23cfccc3'/%3E%3C/svg%3E"); }
+  .invoice { position: absolute; left: 0; top: 0; width: 392px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; box-shadow: 6px 6px 0 var(--ink); padding: 26px 26px 22px; }
+  .inv-top { display: flex; justify-content: space-between; align-items: flex-start; }
+  .inv-co { font-weight: 700; font-size: 15px; letter-spacing: -0.01em; }
+  .inv-co small { display: block; font-weight: 400; color: var(--ink-3); font-size: 12px; margin-top: 2px; }
+  .inv-tag { font-family: var(--mono); font-size: 11px; color: var(--ink-2); border: 1px solid var(--line); border-radius: 6px; padding: 4px 8px; }
+  .inv-to { margin-top: 20px; font-size: 13px; color: var(--ink-3); }
+  .inv-to b { display: block; color: var(--ink); font-size: 15px; font-weight: 600; margin-top: 2px; }
+  .inv-rows { margin-top: 18px; border-top: 1px solid var(--line); }
+  .inv-row { display: grid; grid-template-columns: 1fr auto; gap: 12px; padding: 11px 0; font-size: 14px; }
+  .inv-row + .inv-row { border-top: 1px dashed var(--line); }
+  .inv-row span:last-child { font-family: var(--mono); font-size: 13px; }
+  .inv-row small { display: block; color: var(--ink-3); font-size: 12px; }
+  .inv-total { display: flex; justify-content: space-between; align-items: baseline; border-top: 1px solid var(--ink); padding-top: 14px; margin-top: 4px; }
+  .inv-total b { font-size: 28px; letter-spacing: -0.03em; }
+  .inv-pay { margin-top: 18px; display: flex; gap: 12px; align-items: center; font-size: 13px; color: var(--ink-3); }
+  .inv-pay .card-pay { width: 170px; height: 42px; border-radius: 8px; display: grid; place-items: center; font-size: 14px; font-weight: 600; }
+  .inv-pay .card-pay { background: var(--cobalt); color: #fbfbfd; }
+  .inv-pay .ach { border: 1px solid var(--line); color: var(--ink-2); }
+  .paid { position: absolute; right: 0; top: 432px; width: 236px; background: var(--ink); color: #f1f0ec; border-radius: 14px; padding: 18px 20px; box-shadow: 5px 5px 0 var(--cobalt); }
+  .paid-head { display: flex; align-items: center; gap: 10px; font-size: 13px; color: #b7b8bf; }
+  .check { width: 22px; height: 22px; border-radius: 50%; background: var(--cobalt); display: grid; place-items: center; }
+  .paid b { display: block; font-size: 30px; letter-spacing: -0.03em; margin-top: 8px; }
+  .inv-sig { margin-top: 14px; padding-top: 12px; border-top: 1px dashed var(--line); display: flex; align-items: center; gap: 12px; font-size: 12px; color: var(--ink-3); }
+  .paid p { font-size: 13px; color: #b7b8bf; margin-top: 2px; }
+
+  /* trades strip */
+  .trades { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 28px 0; }
+  .trades .wrap { display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+  .trades p { font-size: 14px; color: var(--ink-3); white-space: nowrap; }
+  .logo { display: flex; align-items: center; gap: 9px; color: var(--ink-2); font-weight: 700; font-size: 15px; letter-spacing: -0.01em; white-space: nowrap; }
+
+  /* features */
+  section.block { padding: 56px 0 0; }
+  h2 { font-size: 38px; letter-spacing: -0.03em; line-height: 1.08; font-weight: 700; max-width: 22em; }
+  .sub { color: var(--ink-2); font-size: 18px; margin-top: 14px; max-width: 36em; }
+  .feat { display: grid; grid-template-columns: 1.35fr 1fr; grid-template-rows: auto auto; gap: 16px; margin-top: 32px; }
+  .f { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 28px; }
+  .f h3 { font-size: 21px; letter-spacing: -0.02em; font-weight: 700; }
+  .f p { color: var(--ink-2); font-size: 15px; margin-top: 8px; max-width: 32em; }
+  .f-big { grid-row: span 2; background: var(--cobalt); color: #f4f6ff; border-color: var(--cobalt); display: flex; flex-direction: column; }
+  .f-big p { color: #d3dbfb; }
+  .f-big .lines { margin-top: 24px; background: #1c3cc0; border-radius: 10px; padding: 18px; font-size: 14px; }
+  .f-big .ln { display: flex; justify-content: space-between; padding: 8px 0; color: #e7ecff; }
+  .f-big .ln + .ln { border-top: 1px solid #3557dc; }
+  .f-big .ln span:last-child { font-family: var(--mono); }
+  .f-dark { background: var(--ink); color: #f1f0ec; border-color: var(--ink); }
+  .f-dark p { color: #b7b8bf; }
+  .chip-row { display: flex; gap: 8px; margin-top: 18px; flex-wrap: wrap; }
+  .chip { font-size: 13px; padding: 6px 10px; border-radius: 6px; border: 1px solid var(--line); color: var(--ink-2); background: var(--paper); }
+  .f-dark .chip { border-color: #34363d; background: #202127; color: #d6d6db; }
+
+  /* pricing */
+  .tiers { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 32px; align-items: start; }
+  .tier { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 24px 26px; }
+  .tier.pop { border: 2px solid var(--ink); box-shadow: 6px 6px 0 var(--ink); }
+  .tier-name { display: flex; justify-content: space-between; align-items: center; font-weight: 700; font-size: 17px; }
+  .tier-name span { font-size: 12px; font-weight: 600; background: var(--cobalt-tint); color: var(--cobalt-ink); padding: 4px 9px; border-radius: 999px; }
+  .price { font-size: 46px; font-weight: 700; letter-spacing: -0.04em; margin-top: 14px; }
+  .price small { font-size: 15px; font-weight: 500; color: var(--ink-3); letter-spacing: 0; }
+  .tier p.who { color: var(--ink-2); font-size: 14px; margin-top: 4px; min-height: 42px; }
+  .tier ul { list-style: none; margin: 16px 0 20px; border-top: 1px solid var(--line); padding-top: 16px; display: grid; gap: 10px; font-size: 14px; }
+  .tier li { display: flex; gap: 10px; align-items: flex-start; }
+  .tier li svg { flex: none; margin-top: 4px; }
+  .tier .btn { width: 100%; }
+  .fee-note { margin-top: 18px; font-size: 14px; color: var(--ink-3); }
+
+  /* faq */
+  .faq { display: grid; grid-template-columns: 1fr 1fr; gap: 0 48px; margin-top: 24px; }
+  .q { border-top: 1px solid var(--line); padding: 20px 0 22px; }
+  .q h4 { font-size: 17px; font-weight: 600; letter-spacing: -0.01em; }
+  .q p { color: var(--ink-2); font-size: 15px; margin-top: 6px; }
+
+  footer { margin-top: 64px; background: var(--ink); color: #c9c9cf; padding: 36px 0 32px; }
+  footer .wrap { display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr; gap: 32px; font-size: 14px; }
+  footer .brand { color: #f4f3ef; }
+  footer h5 { color: #f4f3ef; font-size: 13px; font-weight: 600; margin-bottom: 10px; }
+  footer li { list-style: none; margin-top: 6px; }
+  footer .fine { margin-top: 14px; color: #8b8c94; max-width: 24em; }
+  @media (max-width: 900px) {
+    .hero, .feat, .tiers, .faq, footer .wrap { grid-template-columns: 1fr; }
+    .nav-links, .trades .logo:nth-child(n+4) { display: none; }
+    .stage { height: 600px; }
+  }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <nav>
+      <a class="brand" href="#">
+        <span class="brand-mark"><svg width="16" height="16" viewBox="0 0 16 16"><path d="M3 13V3l10 10V3" stroke="#f6f5f1" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        Northline
+      </a>
+      <div class="nav-links">
+        <a href="#how">How it works</a>
+        <a href="#pricing">Pricing</a>
+        <a href="#faq">Questions</a>
+      </div>
+      <div class="nav-right">
+        <a href="#">Log in</a>
+        <a class="btn btn-primary btn-sm" href="#">Start free</a>
+      </div>
+    </nav>
+
+    <header class="hero">
+      <div>
+        <span class="pill">Built for crews of 1 to 25</span>
+        <h1>Send the estimate before you leave the <em>driveway.</em></h1>
+        <p class="lede">Price the job on your phone, get it signed on the spot, and get paid by card the day you finish.</p>
+        <div class="hero-ctas">
+          <a class="btn btn-primary" href="#">Start free</a>
+          <a class="btn btn-ghost" href="#how">How it works</a>
+        </div>
+      </div>
+
+      <div class="stage" aria-label="Northline invoice preview">
+        <div class="stage-bg"></div>
+        <div class="invoice">
+          <div class="inv-top">
+            <div class="inv-co">Calder Electric<small>Lic. #EC-40418 · Asheville, NC</small></div>
+            <span class="inv-tag">INV-2291</span>
+          </div>
+          <div class="inv-to">Billed to<b>Dana Whitlock, 14 Laurel Ridge Rd</b></div>
+          <div class="inv-rows">
+            <div class="inv-row"><span>Panel upgrade, 100A to 200A<small>Materials and permit</small></span><span>$2,140.00</span></div>
+            <div class="inv-row"><span>Labor<small>2 electricians, 7.5 hrs</small></span><span>$1,125.00</span></div>
+            <div class="inv-row"><span>EV charger circuit, 50A<small>Garage, NEMA 14-50</small></span><span>$385.00</span></div>
+          </div>
+          <div class="inv-total"><span>Due on completion</span><b>$3,650.00</b></div>
+          <div class="inv-pay"><div class="card-pay">Pay by card</div><span>or ACH</span></div>
+          <div class="inv-sig"><svg width="120" height="26" viewBox="0 0 150 34"><path d="M4 24c10-14 18-18 20-12s-6 14 2 12 14-18 20-16-4 16 4 14 10-10 16-10 2 10 10 8 12-8 20-8 8 6 18 4 14-6 30-6" stroke="#16171b" stroke-width="2" fill="none" stroke-linecap="round"/></svg><span>Signed 4:12 pm</span></div>
+        </div>
+        <div class="paid">
+          <div class="paid-head"><span class="check"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M2.5 6.2l2.3 2.3 4.7-5" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Payment received</div>
+          <b>$3,650.00</b>
+          <p>Visa ending 4471</p>
+        </div>
+      </div>
+    </header>
+  </div>
+
+  <div class="trades">
+    <div class="wrap">
+      <p>Running jobs for</p>
+      <span class="logo"><svg width="22" height="22" viewBox="0 0 22 22"><path d="M2 14l9-8 9 8" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linejoin="round"/><path d="M5 18h12" stroke="currentColor" stroke-width="2.4"/></svg>Ridgeback Roofing</span>
+      <span class="logo"><svg width="22" height="22" viewBox="0 0 22 22"><path d="M12 2L5 13h6l-1 7 7-11h-6z" fill="currentColor"/></svg>Calder Electric</span>
+      <span class="logo"><svg width="22" height="22" viewBox="0 0 22 22"><path d="M7 3l-5 9h4l-3 6h8l-3-6h4zM16 6l-4 7h3l-2 5h7l-2-5h3z" fill="currentColor"/></svg>Two Pines Landscape</span>
+      <span class="logo"><svg width="22" height="22" viewBox="0 0 22 22"><rect x="3" y="3" width="16" height="7" rx="1.5" fill="currentColor"/><path d="M11 10v4M9 14h4v6H9z" stroke="currentColor" stroke-width="2" fill="none"/></svg>Hollis &amp; Sons Painting</span>
+      <span class="logo"><svg width="22" height="22" viewBox="0 0 22 22"><rect x="2" y="2" width="8" height="8" fill="currentColor"/><rect x="12" y="12" width="8" height="8" fill="currentColor"/><rect x="12.75" y="2.75" width="6.5" height="6.5" stroke="currentColor" stroke-width="1.5" fill="none"/><rect x="2.75" y="12.75" width="6.5" height="6.5" stroke="currentColor" stroke-width="1.5" fill="none"/></svg>Mesa Tile Co.</span>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <section class="block" id="how">
+      <h2>Less time in the office. More signed jobs.</h2>
+      <div class="feat">
+        <div class="f f-big">
+          <h3>Estimates from your price book</h3>
+          <p>Save your materials and labor rates once. Tap them into a quote in the truck, add photos, and text it to the homeowner before the next stop.</p>
+          <div class="lines">
+            <div class="ln"><span>Shingle tear-off, per square</span><span>$95</span></div>
+            <div class="ln"><span>Ridge vent, per ft</span><span>$12</span></div>
+            <div class="ln"><span>Drip edge install, per ft</span><span>$4.50</span></div>
+            <div class="ln"><span>Dumpster, 20 yd</span><span>$480</span></div>
+          </div>
+        </div>
+        <div class="f">
+          <h3>Signed on the spot</h3>
+          <p>Customers approve with a finger on your phone or from the text link. The estimate turns into a job, then an invoice, with no retyping.</p>
+          <div class="chip-row"><span class="chip">Deposits</span><span class="chip">Change orders</span><span class="chip">Photo notes</span></div>
+        </div>
+        <div class="f f-dark">
+          <h3>Paid by card, out in two days</h3>
+          <p>Tap to pay in person or send a link. Money lands in your bank in two business days, and QuickBooks gets the record automatically.</p>
+          <div class="chip-row"><span class="chip">Tap to pay</span><span class="chip">ACH</span><span class="chip">QuickBooks sync</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="block" id="pricing">
+      <h2>Simple monthly pricing.</h2>
+      <div class="tiers">
+        <div class="tier">
+          <div class="tier-name">Solo</div>
+          <div class="price">$19<small> / month</small></div>
+          <p class="who">For the owner who still does the work and the books.</p>
+          <ul>
+            <li><svg width="12" height="12" viewBox="0 0 12 12"><path d="M2 6.3l2.5 2.5L10 3" stroke="#2448d8" stroke-width="2" fill="none"/></svg>Unlimited estimates and invoices</li>
+            <li><svg width="12" height="12" viewBox="0 0 12 12"><path d="M2 6.3l2.5 2.5L10 3" stroke="#2448d8" stroke-width="2" fill="none"/></svg>Card and bank payments</li>
+            <li><svg width="12" height="12" viewBox="0 0 12 12"><path d="M2 6.3l2.5 2.5L10 3" stroke="#2448d8" stroke-width="2" fill="none"/></svg>1 user</li>
+          </ul>
+          <a class="btn btn-ghost" href="#">Start free</a>
+        </div>
+        <div class="tier pop">
+          <div class="tier-name">Crew <span>Most picked</span></div>
+          <div class="price">$49<small> / month</small></div>
+          <p class="who">For a small crew with jobs running at the same time.</p>
+          <ul>
+            <li><svg width="12" height="12" viewBox="0 0 12 12"><path d="M2 6.3l2.5 2.5L10 3" stroke="#2448d8" stroke-width="2" fill="none"/></svg>Everything in Solo</li>
+            <li><svg width="12" height="12" viewBox="0 0 12 12"><path d="M2 6.3l2.5 2.5L10 3" stroke="#2448d8" stroke-width="2" fill="none"/></svg>Up to 8 users, job assignments</li>
+            <li><svg width="12" height="12" viewBox="0 0 12 12"><path d="M2 6.3l2.5 2.5L10 3" stroke="#2448d8" stroke-width="2" fill="none"/></svg>QuickBooks sync, deposits</li>
+          </ul>
+          <a class="btn btn-primary" href="#">Start free</a>
+        </div>
+        <div class="tier">
+          <div class="tier-name">Company</div>
+          <div class="price">$99<small> / month</small></div>
+          <p class="who">For shops with an office manager and several trucks.</p>
+          <ul>
+            <li><svg width="12" height="12" viewBox="0 0 12 12"><path d="M2 6.3l2.5 2.5L10 3" stroke="#2448d8" stroke-width="2" fill="none"/></svg>Everything in Crew</li>
+            <li><svg width="12" height="12" viewBox="0 0 12 12"><path d="M2 6.3l2.5 2.5L10 3" stroke="#2448d8" stroke-width="2" fill="none"/></svg>Up to 25 users, roles</li>
+            <li><svg width="12" height="12" viewBox="0 0 12 12"><path d="M2 6.3l2.5 2.5L10 3" stroke="#2448d8" stroke-width="2" fill="none"/></svg>Financing offers for customers</li>
+          </ul>
+          <a class="btn btn-ghost" href="#">Start free</a>
+        </div>
+      </div>
+      <p class="fee-note">Card payments are 2.9% + 30¢. Bank transfers are 1%, capped at $10. 30 days free on every plan.</p>
+    </section>
+
+    <section class="block" id="faq">
+      <h2>Questions from the field.</h2>
+      <div class="faq">
+        <div class="q"><h4>Does it work without cell signal?</h4><p>Yes. Build and save estimates offline. They send the moment your phone finds a signal.</p></div>
+        <div class="q"><h4>Can I bring my price list over?</h4><p>Upload a spreadsheet and we map it to your price book. Most people are set up in under an hour.</p></div>
+        <div class="q"><h4>When does card money reach my bank?</h4><p>Two business days after the payment. Next-day deposits are available on the Crew plan and up.</p></div>
+        <div class="q"><h4>Do my customers need an account?</h4><p>No. They open a text or email link, sign, and pay. Nothing to download.</p></div>
+      </div>
+    </section>
+  </div>
+
+  <footer>
+    <div class="wrap">
+      <div>
+        <span class="brand"><span class="brand-mark" style="background:#2448d8"><svg width="16" height="16" viewBox="0 0 16 16"><path d="M3 13V3l10 10V3" stroke="#f6f5f1" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Northline</span>
+        <p class="fine">Estimates, invoices and payments for small contracting crews. Made in Minneapolis.</p>
+      </div>
+      <div><h5>Product</h5><ul><li>Estimates</li><li>Invoices</li><li>Payments</li><li>Pricing</li></ul></div>
+      <div><h5>Trades</h5><ul><li>Roofing</li><li>Electrical</li><li>Landscaping</li><li>Painting</li></ul></div>
+      <div><h5>Company</h5><ul><li>Support</li><li>(612) 555-0148</li><li>Privacy</li><li>Terms</li></ul></div>
+    </div>
+  </footer>
+</body>
+</html>

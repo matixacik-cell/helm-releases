@@ -1,0 +1,107 @@
+/* How everything in the app answers the pointer. Loaded by the app's windows (styles.css) and the Dynamic Island. */
+:root {
+  --nav-hover-strength: 9%;
+  /* The one hover of the app, measured on the sidebar's chat row. Nothing else may carry a copy of these values
+     (src/main/hover-fade.test.ts): the fill fades in and out where it is, at its full size
+    ; words change colour faster. */
+  --hover-fade: 320ms cubic-bezier(.25, .1, .25, 1);
+  --hover-ink-fade: 150ms cubic-bezier(.4, 0, .2, 1);
+  --hover-fill: color-mix(in srgb, var(--color-ink) var(--nav-hover-strength), transparent);
+}
+
+/* Room for the shared hover fill (.sidebar-hover-row, below) in every button. In the base layer, so a button that
+   places itself (absolute, sticky) still does. */
+@layer base {
+  :where(button:not(.sidebar-hover-row:not(.sidebar-hover-hold) > button)) {
+    position: relative;
+    isolation: isolate;
+    transition: color var(--hover-ink-fade);
+    &:where(:hover, [aria-current]:not([aria-current='false']), [aria-selected='true'], [aria-pressed='true'], [role='radio'][aria-checked='true'], .is-on) { transition: color var(--hover-ink-fade), background-color var(--hover-fade); }
+  }
+}
+
+/*
+ * The shared hover. Every button has it without asking; a row, card or link that is not a button gets it from the class
+ * .sidebar-hover-row. A part that needs something else says so with .own-hover (or a filled button's own hover:bg-*)
+ * and is listed with its reason in src/shared/hover-exceptions.ts. What a part may set:
+ *   .sidebar-hover-hold   a row or card with buttons of its own: they react too
+ *   --hover-inset         the fill reaches past words that have no padding of their own
+ *   --hover-layer         1 = over the contents (a picture), instead of behind them
+ *   --sidebar-hover-color a filled button's own ink, or transparent for a row that cannot be used now
+ */
+.sidebar-hover-row { position: relative; isolation: isolate; transition: color var(--hover-ink-fade); }
+.sidebar-hover-row:where(:hover, .is-current, .is-active, .is-selected, .is-on, [aria-current]:not([aria-current='false']), [aria-pressed='true'], [aria-selected='true']) { transition: color var(--hover-ink-fade), background-color var(--hover-fade); }
+:where(.sidebar-hover-row, button:not(:where(
+  :disabled, [aria-disabled='true'], [role='switch'], .own-hover, [class*='underline'], [class*='hover:bg-'], .sidebar-hover-row:not(.sidebar-hover-hold) > button, .sidebar-hover-group
+))) {
+  &::before {
+    content: '';
+    position: absolute;
+    inset: var(--hover-inset, 0);
+    z-index: var(--hover-layer, -1);
+    border-radius: inherit;
+    corner-shape: inherit;
+    pointer-events: none;
+    background: var(--sidebar-hover-color, var(--hover-fill));
+    opacity: 0;
+    transition: opacity var(--hover-fade);
+  }
+  @media (hover: hover) {
+    &:hover::before { opacity: 1; }
+  }
+}
+@media (hover: hover) {
+  :where(.sidebar-hover-group:hover) > .sidebar-hover-row::before {
+    opacity: 1;
+  }
+}
+/*
+ * A click, the same everywhere (src/main/click-through.test.ts):
+ *   pressed  nothing of its own: the hover fill simply stays, however long the button is held.
+ *   open     what has its menu or panel open (aria-haspopup + aria-expanded, .is-menu, .is-open) keeps the hover fill until
+ *            that closes, wherever the pointer is.
+ *   here     the chosen one (aria-current, aria-selected, .is-selected, .is-active, .is-on) has a background of its own. It
+ *            comes in while the hover fill goes, in the hover's time, so the row never passes through an empty frame.
+ *            The one the user left goes out in the same frame as the page changes: only a chosen or hovered part has that
+ * time.
+ */
+button:is([aria-haspopup][aria-expanded='true'], .is-open)::before,
+.sidebar-hover-row:is(.is-menu, .is-open, [aria-haspopup][aria-expanded='true'])::before { opacity: 1; }
+button:is([aria-current]:not([aria-current='false']), [aria-selected='true'], [aria-pressed='true'], [role='radio'][aria-checked='true'], .is-on)::before,
+.sidebar-hover-row:is(
+  [data-sidebar-hover-static], .is-current, .is-active, .is-selected, .is-on, [aria-current='page']:not([data-dock-item]), [aria-pressed='true'],
+  [aria-selected='true']:not([data-palette-row])
+)::before { opacity: 0; }
+/* The row the keyboard is on (a menu, the folder list) wears the same fill, at once. */
+.sidebar-hover-row:is([data-active], .sidebar-hover-focus:focus-visible)::before { opacity: 1; }
+.sidebar-hover-row:is([data-active], .sidebar-hover-focus:focus-visible):not(:hover)::before { transition: none; }
+.sidebar-hover-row.sidebar-hover-row:is([aria-disabled='true'], :disabled)::before { opacity: 0; transition: none; }
+.sidebar-hover-row:not(.sidebar-hover-hold) > button,
+.sidebar-hover-affordance,
+.sidebar-hover-affordance button { transition: none; }
+.sidebar-hover-actions { opacity: 0; pointer-events: none; }
+/* The keyboard's focus shows them, the one a click leaves behind does not. */
+.sidebar-hover-row:is(:hover, :has(:focus-visible), [data-sidebar-menu-open]) > .sidebar-hover-actions {
+  opacity: 1;
+  pointer-events: auto;
+}
+/* Less motion: every state is there at once. No property, not a very short time: that one starts a frame late, and the
+   row would be empty for that frame. */
+[data-motion='reduce'] :where(button, .sidebar-hover-row) { transition-property: none; }
+[data-motion='reduce'] :where(button, .sidebar-hover-row)::before { transition: none; }
+@media (prefers-reduced-motion: reduce) {
+  :where(button), .sidebar-hover-row { transition-property: none; }
+  :where(button, .sidebar-hover-row)::before { transition: none; }
+}
+
+/* Hover-only affordances appear and disappear with the pointer. */
+:where([class*="group-hover"][class*=":opacity-"][class*="transition-opacity"]):not(:where([data-terminal-panel] *)) {
+  transition-property: none;
+}
+
+/* What keeps a hover colour of its own (src/shared/hover-exceptions.ts) keeps the shared time and curve. Last in the file, so
+   no component transition is left over. */
+:is([class*="hover:bg-"], [class*="hover/"][class*=":bg-"], .own-hover):not(:where([role='switch'], [data-live-orb])) {
+  transition: background-color var(--hover-fade), color var(--hover-ink-fade), border-color var(--hover-fade), filter var(--hover-fade), opacity var(--hover-fade);
+  &:is([class*="active:"]:active, :disabled, :focus-visible, [aria-disabled='true']) { transition: none; }
+}

@@ -1,0 +1,108 @@
+/*
+ * Pages in Helm's workspace look (features/PageFrame.tsx). Some keep the task list beside them, so the
+ * panel can be narrow in a wide window: every rule here asks for the panel's width, never the window's.
+ */
+:root[data-workspace-look] [data-feature-page]:not([data-feature-page='skills']) { container: page / inline-size; }
+
+.ws-page-bar { display: flex; height: 40px; flex: none; align-items: center; justify-content: flex-end; padding: 0 13px; }
+.ws-page-actions { display: flex; align-items: center; gap: 8px; }
+:root[data-workspace-look] .ws-page-actions > button { height: 28px; min-height: 0; padding: 0 12px; border-radius: 8px; corner-shape: squircle; font-size: 13px; box-shadow: none; }
+:root[data-workspace-look] .ws-page-actions > button[data-page-icon] { width: 28px; padding: 0; color: var(--color-fg2); }
+
+/* The column: the panel's width with 20 pt at each side, up to the design's 860. */
+:root[data-workspace-look] [data-feature-page]:not([data-feature-page='skills']) [data-area-column] {
+  display: flex;
+  box-sizing: border-box;
+  max-width: 860px;
+  min-height: 100%;
+  flex-direction: column;
+  padding: 32px 20px;
+}
+:root[data-workspace-look] [data-feature-page]:is([data-feature-page='together'], [data-feature-page='knowledge']) [data-area-column] { max-width: 1040px; }
+
+.ws-page-title { margin-bottom: 24px; }
+:root[data-workspace-look] [data-area-column] .ws-page-title h1 {
+  overflow: hidden;
+  font-family: inherit;
+  font-size: 20px;
+  font-weight: var(--font-weight-semibold, 600);
+  line-height: 28px;
+  letter-spacing: 0;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+:root[data-workspace-look] [data-area-column] .ws-page-title p { max-width: 68ch; margin-top: 6px; color: var(--color-fg3); font-size: 12px; line-height: 20px; }
+
+.ws-page-tabs { position: sticky; top: 0; z-index: 5; display: flex; min-height: 32px; flex: none; flex-wrap: wrap; align-items: center; gap: 0 20px; margin: 0 -19px 16px; padding: 12px 19px; background: color-mix(in srgb, var(--color-app) 95%, transparent); }
+/* Section names stand on the same left edge as the title. */
+:root[data-workspace-look] [data-feature-page]:not([data-feature-page='skills']) [data-area-column] section > :is(h2, p, div:has(> h2)) { padding-inline: 0; }
+.ws-page-tabs button { color: var(--color-fg4); font-size: 16px; font-weight: var(--font-weight-medium, 500); line-height: 24px; --hover-inset: -2px -8px; border-radius: 8px; }
+.ws-page-tabs button:hover { color: var(--color-fg3); }
+.ws-page-tabs button[aria-selected='true'] { color: var(--color-fg); }
+
+.ws-page-tools { display: flex; min-height: 28px; flex: none; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+.ws-page-filter { display: inline-flex; gap: 2px; padding: 2px; border-radius: 12px; corner-shape: squircle; background: color-mix(in srgb, var(--color-ink) 6%, transparent); }
+.ws-page-filter button { padding: 4px 8px; border-radius: 8px; corner-shape: squircle; color: var(--color-fg3); font-size: 13px; font-weight: var(--font-weight-medium, 500); line-height: 16px; white-space: nowrap; }
+.ws-page-filter button:hover { color: var(--color-fg2); }
+.ws-page-filter button[aria-pressed='true'] { color: var(--color-fg); background: var(--color-app); }
+.ws-page-sort { display: inline-flex; height: 28px; align-items: center; gap: 8px; padding: 0 10px 0 12px; border: 1px solid var(--color-line2); border-radius: 8px; corner-shape: squircle; color: var(--color-fg); font-size: 13px; line-height: 16px; white-space: nowrap; }
+.ws-page-sort svg { width: 14px; height: 14px; color: var(--color-fg3); }
+
+/* A search field and its neighbours, side by side from the left. */
+.ws-page-tools-packed { justify-content: flex-start; gap: 8px; }
+.ws-page-tools-packed > label { min-width: 0; flex: 1 1 160px; }
+:root[data-workspace-look] [data-run-history] > div:first-child { padding-inline: 0; }
+.ws-page-search { display: flex; width: 220px; max-width: 100%; height: 28px; align-items: center; gap: 8px; padding: 0 10px; border: 1px solid var(--color-line2); border-radius: 8px; corner-shape: squircle; color: var(--color-fg3); background: var(--color-field); }
+.ws-page-search:focus-within { border-color: var(--color-focus); }
+.ws-page-search svg { flex: none; }
+.ws-page-search input { flex: 1; min-width: 0; background: transparent; color: var(--color-fg); font-size: 13px; outline: none; }
+
+/* Two columns of cards once the panel has room for them. */
+.ws-page-cards { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+@container page (min-width: 640px) { .ws-page-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.ws-page-card { display: flex; min-height: 140px; min-width: 0; flex-direction: column; padding: 20px 20px 14px; border: 1px solid var(--color-line2); border-radius: 12px; corner-shape: squircle; background: var(--color-app); }
+.ws-page-card-top { display: flex; height: 28px; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.ws-page-card-main { display: block; width: 100%; text-align: left; }
+:root[data-workspace-look] .ws-page-card h3 { overflow: hidden; color: var(--color-fg); font-size: 13px; font-weight: var(--font-weight-medium, 500); line-height: 22px; text-overflow: ellipsis; white-space: nowrap; }
+:root[data-workspace-look] .ws-page-card p { display: -webkit-box; height: 36px; margin-top: 4px; overflow: hidden; color: var(--color-fg4); font-size: 12px; line-height: 18px; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.ws-page-card-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: auto; padding-top: 12px; border-top: 1px dashed var(--color-line2); color: var(--color-fg3); font-size: 12px; }
+.ws-page-card-main { margin-bottom: 12px; --sidebar-hover-color: transparent; }
+.ws-page-card-pill { display: inline-flex; min-width: 0; min-height: 32px; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 16px; background: color-mix(in srgb, var(--color-ink) 5%, transparent); color: var(--color-fg2); line-height: 16px; }
+.ws-page-card-pill svg { flex: none; }
+.ws-page-card-side { flex: none; text-align: right; }
+
+.ws-page-empty { display: flex; flex: 1; flex-direction: column; align-items: center; justify-content: center; padding: 32px; text-align: center; }
+:root[data-workspace-look] [data-area-surface] .ws-page-empty { min-height: 0; margin: 0; background: none; }
+.ws-page-stack { position: relative; display: block; width: 48px; height: 48px; }
+.ws-page-stack > * { position: absolute; border: 1px solid var(--color-line2); border-radius: 12px; corner-shape: squircle; background: var(--color-app); transition: transform 160ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+.ws-page-stack > i { inset: 4px 0 0; transform: translateX(-6px) rotate(-12deg); }
+.ws-page-stack > i + i { transform: translateX(6px) rotate(12deg); }
+.ws-page-stack > b { inset: 0; display: grid; place-items: center; color: var(--color-fg2); }
+.ws-page-stack:hover > i { transform: translateX(-10px) rotate(-18deg); }
+.ws-page-stack:hover > i + i { transform: translateX(10px) rotate(18deg); }
+.ws-page-stack:hover > b { transform: translateY(-2px); }
+@media (prefers-reduced-motion: reduce) { .ws-page-stack > * { transition: none; } }
+:root[data-workspace-look] [data-area-column] .ws-page-empty h2 { margin-top: 16px; color: var(--color-fg); font-size: 16px; font-weight: var(--font-weight-medium, 500); line-height: 24px; letter-spacing: -0.025em; }
+:root[data-workspace-look] [data-area-column] .ws-page-empty p { max-width: 560px; margin-top: 10px; color: var(--color-fg4); font-size: 12px; line-height: 16px; }
+.ws-page-empty-action { margin-top: 16px; }
+
+/* A list beside its page (Knowledge, Repo Wiki) goes on top of it when the panel is narrow. */
+@container page (max-width: 720px) {
+  :root[data-workspace-look] [data-page-split] { flex-direction: column; }
+  :root[data-workspace-look] [data-page-split] > aside { width: 100%; max-height: 42%; border-right: 0; border-bottom: 1px solid var(--color-line); }
+  :root[data-workspace-look] [data-kb-workspaces] > span { max-width: 96px; }
+  :root[data-workspace-look] [data-kb-preview] > div:first-child { flex-wrap: wrap; }
+  :root[data-workspace-look] [data-kb-preview] > div:first-child > div:first-child { flex-basis: 100%; }
+  :root[data-workspace-look] [data-kb-preview] h2.truncate { white-space: normal; }
+}
+@container page (max-width: 560px) {
+  /* Helm's own sentences and names run on to a second line instead of ending in "...". */
+  :root[data-workspace-look] :is([data-you-card], [data-page='together'] [data-area-column] section) :is(span, p).truncate,
+  :root[data-workspace-look] [data-run-history] [data-run] .truncate { overflow: visible; white-space: normal; }
+  :root[data-workspace-look] [data-you-card] [data-channel-words] { flex: none; }
+  :root[data-workspace-look] :is([data-kb-count], [data-kb-workspaces] > span) { display: none; }
+  /* A row's buttons go under its text instead of squeezing it. */
+  :root[data-workspace-look] [data-archived-chat] { flex-wrap: wrap; }
+  :root[data-workspace-look] [data-archived-chat] > div:nth-child(2) { flex-basis: calc(100% - 50px); }
+  :root[data-workspace-look] [data-changelog] > li { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+}

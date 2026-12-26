@@ -1,0 +1,46 @@
+{
+  "note": "Real can_use_tool round trip, claude 2.1.319, --model haiku, --permission-mode manual --permission-prompt-tool stdio (2026-11-06). Paths shortened.",
+  "request": {
+    "type": "control_request",
+    "request_id": "00000000-0000-4000-8000-0000000000d1",
+    "request": {
+      "subtype": "can_use_tool",
+      "tool_name": "Write",
+      "display_name": "Write",
+      "input": {
+        "file_path": "/tmp/helm-approval-probe/hello.txt",
+        "content": "hi"
+      },
+      "description": "hello.txt",
+      "permission_suggestions": [
+        {
+          "type": "setMode",
+          "mode": "acceptEdits",
+          "destination": "session"
+        }
+      ],
+      "tool_use_id": "toolu_0010"
+    }
+  },
+  "response": {
+    "type": "control_response",
+    "response": {
+      "subtype": "success",
+      "request_id": "00000000-0000-4000-8000-0000000000d1",
+      "response": {
+        "behavior": "allow",
+        "updatedInput": {
+          "file_path": "/tmp/helm-approval-probe/hello.txt",
+          "content": "hi"
+        }
+      }
+    }
+  },
+  "result": {
+    "subtype": "success",
+    "is_error": false,
+    "result": "Done.",
+    "permission_denials": []
+  },
+  "fileCreated": true
+}

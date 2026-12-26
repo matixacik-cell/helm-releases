@@ -1,0 +1,148 @@
+/* The frosted dock and raised surfaces. Blur and soft shadows live only here. */
+/* The frosted dock: a translucent pill floating off the window's edge. */
+.helm-dock {
+  background: color-mix(in srgb, var(--color-pop) 72%, transparent);
+  -webkit-backdrop-filter: blur(18px) saturate(1.6);
+  backdrop-filter: blur(18px) saturate(1.6);
+  box-shadow:
+    inset 0 0 0 1px var(--color-line2),
+    inset 0 1px 0 color-mix(in srgb, var(--color-ink) 8%, transparent),
+    0 10px 28px -14px rgb(0 0 0 / 0.55);
+}
+:root[data-theme='light'] .helm-dock {
+  background: color-mix(in srgb, #ffffff 70%, transparent);
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.07), inset 0 1px 0 #ffffff, 0 10px 26px -14px rgb(0 0 0 / 0.22);
+}
+:root[data-identity='outline'] .helm-dock { background: var(--id-ground); box-shadow: inset 0 0 0 1px var(--id-line); }
+
+:root[data-layout='codex'][data-colorway]:where(:not([data-colorway='codex'])) .helm-dock { background: var(--dock-fill); }
+
+:root[data-colorway='liquid-glass'] .helm-dock {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+:root[data-layout='codex'][data-colorway='liquid-glass'] .helm-dock {
+  box-shadow: inset 0 0 0 1px var(--glass-edge);
+}
+/* The built-in rail is an opaque part of the window. */
+:root[data-workspace-look] [data-dock] .helm-dock {
+  background: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: none;
+}
+/*
+ * The dock floating outside the window (dockwin, its own transparent window): a page's blur cannot
+ * reach the desktop behind it, so a translucent fill let other apps' text show through. Outside the window it is a
+ * solid surface in every look: the theme's menu surface, a colourway's raised tone (Liquid Glass too), Helm outline's
+ * ground.
+ */
+:root[data-shell='sections'] [data-floating-dock] .helm-dock {
+  background: var(--color-pop);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-fg) 10%, transparent);
+}
+:root[data-shell='sections'][data-identity='outline'] [data-floating-dock] .helm-dock { background: var(--id-ground); }
+:root[data-shell='sections'][data-colorway]:where(:not([data-colorway='codex'])) [data-floating-dock] .helm-dock { background: var(--way-raised); }
+:root[data-layout='codex'][data-colorway='liquid-glass'] :is([data-main-panel], [data-code-sidebar], [data-dots-sidebar]) {
+  box-shadow: inset -1px 0 0 var(--glass-edge);
+}
+
+/*
+ * The message box: no coloured
+ * outline or ring in any colourway or state. A solid fill one step lighter than the surface, a
+ * faint highlight on its top edge and a soft, large shadow; frosted glass in the glass theme.
+ * Focus = the fill brightens a little and the shadow deepens (the caret shows where you type).
+ */
+:root[data-layout='codex']:not([data-identity='outline']) :is([data-composer], [data-dot-composer]) {
+  border-color: transparent;
+  background: color-mix(in srgb, var(--color-raised), var(--color-ink) 5%);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--color-ink) 7%, transparent),
+    0 18px 44px -22px rgb(0 0 0 / 0.6),
+    0 3px 10px -4px rgb(0 0 0 / 0.28);
+  transition: background-color 160ms ease-out, box-shadow 220ms ease-out;
+}
+:root[data-layout='codex']:not([data-identity='outline']) :is([data-composer], [data-dot-composer]):focus-within {
+  background: color-mix(in srgb, var(--color-raised), var(--color-ink) 9%);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--color-ink) 10%, transparent),
+    0 22px 52px -22px rgb(0 0 0 / 0.7),
+    0 4px 12px -4px rgb(0 0 0 / 0.32);
+}
+:root[data-layout='codex'][data-theme='light']:not([data-identity='outline']) :is([data-composer], [data-dot-composer]) {
+  background: var(--color-raised);
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    0 0 0 0.5px rgb(0 0 0 / 0.06),
+    0 18px 40px -22px rgb(0 0 0 / 0.22),
+    0 2px 8px -3px rgb(0 0 0 / 0.1);
+}
+:root[data-layout='codex'][data-theme='light']:not([data-identity='outline']) :is([data-composer], [data-dot-composer]):focus-within {
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    0 0 0 0.5px rgb(0 0 0 / 0.08),
+    0 22px 48px -20px rgb(0 0 0 / 0.3),
+    0 3px 10px -3px rgb(0 0 0 / 0.14);
+}
+:root[data-layout='codex'][data-colorway='liquid-glass']:not([data-identity='outline']) :is([data-composer], [data-dot-composer]) {
+  background: color-mix(in srgb, var(--color-raised) 72%, transparent);
+  -webkit-backdrop-filter: blur(22px) saturate(1.6);
+  backdrop-filter: blur(22px) saturate(1.6);
+}
+:root[data-layout='codex'][data-colorway='liquid-glass']:not([data-identity='outline']) :is([data-composer], [data-dot-composer]):focus-within {
+  background: color-mix(in srgb, var(--color-raised) 84%, transparent);
+}
+
+:root[data-workspace-look][data-layout='codex'][data-colorway='codex'] :is([data-chat-id], [data-workspace-home]) [data-composer] {
+  background: var(--color-field);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, currentColor 5%, transparent);
+  transition: none;
+}
+
+/* the chat header: the dot's pill and Share float over the conversation on a soft shadow. */
+.dots-title-pill, .dots-share-pill {
+  box-shadow: 0 2px 10px rgb(0 0 0 / 32%), inset 0 0 0 1px color-mix(in srgb, var(--soft-text, #fff) 7%, transparent);
+}
+[data-theme='light'] :is(.dots-title-pill, .dots-share-pill) {
+  box-shadow: 0 2px 10px rgb(0 0 0 / 10%), inset 0 0 0 1px color-mix(in srgb, var(--soft-text, #000) 8%, transparent);
+}
+/* the name card on a pinned Dots tile (DotsSidebar TileCard): a little see-through, the tiles faint behind it. */
+.dots-tile-card { background: color-mix(in srgb, var(--soft-raised) 86%, transparent); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+.dots-tile-card { box-shadow: 0 6px 18px rgb(0 0 0 / 38%), inset 0 0 0 1px color-mix(in srgb, var(--soft-text, #fff) 9%, transparent); }
+[data-theme='light'] .dots-tile-card { box-shadow: 0 6px 18px rgb(0 0 0 / 12%), inset 0 0 0 1px color-mix(in srgb, var(--soft-text, #000) 9%, transparent); }
+
+/* The Bot Marketplace's featured cards (BotMarket.tsx): a hairline, the same under the pointer. */
+.market-card { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--soft-text, #000) 7%, transparent); }
+.market-add.is-primary { box-shadow: 0 1px 2px rgb(0 0 0 / 18%); }
+
+/* The folder picker (workspace-popovers.css): the page shows faintly through it, denser at its top. */
+:root .menu-motion.menu-motion.folder-menu {
+  isolation: isolate;
+  background: color-mix(in srgb, var(--color-pop) 42%, transparent);
+  -webkit-backdrop-filter: blur(40px) saturate(1.5);
+  backdrop-filter: blur(40px) saturate(1.5);
+  box-shadow: 0 8px 18px -8px rgb(0 0 0 / 0.1), 0 18px 42px -20px rgb(0 0 0 / 0.08);
+}
+:root .folder-menu::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: color-mix(in srgb, var(--folder-ground, var(--color-raised)) 38%, transparent);
+  mask-image: linear-gradient(to bottom, black, transparent);
+}
+
+/* The one soft light behind the logo on the welcome's first page. */
+.welcome-light { position: relative; }
+.welcome-light::before {
+  content: '';
+  position: absolute;
+  inset: -34px;
+  border-radius: 50%;
+  background: var(--color-action);
+  opacity: 0.2;
+  filter: blur(44px);
+}
+:root[data-theme='light'] .welcome-light::before { opacity: 0.26; }

@@ -1,0 +1,101 @@
+/*
+ * The Sites page in Helm's workspace look (features/sites). Sizes are the reference's; it answers to
+ * its own width (`sites`), which the preview beside it makes narrower.
+ */
+.ws-sites-scroll { container: sites / inline-size; }
+
+/* The heading: this page's own accent, violet in the Codex theme; the other themes keep theirs. */
+:root[data-workspace-look] { --sites-accent: var(--color-action); --sites-tint: color-mix(in srgb, var(--color-action) 15%, var(--color-app)); }
+:root[data-workspace-look][data-colorway='codex'] { --sites-accent: #9b96ff; --sites-tint: #201d3d; }
+:root[data-workspace-look][data-colorway='codex'][data-theme='light'] { --sites-accent: #605ce5; --sites-tint: #ebe9fd; }
+:root[data-workspace-look] [data-feature-page='sites'] [data-page='sites'] [data-area-column] { padding: 32px 17px 40px 23px; } /* 20 and 20, less the room kept for the scrollbar */
+:root[data-workspace-look] [data-page='sites'] [data-discovery-hero] { flex: none; min-height: 100px; align-items: flex-start; gap: 32px; margin-bottom: 24px; }
+:root[data-workspace-look] [data-page='sites'] [data-discovery-hero] > div:first-child { padding-top: 18px; }
+/* The top bar is a point taller than other pages' and ends further from the edge. */
+:root[data-workspace-look] [data-page='sites'] .ws-page-bar { height: 41px; padding-top: 1px; }
+:root[data-workspace-look]:not([data-platform='win32']) [data-page='sites'] .ws-page-bar { padding-right: 27px; }
+:root[data-workspace-look] [data-page='sites'] [data-discovery-title] > span { gap: 8px; color: var(--sites-accent); }
+/* Two tilted tiles in a 28 pt square; they part under the pointer. */
+:root[data-workspace-look] [data-page='sites'] [data-discovery-title] > span > span { top: 0; width: 28px; height: 28px; padding: 4px 4px 0 0; border-radius: 0; rotate: none; }
+:root[data-workspace-look] [data-page='sites'] [data-discovery-title] > span > span > svg { rotate: -5deg; }
+:root[data-workspace-look] [data-page='sites'] [data-discovery-title] > span > span::after { inset: 4px 4px 0 0; rotate: -5deg; background: color-mix(in srgb, var(--color-ink) 4%, var(--color-app)); }
+:root[data-workspace-look] [data-page='sites'] [data-discovery-title] > span > span::before { inset: 0 0 4px 4px; rotate: 5deg; background: var(--sites-tint); }
+:root[data-workspace-look] [data-page='sites'] [data-discovery-title] > span > span:is(*, ::before, ::after) { transition: translate 150ms cubic-bezier(0.2, 0.8, 0.2, 1), rotate 150ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+:root[data-workspace-look] [data-page='sites'] [data-discovery-title] > span > span > svg { transition: translate 150ms cubic-bezier(0.2, 0.8, 0.2, 1), rotate 150ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+:root[data-workspace-look] [data-page='sites'] [data-discovery-title] > span > span:hover::before { translate: 4px -1px; rotate: 8deg; }
+:root[data-workspace-look] [data-page='sites'] [data-discovery-title] > span > span:hover:is(*)::after,
+:root[data-workspace-look] [data-page='sites'] [data-discovery-title] > span > span:hover > svg { translate: -4px 1px; rotate: -8deg; }
+
+/* Its picture: two small pages with a globe, a link and a data badge around them. */
+:root[data-workspace-look] [data-page='sites'] [data-discovery-art] { position: relative; display: none; width: 256px; height: 100px; flex: none; }
+.ws-sites-art { position: absolute; display: grid; place-items: center; transition: translate 300ms ease, scale 300ms ease; }
+.ws-sites-art:hover { translate: 0 -2px; scale: 1.03; }
+.ws-sites-art > svg { position: relative; }
+.ws-sites-art > .ws-sites-wavy { position: absolute; inset: 4px; width: 42px; height: 42px; fill: var(--art-ground); }
+.ws-sites-art[data-art='globe'] { left: 14px; top: 25px; width: 50px; height: 50px; rotate: -10deg; --art-ground: color-mix(in srgb, var(--color-fg) 92%, var(--color-ink)); color: color-mix(in srgb, var(--color-app) 55%, var(--color-fg)); }
+.ws-sites-art[data-art='link'] { left: 190px; top: 7px; width: 50px; height: 50px; rotate: 5deg; --art-ground: var(--sites-tint); color: var(--sites-accent); }
+.ws-sites-art[data-art='data'] { left: 176px; top: 60px; width: 32px; height: 32px; rotate: 15deg; border-radius: 50%; background: var(--color-bubble-line); color: var(--color-success); }
+.ws-sites-art:is([data-art='back'], [data-art='front']) { width: 68px; height: 50px; grid-template-columns: 1fr 2fr; grid-template-rows: 2px 2px 25px; align-content: start; place-items: stretch; gap: 3px; padding: 6px; border: 1px solid var(--color-line2); border-radius: 8px; background: var(--color-raised); }
+.ws-sites-art[data-art='back'] { left: 67px; top: 22px; rotate: -8deg; }
+.ws-sites-art[data-art='front'] { left: 113px; top: 30px; rotate: 5deg; }
+.ws-sites-art > i { grid-column: 1 / -1; border-radius: 1px; background: var(--color-line2); }
+.ws-sites-art > i:first-child { width: 16px; }
+.ws-sites-art > b { margin-top: 2px; border-radius: 3px; background: var(--color-bubble); }
+@container sites (min-width: 568px) { :root[data-workspace-look] [data-page='sites'] [data-discovery-art] { display: block; } }
+
+/* The top bar's search: a magnifier until it is used. */
+.ws-sites-search { display: flex; width: 200px; height: 28px; align-items: center; gap: 8px; padding: 0 8px; border: 1px solid var(--color-line2); border-radius: 8px; corner-shape: squircle; color: var(--color-fg2); cursor: text; }
+.ws-sites-search:focus-within { border-color: var(--color-focus); }
+.ws-sites-search svg { flex: none; }
+.ws-sites-search input { flex: 1; min-width: 0; background: transparent; color: var(--color-fg); font-size: 13px; outline: none; }
+.ws-sites-search:not(:focus-within):has(input:placeholder-shown) { position: relative; width: 28px; padding: 0 6px; border-color: transparent; cursor: pointer; }
+.ws-sites-search:not(:focus-within):has(input:placeholder-shown) input { position: absolute; width: 1px; opacity: 0; }
+
+/* Tabs on the left, grid or list on the right. */
+.ws-sites-tools { display: flex; min-height: 32px; flex: none; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 20px; }
+.ws-sites-tools .ws-page-filter { gap: 4px; padding: 0; background: none; }
+.ws-sites-tools .ws-page-filter button { padding: 6px 12px; }
+.ws-sites-tools .ws-page-filter button[aria-pressed='true'] { background: var(--color-menu-on); }
+.ws-site-views { display: flex; align-self: flex-start; gap: 2px; padding: 2px; border-radius: 12px; corner-shape: squircle; background: var(--color-menu-on); }
+.ws-site-views button { display: grid; width: 32px; height: 24px; place-items: center; border-radius: 10px; corner-shape: squircle; color: var(--color-fg3); }
+.ws-site-views button:hover { color: var(--color-fg); }
+.ws-site-views button[aria-pressed='true'] { color: var(--color-fg); background: var(--color-raised); }
+
+.ws-sites-grid { display: grid; flex: none; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px 16px; }
+@container sites (max-width: 700px) { .ws-sites-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@container sites (max-width: 440px) { .ws-sites-grid { grid-template-columns: minmax(0, 1fr); } }
+.ws-site-card, .ws-site-row { min-width: 0; }
+.ws-site-picture { position: relative; display: block; width: 100%; aspect-ratio: 16 / 9; --hover-layer: 1; overflow: hidden; border-radius: 8px; background: var(--color-raised); }
+.ws-site-picture::after { content: ''; position: absolute; inset: 0; border: 1px solid var(--color-line2); border-radius: inherit; }
+.ws-site-picture[aria-pressed='true']::after { border-color: var(--color-focus); }
+.ws-site-picture > img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
+.ws-site-tile { display: flex; height: 100%; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 0 16px; color: var(--color-fg4); font-size: 12px; line-height: 16px; }
+.ws-site-tile > span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ws-site-mark { width: 24px; height: 24px; flex: none; object-fit: contain; }
+
+.ws-site-head { display: flex; height: 28px; align-items: center; justify-content: space-between; gap: 8px; margin-top: 12px; }
+:root[data-workspace-look] :is(.ws-site-card, .ws-site-row) h3 { min-width: 0; overflow: hidden; color: var(--color-fg); font-size: 14px; font-weight: var(--font-weight-medium, 500); line-height: 20px; text-overflow: ellipsis; white-space: nowrap; }
+.ws-site-facts { display: flex; min-width: 0; height: 18px; align-items: center; gap: 6px; margin-top: 2px; color: var(--color-fg4); font-size: 12px; line-height: 18px; white-space: nowrap; }
+.ws-site-facts > i { width: 1px; height: 10px; flex: none; background: var(--color-line3); }
+.ws-site-facts > span:first-child { overflow: hidden; text-overflow: ellipsis; }
+.ws-site-state { color: inherit; text-underline-offset: 2px; }
+.ws-site-state:hover { color: var(--color-fg); text-decoration: underline; }
+.ws-site-state[data-site-status='running'] { color: var(--color-success); }
+.ws-site-failed { display: inline-flex; gap: 6px; }
+.ws-site-buttons { display: flex; flex: none; align-items: center; gap: 2px; }
+.ws-site-card .ws-site-buttons { margin-right: -4px; opacity: 0; transition: opacity var(--hover-ink-fade); }
+.ws-site-card:is(:hover, :focus-within) .ws-site-buttons, .ws-site-buttons[data-open] { opacity: 1; }
+
+.ws-sites-list { flex: none; margin-top: -20px; }
+.ws-site-row { display: flex; align-items: center; gap: 20px; padding: 20px 0; }
+.ws-site-row + .ws-site-row { border-top: 1px solid var(--color-line); }
+.ws-site-row .ws-site-picture { width: 68px; height: 48px; flex: none; aspect-ratio: auto; }
+.ws-site-row .ws-site-picture > img { object-position: top left; }
+.ws-site-row .ws-site-buttons { gap: 8px; }
+:root[data-workspace-look] .ws-site-start { height: 28px; border-radius: 8px; corner-shape: squircle; }
+
+.ws-sites-note { flex: none; margin-top: 64px; color: var(--color-fg4); font-size: 12px; line-height: 20px; text-align: center; }
+@media (prefers-reduced-motion: reduce) {
+  .ws-sites-art, :root[data-workspace-look] [data-page='sites'] [data-discovery-title] > span > span:is(*, ::before, ::after), :root[data-workspace-look] [data-page='sites'] [data-discovery-title] > span > span > svg { transition: none; }
+  .ws-sites-art:hover { translate: none; scale: none; }
+}

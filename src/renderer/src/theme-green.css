@@ -1,0 +1,111 @@
+/* The default Codex workspace, sampled from the design. */
+:root[data-workspace-look][data-colorway='codex'] {
+  --workspace-accent: #4c9c63;
+  --color-tile-sky: #8eb6fd;
+  --color-tile-sky-bg: rgb(142 182 253 / 0.14);
+  --color-action-hi: color-mix(in srgb, var(--workspace-accent) 87%, #15161a);
+  --color-press: color-mix(in srgb, var(--way-accent) 88%, black);
+  --color-select: color-mix(in srgb, var(--workspace-accent) 34%, transparent);
+  --dock-selected: color-mix(in srgb, var(--workspace-accent) 19%, var(--color-pill));
+  --extensions-add-ink: color-mix(in srgb, var(--color-app) 45%, #000);
+  --home-tile: #335942;
+  --color-frame: #222721;
+  --color-app: #171b1a;
+  --color-raised: #212620;
+  --color-field: #212620;
+  --color-shelf: #212622;
+  --color-tile: #2d332e;
+  --color-plus-fill: #202020;
+  --color-plus-line: #4c4c4c;
+  --color-plus-line-low: #404040;
+  --color-pop: #252825;
+  --color-pill: #363d37;
+  --color-line: #2b302c;
+  --color-line2: #363c37;
+  --color-line3: #404842;
+  --color-focus: #4b554d;
+  --color-fg: #dfe3df;
+  --color-fg2: #bec3bd;
+  --color-fg3: #a1a7a2;
+  --color-fg4: #8a948c;
+  --color-fg5: #6f7871;
+  --workspace-selected: #454e47;
+  /* The hover, see-through: on the sidebar (--color-frame) it comes out as the measured #3c433c. */
+  --hover-fill: rgb(234 254 241 / 0.13);
+  --workspace-scrollbar: #383e38;
+  --workspace-chip-on: #2d332e;
+  --color-bubble: #13281a;
+  --color-bubble-line: #1c3126;
+  --color-pop-body: #212620;
+  --color-pop-head: #132a1a;
+  --color-pop-head-end: #284434;
+  --color-tile-soft: #242d24;
+  --color-menu-on: #2b342e;
+  --color-pop-head-line: #3b5e47;
+  --color-pop-head-top: #45654f;
+  --color-rail-surface: #2b332b;
+  --color-rail-on: #2a4932;
+  --color-rail-on-ink: #a0edae;
+}
+:root[data-workspace-look][data-colorway='codex'][data-theme='light'] {
+  --workspace-accent: #2f8a4c;
+  --color-action-hi: color-mix(in srgb, var(--way-accent) 92%, black);
+  --color-tile-sky: #2c57a2;
+  --color-tile-sky-bg: rgb(44 87 162 / 0.14);
+  --extensions-add-ink: var(--color-action-ink);
+  --color-frame: #edf0ed;
+  --color-app: #fbfcfb;
+  --color-raised: #f2f5f2;
+  --color-field: #ffffff;
+  --color-shelf: #f0f3f0;
+  --color-tile: #e5eae6;
+  --color-plus-fill: #f3f3f3;
+  --color-plus-line: #cfcfcf;
+  --color-plus-line-low: #c4c4c4;
+  --color-pop: #ffffff;
+  --color-pill: #dde3de;
+  --color-line: #e2e6e2;
+  --color-line2: #d8ded9;
+  --color-line3: #c9d0ca;
+  --color-focus: #7f9184;
+  --color-fg: #1a1f1b;
+  --color-fg2: #333a35;
+  --color-fg3: #4f5953;
+  --color-fg4: #5c665f;
+  --color-fg5: #737e76;
+  --workspace-selected: #dfe5e0;
+  /* As above: #e5eae6 on the sidebar. */
+  --hover-fill: rgb(77 120 97 / 0.05);
+  --workspace-scrollbar: #c9d0ca;
+  --workspace-chip-on: #e5eae6;
+  --color-bubble: #dff0e4;
+  --color-bubble-line: #c6e3cf;
+  --color-pop-body: #f2f5f2;
+  --color-pop-head: #e3f2e8;
+  --color-pop-head-end: #c4e6cf;
+  --color-tile-soft: #e9eeea;
+  --color-menu-on: #e6eee8;
+  --color-pop-head-line: #cbe6d3;
+  --color-pop-head-top: #c4e6cf;
+  --color-rail-surface: #e5eae6;
+  --color-rail-on: #bfe0c9;
+  --color-rail-on-ink: var(--color-fg);
+}
+
+/* Settings in the dark green look: its own ground, cards and frame, a little greener than the app's. */
+:root[data-workspace-look][data-colorway='codex']:not([data-theme='light']) {
+  --folder-ground: #222523;
+  --folder-ink: #b3bab4;
+  --folder-ink-quiet: #949d96;
+  --settings-ground: #1e251e;
+  --settings-frame: #212821;
+  --settings-line: #2f362f;
+  --settings-card: #171b1a;
+  --settings-plan-line: #3a4f60;
+  --settings-out: #43151a;
+}
+/* The button green is a fill: words and marks drawn in it take the link's darker green on a light page. */
+:root[data-colorway='codex'][data-theme='light'] .text-action,
+:root[data-workspace-look][data-colorway='codex'][data-theme='light'] [data-discovery-title] > span { color: var(--color-link); }
+/* The home card's tile, a paler green than the buttons'. */
+:root[data-workspace-look][data-colorway='codex'][data-theme='light'] .home-card { --home-tile: #a9d8c8; }

@@ -1,0 +1,13 @@
+{"type":"system","subtype":"init","model":"claude-haiku-5-5","claude_code_version":"2.1.348"}
+{"type":"system","subtype":"status","status":"requesting"}
+{"type":"assistant","parent_tool_use_id":null,"message":{"id":"msg_fake_1","role":"assistant","content":[{"type":"tool_use","id":"toolu_fake_1","name":"Agent","input":{"subagent_type":"general-purpose","description":"Check fruit","prompt":"call-tool Write {\"file_path\":\"/fixture/result.txt\",\"content\":\"mango\\n\"}","run_in_background":false}}]}}
+{"type":"system","subtype":"task_started","task_id":"agent0005","tool_use_id":"toolu_fake_1","description":"Check fruit","is_backgrounded":false,"task_type":"local_agent"}
+{"type":"stream_event","parent_tool_use_id":null,"event":{"type":"message_delta","usage":{"input_tokens":3672,"output_tokens":12}}}
+{"type":"assistant","parent_tool_use_id":"toolu_fake_1","message":{"id":"msg_fake_2","role":"assistant","content":[{"type":"tool_use","id":"toolu_fake_2","name":"Write","input":{"file_path":"/fixture/result.txt","content":"mango\n"}}]}}
+{"type":"control_request","request_id":"00000000-0000-4000-8000-0000000000d5","request":{"subtype":"can_use_tool","tool_name":"Write","input":{"file_path":"/fixture/result.txt","content":"mango\n"},"tool_use_id":"toolu_fake_2","agent_id":"agent0005"}}
+{"type":"user","parent_tool_use_id":"toolu_fake_1","message":{"role":"user","content":[{"type":"tool_result","content":"The user said no to this. Do not try it another way; ask them what they want instead.","is_error":true,"tool_use_id":"toolu_fake_2"}]}}
+{"type":"system","subtype":"task_notification","task_id":"agent0005","tool_use_id":"toolu_fake_1","status":"completed","summary":"TOOL OUTPUT: The user said no to this. Do not try it another way; ask them what they want instead."}
+{"type":"user","parent_tool_use_id":null,"message":{"role":"user","content":[{"tool_use_id":"toolu_fake_1","type":"tool_result"}]},"tool_use_result":{"status":"completed","agentId":"agent0005","content":[{"type":"text","text":"TOOL OUTPUT: The user said no to this. Do not try it another way; ask them what they want instead."}]}}
+{"type":"system","subtype":"status","status":"requesting"}
+{"type":"stream_event","parent_tool_use_id":null,"event":{"type":"message_delta","usage":{"input_tokens":3994,"output_tokens":12}}}
+{"subtype":"success","type":"result","is_error":false,"queued_turn_count":0,"result_index":0,"model_usage_since_last_result":{"claude-haiku-5-5":{"outputTokens":48}}}

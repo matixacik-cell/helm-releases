@@ -1,0 +1,499 @@
+/*
+ * The workspace look's popovers and composer row (measures for a
+ * 948 pt window): model picker + side card, the "+" menu, the task menu, the composer's button row.
+ * Colours only through tokens (the palette lives in workspace.css). Motion: opacity and transform only,
+ * nothing scales on press. These popovers are whole within 100 ms, no zoom.
+ */
+:root[data-workspace-look] .menu-motion:is(.ws-picker-menu, .ws-plus-menu, .ws-task-menu) {
+  transform: translateY(var(--pop-from, 0px));
+  transition: opacity 90ms ease-out, transform 90ms ease-out;
+}
+:root[data-workspace-look] .menu-motion:is(.ws-picker-menu, .ws-plus-menu, .ws-task-menu)[data-state='open'] { transform: none; transition-duration: 90ms; }
+
+/* Model picker: 354 x 400, a tinted header strip, Default / Custom, one 34 px row per model. */
+:root .menu-motion.ws-picker-menu {
+  padding: 0;
+  border-color: var(--color-pop-head-line, color-mix(in srgb, var(--color-action) 32%, var(--color-line3)));
+}
+.ws-picker-head {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 7px;
+  height: 30px;
+  padding: 0 12px;
+  border-bottom: 1px solid var(--color-pop-head-line, transparent);
+  background: var(--color-pop-head, color-mix(in srgb, var(--color-action) 16%, var(--color-pop)));
+  color: var(--color-pop-head-ink, var(--color-link));
+  font-size: 13px;
+  font-weight: var(--font-weight-medium, 500);
+}
+.ws-picker-tabs {
+  display: flex;
+  flex: none;
+  gap: 2px;
+  margin: 6px 8px 4px;
+  padding: 2px;
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--color-ink) 4%, transparent);
+}
+.ws-picker-tab {
+  flex: 1;
+  height: 26px;
+  border-radius: 5px;
+  color: var(--color-fg3);
+  font-size: 13px;
+}
+.ws-picker-tab:hover { color: var(--color-fg2); }
+.ws-picker-tab:is([aria-selected='true'], [aria-checked='true']) { background: color-mix(in srgb, var(--color-ink) 8%, transparent); color: var(--color-fg); }
+.ws-picker-tab:focus-visible { outline: 1px solid var(--color-focus); outline-offset: -1px; }
+.ws-picker-foot { flex: none; padding: 4px; border-top: 1px solid var(--color-line); }
+
+/* Rows shared by the three menus: one line, 34 px in the picker, 27 px in the small menus. */
+.ws-model-row { align-items: center; height: 37px; padding: 0 12px; gap: 9px; }
+.ws-model-row [data-menu-icon] { margin-top: 0; color: var(--color-fg2); }
+.ws-model-row [data-menu-label] { font-size: 13px; }
+.ws-model-row.is-current { background: color-mix(in srgb, var(--color-ink) 5%, transparent); }
+.ws-picker-menu [data-model-list] svg.lucide-check { display: none; }
+.ws-model-badge { flex: none; margin-left: 8px; color: var(--color-fg4); font-size: 12px; }
+.ws-model-badge[data-offline] { color: var(--color-red); }
+
+/* The side card beside the picker: the model under the pointer, its provider and the effort scale. */
+.ws-model-card {
+  padding: 12px 12px 13px;
+  border: 1px solid var(--color-line3);
+  border-radius: 10px;
+  background: var(--color-pop);
+  opacity: 1;
+  transition: opacity 90ms ease-out;
+}
+.ws-model-card[data-state='closed'] { opacity: 0; pointer-events: none; }
+.ws-model-card-name { color: var(--color-fg); font-size: 13px; font-weight: var(--font-weight-medium, 500); line-height: 19px; overflow-wrap: anywhere; }
+.ws-model-card-provider { margin-top: 9px; color: var(--color-fg3); font-size: 12px; line-height: 16px; }
+.ws-model-card-rule { margin: 13px 0 11px; border-top: 1px dashed var(--color-line3); }
+.ws-model-card-label { display: flex; align-items: center; gap: 5px; color: var(--color-fg3); font-size: 11.5px; line-height: 16px; }
+.ws-effort-scale { display: flex; justify-content: space-between; gap: 6px; margin-top: 11px; }
+.ws-effort-step {
+  position: relative;
+  padding: 2px 0 10px;
+  color: var(--color-fg3);
+  font-size: 12px;
+  white-space: nowrap;
+  --hover-inset: -2px -5px 5px;
+  border-radius: 6px;
+}
+.ws-effort-step:hover { color: var(--color-fg2); }
+.ws-effort-step[aria-checked='true'] { color: var(--color-fg); font-weight: var(--font-weight-medium, 500); }
+.ws-effort-step[aria-checked='true']::after {
+  content: '';
+  position: absolute;
+  bottom: 1px;
+  left: 50%;
+  width: 3px;
+  height: 3px;
+  margin-left: -1.5px;
+  border-radius: 50%;
+  background: var(--color-fg);
+}
+.ws-effort-step:focus-visible { outline: 1px solid var(--color-focus); outline-offset: 1px; border-radius: 4px; }
+
+/* "+" menu and the task menu: small menus, 27 px rows, 13 px words, red for what cannot be taken back. */
+:is(.ws-plus-menu, .ws-task-menu) [data-menu-item] { align-items: center; height: 27px; padding: 0 8px; gap: 8px; }
+:is(.ws-plus-menu, .ws-task-menu) [data-menu-icon] { margin-top: 0; width: 14px; height: 14px; }
+:is(.ws-plus-menu, .ws-task-menu) [data-menu-label] { font-size: 13px; line-height: 18px; }
+:is(.ws-plus-menu, .ws-task-menu) [data-menu-hint] { color: var(--color-fg4); font-size: 12px; line-height: 18px; }
+:is(.ws-plus-menu, .ws-task-menu) [data-menu-chevron] { margin-top: 0; }
+:is(.ws-plus-menu, .ws-task-menu) svg.lucide-check { margin-top: 0; }
+.ws-task-menu [data-menu-item][aria-disabled='true'] { height: auto; min-height: 27px; padding-block: 4px; }
+
+/* Composer row: a dashed line above it, the "+" in a small bordered square that turns into a cross. */
+:root[data-workspace-look] [data-composer] [data-composer-row] { border-top: 1px dashed var(--color-line2); }
+:root[data-workspace-look] [data-composer] :is([aria-label^='Access:'], [aria-label^='Brain:']) { font-size: 12px; line-height: 16px; }
+/* The plus button: a neutral dark tile, 28 pt like the send button (measured on the user's full size picture). */
+.ws-plus {
+  width: 28px;
+  height: 28px;
+  margin: 0;
+  translate: 0 -0.5px;
+  border: 1px solid var(--color-plus-line);
+  border-bottom-color: var(--color-plus-line-low);
+  border-radius: 10px;
+  background: var(--color-plus-fill);
+}
+.ws-plus svg { transition: transform 150ms cubic-bezier(0.4, 0, 0.2, 1); }
+.ws-plus[aria-expanded='true'] svg { transform: rotate(45deg); }
+@media (prefers-reduced-motion: reduce) { .ws-plus svg { transition: none; } }
+
+/* The empty box's "Tab" key: the example on show goes into the box. */
+[data-hint-line][data-hint-tab]::after {
+  content: 'Tab';
+  display: inline-block;
+  margin-left: 4.5px;
+  padding: 0 6.5px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--color-ink) 3.5%, transparent);
+  color: var(--color-fg4);
+  font-family: inherit;
+  font-size: 11.5px;
+  line-height: 20px;
+  vertical-align: 0.9px;
+  translate: -1.5px 1.4px;
+}
+@starting-style {
+  :root[data-workspace-look] .menu-motion:is(.ws-picker-menu, .ws-plus-menu, .ws-task-menu)[data-state='open'] { opacity: 0; transform: translateY(var(--pop-from, 0px)); }
+}
+
+/* The send button stays green while the box is empty; it still does nothing until there is a message. */
+:root[data-workspace-look] [data-composer] [data-send-button] { border-radius: 14px; corner-shape: squircle; }
+:root[data-workspace-look] [data-composer] [data-send-button]:disabled { opacity: 1; }
+
+/* The model button: its name in at most 104 pt, then three dots (the design cuts "deepseek-ai/Dee…"). */
+:root[data-workspace-look] [data-composer-row] [data-model-label] { max-width: 111.5px; color: var(--color-fg2); }
+:root[data-workspace-look] [data-composer-row] [aria-label^='Brain:'] { gap: 4.5px; padding-bottom: 1px; }
+/* "Connect a model" stands where the model's name does. */
+:root[data-workspace-look] [data-composer-row] [data-connect-model] { gap: 4.5px; padding-bottom: 1px; font-size: 12px; line-height: 16px; }
+:root[data-workspace-look] [data-composer-row] [data-connect-model] > svg { width: 12px; height: 12px; }
+:root[data-workspace-look] [data-composer-row] [aria-label^='Access:'] { padding-bottom: 1px; }
+:root[data-workspace-look] [data-composer-row] [aria-label^='Access:'] > svg:first-child { translate: 0 -0.5px; }
+:root[data-workspace-look] [data-composer-row] [aria-label^='Brain:'] > svg:first-child { width: 12px; height: 12px; }
+:root[data-workspace-look] [data-composer-row] [aria-label^='Brain:'] > svg:last-child { width: 12px; height: 12px; margin-left: -2px; }
+:root[data-workspace-look] [data-composer-row] [data-dictation-mic] { margin-left: 1.5px; }
+:root[data-workspace-look] [data-composer-row] [data-dictation-mic] svg { width: 17.5px; height: 17.5px; translate: 0.5px -0.5px; }
+:root[data-workspace-look] [data-composer-row] [aria-label='Attach files'] svg { translate: 0 -0.5px; }
+:root[data-workspace-look] [data-composer-row] [data-send-button] { margin-left: 0.5px; translate: 0 -0.5px; }
+:root[data-workspace-look] [data-composer-row] [data-send-button] svg { width: 15px; height: 15px; }
+:root[data-workspace-look] [data-composer-row] [aria-label='Attach files'] { color: var(--color-fg); }
+:root[data-workspace-look] [data-composer-row] [aria-label^='Brain:'] > svg:last-child { color: var(--color-fg2); }
+
+/* The model button's mark: the family's own mark in its maker's color, at the design's glyph size. */
+:root[data-workspace-look] [data-composer] button[aria-label^='Brain:'] svg[data-brand] { width: 12px; height: 12px; margin: 0 1px; }
+/* ---- Menus and pop-ups ---- */
+
+/* Every menu: the app's own ground, one line, 8 pt corners; it opens like the design (150 ms, from 4 pt nearer
+   its button) and closes at once (Menu.tsx unmounts it in the same frame). */
+:root[data-workspace-look] {
+  --menu-on: var(--color-menu-on, color-mix(in srgb, var(--color-ink) 9%, transparent));
+  --menu-ink: color-mix(in srgb, var(--color-fg) 88%, var(--color-ink));
+  --menu-red: var(--color-menu-red, var(--color-red));
+}
+:root[data-workspace-look] .menu-motion {
+  padding: 4px;
+  border-color: var(--color-line2);
+  border-radius: 8px;
+  background: var(--color-app);
+}
+:root[data-workspace-look] .menu-motion.menu-motion[data-state='open'] {
+  animation: ws-menu-in 150ms cubic-bezier(0.16, 1, 0.3, 1);
+  transition: none;
+}
+@keyframes ws-menu-in {
+  from { opacity: 0; transform: translateY(var(--pop-from, 0px)) scale(0.95); }
+}
+:root[data-motion='reduce'] .menu-motion.menu-motion[data-state='open'] { animation: none; }
+@media (prefers-reduced-motion: reduce) { :root .menu-motion.menu-motion[data-state='open'] { animation: none; } }
+
+/* The small menus: 28 pt rows, 14 pt icons, 12 pt words in the task menu and 13 pt in the "+" menu. */
+:root[data-workspace-look] :is(.ws-plus-menu, .ws-task-menu) [data-menu-item] {
+  align-items: center;
+  gap: 8px;
+  height: 28px;
+  min-height: 0;
+  padding: 0 8px;
+  border-radius: 6px;
+}
+:root[data-workspace-look] .ws-task-menu [data-menu-item] { gap: 6px; padding: 0 6px; }
+:root[data-workspace-look] :is(.ws-plus-menu, .ws-task-menu) [data-menu-item]:not(.text-red) { color: var(--menu-ink); }
+:root[data-workspace-look] :is(.ws-plus-menu, .ws-task-menu) [data-menu-item].text-red { color: var(--menu-red); }
+:root[data-workspace-look] :is(.ws-plus-menu, .ws-task-menu) :is([data-menu-icon], [data-menu-icon] svg) { width: 14px; height: 14px; color: inherit; }
+:root[data-workspace-look] :is(.ws-plus-menu, .ws-task-menu) [data-menu-chevron] { margin-right: -2px; color: inherit; stroke-width: 1.4; }
+:root[data-workspace-look] .ws-plus-menu [data-menu-chevron] { margin-right: -1px; }
+:root[data-workspace-look] .ws-plus-menu [data-menu-item] { translate: 0 0.25px; }
+:root[data-workspace-look] .ws-plus-menu [data-menu-icon] { color: color-mix(in srgb, var(--color-fg) 35%, var(--color-ink)); }
+:root[data-workspace-look] .ws-task-menu [data-menu-label] { font-size: 12px; line-height: 16px; }
+:root[data-workspace-look] .ws-plus-menu [data-menu-label] { font-size: 13px; line-height: 16px; }
+:root[data-workspace-look] .ws-plus-menu [data-menu-item]:has([data-menu-hint].truncate) [data-menu-hint] { margin-left: 1.5px; color: color-mix(in srgb, var(--color-fg3) 55%, var(--color-fg2)); font-size: 12px; letter-spacing: 0.1em; }
+:root[data-workspace-look] :is(.ws-plus-menu, .ws-task-menu) [data-menu-sep] { margin: 4px 4px 3.5px; background: var(--color-line2); }
+:root[data-workspace-look] .ws-task-menu { margin-left: -1px; }
+:root[data-workspace-look] .ws-task-menu [data-menu-sep] { margin-bottom: 4px; }
+:root[data-workspace-look] .ws-plus-menu { translate: 0 0; }
+:root[data-workspace-look] .ws-plus svg { translate: 0 0; }
+
+/* Skill submenu: a search box, the skills with what they do on one line, then its two doors. */
+.ws-skill-search { display: flex; flex: none; align-items: center; gap: 8px; height: 28px; margin: 4px; padding: 0 8px; border-radius: 6px; background: var(--color-tile); color: var(--color-fg3); }
+.ws-skill-search input { min-width: 0; flex: 1; border: 0; outline: 0; background: transparent; color: var(--color-fg); font-size: 12px; }
+.ws-skill-search input::placeholder { color: var(--color-fg4); }
+.ws-skill-list { max-height: 238px; padding-top: 4px; overflow-y: auto; }
+.ws-skill-list [data-menu-label] { max-width: 96px; flex: none; }
+.ws-skill-list [data-menu-item] > span:last-child { gap: 4px; }
+:root[data-workspace-look] .ws-plus-menu .ws-skill-list [data-menu-item]:has([data-menu-hint].truncate) [data-menu-hint] { margin-left: 0; font-size: 12px; letter-spacing: normal; }
+
+/* Model picker: 360 x 468.5. The header strip's green grows toward its right end (a second green under an alpha fade);
+   the two tabs share one pill; rows are 36 pt, 2 apart; the last rows fade out above the foot. */
+:root[data-workspace-look] .menu-motion.ws-picker-menu { padding: 0; border-color: var(--color-pop-head-line); background: var(--color-pop-body, var(--color-raised)); }
+:root[data-workspace-look] .menu-motion.ws-picker-menu { margin-left: 2px; }
+:root[data-workspace-look] .ws-picker-menu .ws-picker-head { position: relative; background: transparent; height: 28.5px; padding: 0 12px; gap: 8px; border: 0; font-size: 13px; line-height: 16px; }
+:root[data-workspace-look] .ws-picker-head::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 -8px;
+  z-index: -1;
+  background: var(--color-pop-head-end, transparent);
+  mask-image: linear-gradient(to right, transparent 42%, black 100%);
+}
+:root[data-workspace-look] [data-workspace-picker] { position: relative; isolation: isolate; background: var(--color-pop-head); }
+.ws-picker-body { display: flex; min-height: 0; flex: 1; flex-direction: column; border-radius: 8px 8px 0 0; background: var(--color-pop-body, var(--color-raised)); }
+:root[data-workspace-look] .ws-picker-tabs { position: relative; gap: 2px; margin: 4px 4px 4px; padding: 2px; border-radius: 8px; background: var(--color-tile-soft, color-mix(in srgb, var(--color-ink) 4%, transparent)); }
+.ws-picker-tabs::before {
+  content: '';
+  position: absolute;
+  inset: 2px auto 2px 2px;
+  width: calc(50% - 3px);
+  border-radius: 6px;
+  background: var(--color-pop-body, var(--color-raised));
+  transition: transform 200ms cubic-bezier(0.2, 0, 0, 1);
+}
+.ws-picker-tabs[data-searching]::before { opacity: 0; }
+:root[data-workspace-look] .ws-picker-search { margin: 0 4px 4px; corner-shape: squircle; border-radius: 12px; }
+.ws-picker-tabs:is([data-group='custom'], [data-region='cn'])::before { transform: translateX(calc(100% + 2px)); }
+:root[data-workspace-look] .ws-picker-tab { position: relative; height: 27px; background: transparent; font-size: 12px; }
+:root[data-workspace-look] .ws-picker-tab:is([aria-selected='true'], [aria-checked='true']) { background: transparent; color: var(--menu-ink); }
+.ws-picker-catalogue { display: flex; flex: none; align-items: center; gap: 4px; padding: 4px 4px 2px; }
+.ws-picker-catalogue > .ws-model-row { flex: 1; min-width: 0; }
+.ws-picker-free { flex: none; height: 27px; padding: 0 12px; border-radius: 8px; color: var(--color-fg3); font-size: 12px; }
+.ws-picker-free[aria-pressed='true'] { background: var(--color-tile); color: var(--menu-ink); }
+.ws-picker-free:focus-visible { outline: 1px solid var(--color-focus); outline-offset: -1px; }
+:root[data-workspace-look] .ws-model-list { padding: 0.5px 4px 0; }
+.ws-model-list[data-more-below] { mask-image: linear-gradient(to bottom, black calc(100% - 20px), transparent); }
+.ws-model-list[data-more-above] { mask-image: linear-gradient(to bottom, transparent, black 20px); }
+.ws-model-list[data-more-above][data-more-below] { mask-image: linear-gradient(to bottom, transparent, black 20px, black calc(100% - 20px), transparent); }
+.ws-model-list::-webkit-scrollbar { width: 3px; }
+.ws-model-list::-webkit-scrollbar-thumb { border-radius: 2px; background: transparent; }
+.ws-model-list:hover::-webkit-scrollbar-thumb { background: var(--color-tile); }
+/* A provider's name over its models: the design's own compact list label (11/16, 8 pt in, 4 pt above and below). */
+.ws-model-provider { height: 24px; padding: 4px 8px; color: var(--color-fg3); font-size: 11px; font-weight: var(--font-weight-medium, 500); line-height: 16px; }
+.ws-model-row:not(:has(.ws-model-badge), .ws-connect *) [data-menu-label] { margin-right: 50px; }
+:root[data-workspace-look] .ws-picker-menu .ws-model-row { gap: 8px; height: 36px; min-height: 0; margin-bottom: 2px; padding: 0 8px; border-radius: 6px; }
+:root[data-workspace-look] .ws-picker-menu .ws-model-row [data-menu-icon] { width: 16px; height: 16px; }
+:root[data-workspace-look] .ws-picker-menu .ws-model-row [data-menu-icon] svg { width: 14px; height: 14px; }
+:root[data-workspace-look] .ws-picker-menu .ws-model-row [data-menu-label] { font-size: 13px; line-height: 20px; color: var(--menu-ink); }
+:root[data-workspace-look] .ws-picker-menu .ws-model-row.is-current { background: var(--color-tile-soft); }
+:root[data-workspace-look] .ws-picker-menu .ws-model-row.is-down :is([data-menu-label], [data-menu-icon], .ws-model-badge) { color: var(--color-fg5, var(--color-fg4)); }
+/* A model that cannot run now stays flat under the pointer; its card still opens. */
+:root[data-workspace-look] .ws-picker-menu .ws-model-row.is-down { --sidebar-hover-color: transparent; background: transparent; }
+:root[data-workspace-look] .ws-picker-foot { padding: 4px 4px 4.5px; border-top-color: var(--color-line2); }
+:root[data-workspace-look] .ws-picker-menu .ws-picker-foot .ws-model-row { background: transparent; height: 32px; margin: 0; color: var(--color-fg2); }
+:root[data-workspace-look] .ws-picker-menu .ws-picker-foot .ws-model-row [data-menu-label] { font-size: 12px; line-height: 16px; color: var(--color-fg2); }
+:root[data-workspace-look] .ws-picker-foot .ws-model-row [data-menu-icon] { width: 14px; color: var(--color-fg3); }
+
+/* Connecting a maker inside the menu: the list's own rows and field, a filled row for the one thing to press. */
+.ws-connect { min-height: 0; flex: 1; padding: 4px; overflow-y: auto; }
+.ws-connect-name { display: flex; align-items: center; gap: 9px; height: 36px; padding: 0 9px; color: var(--menu-ink, var(--color-fg)); font-size: 13px; font-weight: var(--font-weight-medium, 500); }
+.ws-connect-note { padding: 4px 9px 8px; color: var(--color-fg3); font-size: 12px; line-height: 17px; overflow-wrap: anywhere; }
+.ws-connect-note.is-error { color: var(--color-red); }
+:root[data-workspace-look] .ws-connect .ws-picker-tabs { margin: 0 0 4px; }
+.ws-connect-source { display: block; color: var(--color-fg4); font-family: var(--font-mono); font-size: 11px; }
+:root[data-workspace-look] .ws-connect .ws-connect-field { height: 36px; margin: 0 0 4px; }
+.ws-connect-field[data-bad] { outline: 1px solid color-mix(in srgb, var(--color-red) 55%, transparent); outline-offset: -1px; }
+:root[data-workspace-look] .ws-picker-menu .ws-connect-button { margin-bottom: 4px; background: var(--color-tile); text-align: center; }
+
+/* The side card: 340 wide, 12 pt padding, 8 pt between blocks, the effort words 16 apart. */
+:root[data-workspace-look] .ws-model-card { padding: 12px 12px 17px 11.5px; border-color: var(--pop-line); border-radius: 8px; background: var(--color-pop-body, var(--color-raised)); }
+:root[data-workspace-look] .ws-model-card-name { color: color-mix(in srgb, var(--color-fg) 45%, var(--color-ink)); line-height: 20px; }
+:root[data-workspace-look] .ws-model-card-provider { margin-top: 8px; color: color-mix(in srgb, var(--color-fg2) 75%, var(--color-ink)); line-height: 20px; }
+:root[data-workspace-look] .ws-model-card-rule { margin: 12px 0 8px 0.5px; border-color: var(--color-line2); }
+:root[data-workspace-look] .ws-model-card-label { gap: 4px; color: color-mix(in srgb, var(--color-fg3) 82%, var(--color-ink)); font-size: 11px; }
+:root[data-workspace-look] .ws-model-card-label svg { translate: 0 -0.5px; }
+:root[data-workspace-look] .ws-effort-scale { justify-content: flex-start; flex-wrap: wrap; gap: 4px 16px; margin: 8px -12px 0 -11.5px; padding: 2px 12px 2px 11.5px; overflow-x: auto; scrollbar-width: none; }
+:root[data-workspace-look] .ws-effort-scale:has(:nth-child(7)) { column-gap: 8px; }
+:root[data-workspace-look] .ws-effort-step { flex: none; padding: 0 0 9px; color: var(--color-fg3); font-weight: var(--font-weight-medium, 500); line-height: 16px; }
+:root[data-workspace-look] .ws-effort-step[aria-checked='true'] { color: var(--menu-ink, var(--color-fg)); }
+:root[data-workspace-look] .ws-effort-step[aria-checked='true']::after { bottom: 3px; width: 4px; height: 4px; margin-left: -2px; }
+:root[data-workspace-look] [data-composer-model] { background: transparent; }
+:root[data-workspace-look] [data-composer-row] [data-composer-model]:hover [data-model-label] { color: var(--color-fg); }
+:root[data-workspace-look] [data-composer-row] [data-composer-model] [data-model-label] { max-width: 107px; }
+:root[data-workspace-look] [data-composer-row] [data-composer-model] > svg:last-child { margin-left: 2.5px; }
+
+/* The design's corners are squircles: flatter sides, a quicker turn. Radii are its own steps (16 pop-up, 12 row, 8 inner pill). */
+:root[data-workspace-look] { --pop-line: color-mix(in srgb, var(--color-line2) 82%, var(--color-app)); }
+:root[data-workspace-look] .menu-motion { border-color: var(--pop-line); corner-shape: squircle; border-radius: 16px; }
+:root[data-workspace-look] :is(.ws-plus-menu, .ws-task-menu, .ws-picker-menu) [data-menu-item], :root[data-workspace-look] .ws-picker-menu .ws-model-row { corner-shape: squircle; border-radius: 12px; }
+:root[data-workspace-look] .menu-motion.ws-picker-menu { border-color: var(--color-pop-head-line); border-top-color: var(--color-pop-head-top, var(--color-pop-head-line)); border-radius: 16px 16px 17px 18px; }
+:root[data-workspace-look] .ws-picker-body { corner-shape: squircle; border-radius: 12px 12px 0 0; }
+:root[data-workspace-look] .ws-picker-tabs { corner-shape: squircle; border-radius: 12px; }
+:root[data-workspace-look] .ws-picker-tabs::before { corner-shape: squircle; border-radius: 8px; }
+
+/* The rail's "..." list: 200 x 211, 32 pt rows: grip 24, icon and name, pin 24. Six rows show, the rest scroll. */
+.ws-areas-list { max-height: 201px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
+.ws-areas-row { display: flex; align-items: center; gap: 4px; height: 32px; border-radius: 4px; color: color-mix(in srgb, var(--color-fg) 60%, var(--color-ink)); font-size: 12px; line-height: 16px; cursor: default; }
+.ws-areas-row.is-dragged { opacity: 0.5; }
+.ws-areas-row:focus-visible { outline: 1px solid var(--color-focus); outline-offset: -1px; }
+.ws-areas-grip, .ws-areas-pin { display: grid; flex: none; width: 24px; height: 24px; place-items: center; border-radius: 6px; }
+.ws-areas-grip, .ws-areas-pin { padding-top: 0.5px; }
+.ws-areas-grip { padding-right: 0.5px; color: color-mix(in srgb, var(--color-fg3) 85%, var(--color-ink)); cursor: grab; }
+.ws-areas-grip[data-fixed] { cursor: default; }
+.ws-areas-name { display: flex; min-width: 0; flex: 1; align-items: center; gap: 8px; padding-left: 6px; }
+.ws-areas-icon { margin: 0 -1px 0 1px; display: grid; flex: none; width: 16px; height: 16px; place-items: center; }
+.ws-areas-sep { margin: 4px 4px; border-top: 1px dashed var(--color-line2); }
+
+/* While its menu is open the user's character keeps the rail's own colour around it. */
+:root[data-workspace-look] .workspace-rail-account [data-sidebar-footer][aria-expanded='true']::before { opacity: 0; }
+/* Account menu: 224 x 306, 32 pt rows, 16 pt icon slots 6 pt in, words at 13 pt. */
+:root[data-workspace-look] .menu-motion.ws-account-menu { margin-top: 0.25px; padding-top: 3.5px; }
+:root[data-workspace-look] .ws-account-menu { --menu-ink: color-mix(in srgb, var(--color-fg) 45%, var(--color-ink)); }
+:root[data-workspace-look] .ws-account-menu [data-menu-item] { gap: 7px; height: 32px; min-height: 0; padding: 0 6.5px 0 7px; corner-shape: squircle; border-radius: 8px; }
+:root[data-workspace-look] .ws-account-menu [data-menu-icon] { width: 16px; height: 16px; margin: 0; color: var(--menu-ink); }
+:root[data-workspace-look] .ws-account-menu [data-menu-icon] svg { width: 14px; height: 14px; }
+:root[data-workspace-look] .ws-account-menu [data-menu-label] { color: var(--menu-ink); font-size: 13px; line-height: 16px; }
+:root[data-workspace-look] .ws-account-menu [data-menu-item].text-red :is([data-menu-label], [data-menu-icon]) { color: var(--menu-red); }
+:root[data-workspace-look] .ws-account-menu [data-menu-chevron] { width: 16px; height: 16px; margin: 0; color: var(--menu-ink); }
+:root[data-workspace-look] .ws-account-menu [role='separator'] { margin: 3.5px 6px 4.5px; }
+:root[data-workspace-look] .ws-account-menu :has(> [data-menu-kbd]) { gap: 4px; margin: 1px 1.5px 0 0; }
+:root[data-workspace-look] .ws-account-menu [data-menu-kbd] { min-width: 18px; height: 18px; padding: 0 3px 0 1.5px; border-radius: 4px; background: var(--color-menu-on); color: var(--color-fg); font-size: 11px; line-height: 18px; }
+
+/* Usage pop-up, 344 wide: a line per limit, full = all of it left. Taller than the window, the middle scrolls; head and foot stay. */
+:root[data-workspace-look] .menu-motion.ws-usage { margin-top: 0.5px; padding: 0; }
+.ws-usage [data-subscription-usage] { display: flex; max-height: calc(100vh - 20px); flex-direction: column; color: var(--color-fg3); font-size: 12px; font-variant-numeric: tabular-nums; line-height: 16px; }
+/* Liquid Glass pop-ups let the page's words through: numbers need a solid ground. */
+:root[data-colorway='liquid-glass'] .ws-usage [data-subscription-usage] { border-radius: inherit; background: var(--way-surface); }
+.ws-usage :is(h2, h3, b) { color: var(--color-fg); font-size: 13px; font-weight: var(--font-weight-medium, 500); line-height: 18px; white-space: nowrap; }
+.ws-usage-head { display: flex; flex: none; align-items: center; justify-content: space-between; padding: 10px 10px 4px 16px; }
+.ws-usage-head button { display: grid; width: 24px; height: 24px; place-items: center; border-radius: 7px; color: var(--color-fg3); }
+.ws-usage-head button:disabled { opacity: 0.45; }
+.ws-usage-body { min-height: 0; overflow-y: auto; padding: 0 16px; scrollbar-width: none; }
+.ws-usage-plan { display: grid; grid-template-columns: 16px minmax(0, 1fr); align-items: center; column-gap: 10px; padding: 8px 0 14px; animation: ws-usage-rise 320ms var(--ease-out-quint) calc(var(--i) * 35ms) backwards; }
+.ws-usage-plan > :not(svg) { grid-column: 2; }
+.ws-usage-plan + .ws-usage-plan { padding-top: 13px; border-top: 1px solid var(--color-line2); }
+.ws-usage-plan h3 { display: flex; min-width: 0; align-items: baseline; gap: 6px; }
+.ws-usage-plan h3 span { overflow: hidden; color: var(--color-fg3); font-size: 12px; font-weight: var(--font-weight-normal, 400); line-height: 16px; text-overflow: ellipsis; }
+.ws-usage-plan p { padding-top: 3px; }
+.ws-usage-limit { --usage-mark: color-mix(in srgb, var(--color-ink) 38%, transparent); display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: baseline; gap: 5px 8px; padding-top: 7px; }
+/* Only the limit that stops the plan first speaks up, and any that is nearly out. */
+.ws-usage-limit[data-lead] { --usage-mark: var(--color-fg2); }
+.ws-usage-limit[data-level='near'] { --usage-mark: var(--color-amber); }
+.ws-usage-limit[data-level='out'] { --usage-mark: var(--color-red); }
+.ws-usage-limit:is([data-lead], [data-level='near'], [data-level='out']) > span:first-child { color: var(--color-fg2); }
+.ws-usage-limit:is([data-level='near'], [data-level='out']) b { color: var(--usage-mark); }
+.ws-usage-limit:not([data-lead], [data-level='near'], [data-level='out']) b { color: var(--color-fg3); font-size: 12px; font-weight: var(--font-weight-normal, 400); line-height: 16px; }
+.ws-usage-line { position: relative; overflow: hidden; grid-column: 1 / -1; height: 3px; border-radius: 2px; background: color-mix(in srgb, var(--color-ink) 11%, transparent); }
+.ws-usage-line::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: var(--usage-mark); transform: translateX(calc(var(--left) * 1% - 100%)); transition: transform 400ms var(--ease-out-quint); animation: ws-usage-fill 760ms var(--ease-out-quint) calc(90ms + var(--i) * 45ms) backwards; }
+.ws-usage-error { padding: 8px 0 10px; color: var(--color-err); }
+.ws-usage-empty { display: grid; justify-items: center; gap: 2px; padding: 26px 0 24px; text-align: center; }
+.ws-usage-empty p { color: var(--color-fg); font-size: 13px; line-height: 18px; }
+.ws-usage-foot { display: flex; flex: none; align-items: center; margin: 0 16px; padding: 7px 0 8px; border-top: 1px solid var(--color-line2); }
+.ws-usage-keys { display: flex; min-width: 0; align-items: center; gap: 7px; }
+.ws-usage-keys > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ws-usage-details { flex: none; margin: 0 -6px 0 auto; padding: 3px 6px; border-radius: 7px; color: var(--color-fg2); }
+/* Opening: the plans settle one after another and every line fills once. */
+@keyframes ws-usage-rise { from { opacity: 0; transform: translateY(5px); } }
+@keyframes ws-usage-fill { from { transform: translateX(-101%); } }
+[data-motion='reduce'] .ws-usage-plan, [data-motion='reduce'] .ws-usage-line::after { animation: none; transition: none; }
+@media (prefers-reduced-motion: reduce) { .ws-usage-plan, .ws-usage-line::after { animation: none; transition: none; } }
+
+/* The design's other shapes: its buttons, fields, cards, sheets and pop-ups all turn on one 16 pt squircle,
+   about as round as a 9 pt arc; a control lower than 32 pt simply uses half its height. Low weight on purpose: any rule
+   above that measured a shape itself still wins. Left alone: switches, the sidebar (its own rows) and Dots. */
+:root[data-workspace-look] :where(
+  .rounded-\[8px\], .rounded-\[9px\], .rounded-\[10px\], .rounded-\[11px\], .rounded-\[12px\], .rounded-\[13px\], .rounded-\[14px\], .rounded-\[16px\]
+):where(:not([role='switch'], [role='switch'] *, [data-code-sidebar] *, [data-dot-chat] *, [data-dots-chat-mode] *)) { border-radius: 16px; corner-shape: squircle; }
+/* A plan over the chat: the design's bigger 28 pt squircle, the chat box's own roundness. */
+:root[data-workspace-look] :where([data-plan-card]) { border-radius: 28px; corner-shape: squircle; }
+
+/*
+ * The folder picker and its button under the message box, in every look (FolderPicker.tsx). Sizes set: 320 wide and
+ * at most 320 high, 8 pt sides, places
+ * 28 x 32 with a 4 pt dot, the search box 28, rows 28 and actions 32, 2 apart; 12/16 words, 14 pt icons.
+ * Its see-through ground is in glass.css.
+ */
+:root .menu-motion.menu-motion.folder-menu {
+  gap: 2px;
+  overflow: hidden;
+  padding: 4px 8px;
+  border-color: var(--color-line2);
+  border-radius: 8px;
+  corner-shape: round;
+  color: var(--folder-ink, var(--color-fg2));
+  font-size: 12px;
+  line-height: 16px;
+}
+:root .menu-motion.menu-motion.folder-menu[data-state='open'] { animation: folder-menu-in 150ms cubic-bezier(0.16, 1, 0.3, 1); transition: none; }
+@keyframes folder-menu-in { from { opacity: 0; transform: translateY(-4px) scale(0.95); } }
+:root[data-motion='reduce'] .menu-motion.menu-motion.folder-menu[data-state='open'] { animation: none; }
+@media (prefers-reduced-motion: reduce) { :root .menu-motion.menu-motion.folder-menu[data-state='open'] { animation: none; } }
+.folder-panel { display: flex; flex-direction: column; min-height: 0; max-height: 310px; }
+.folder-places { position: relative; display: flex; flex: none; gap: 4px; height: 42px; padding-left: 2px; }
+.folder-place { position: relative; display: grid; width: 28px; height: 32px; place-items: center; border-radius: 8px; corner-shape: squircle; color: var(--folder-ink, var(--color-fg2)); }
+.folder-place:hover { color: var(--color-fg); }
+.folder-place:focus-visible { outline: 1px solid var(--color-focus); outline-offset: -1px; }
+/* One dot under the chosen place; it slides to the other one, stretching on the way. */
+.folder-places::after { content: ''; position: absolute; top: 30px; left: 14px; width: 4px; height: 4px; border-radius: 2px; background: var(--color-fg); }
+.folder-places[data-at='cloud']::after { translate: 32px; }
+.folder-places[data-moved]::after { transition: translate 240ms cubic-bezier(0.22, 1, 0.36, 1); animation: folder-dot-right 240ms cubic-bezier(0.22, 1, 0.36, 1); }
+.folder-places[data-moved][data-at='local']::after { animation-name: folder-dot-left; }
+@keyframes folder-dot-right { 50% { scale: 3.5 1; } }
+@keyframes folder-dot-left { 50% { scale: 3.5 1; } }
+:root[data-motion='reduce'] .folder-places::after { transition: none; animation: none; }
+@media (prefers-reduced-motion: reduce) { .folder-places.folder-places::after { transition: none; animation: none; } }
+.folder-search {
+  flex: none;
+  width: 100%;
+  height: 28px;
+  padding: 0 13px;
+  border: 0;
+  border-radius: 16px;
+  corner-shape: squircle;
+  outline: 0;
+  background: var(--color-tile);
+  color: var(--color-fg);
+  font-size: 12px;
+  line-height: 16px;
+}
+.folder-search::placeholder { color: var(--color-fg4); opacity: 1; }
+.folder-rows { display: flex; flex-direction: column; min-height: 0; margin-top: 2px; }
+.folder-list { display: flex; flex-direction: column; gap: 2px; min-height: 28px; overflow-y: auto; overscroll-behavior: contain; scroll-padding-block: 16px; scrollbar-width: none; }
+.folder-list[data-more-below] { mask-image: linear-gradient(to bottom, black calc(100% - 16px), transparent); }
+.folder-list[data-more-above] { mask-image: linear-gradient(to bottom, transparent, black 16px); }
+.folder-list[data-more-above][data-more-below] { mask-image: linear-gradient(to bottom, transparent, black 16px, black calc(100% - 16px), transparent); }
+.folder-actions { display: flex; flex: none; flex-direction: column; gap: 2px; margin-top: 4px; padding-top: 4px; border-top: 1px solid var(--color-line2); }
+.folder-row, :root .menu-motion.menu-motion.folder-menu [data-menu-item] {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  height: 28px;
+  min-height: 0;
+  padding: 0 8px;
+  border-radius: 16px;
+  corner-shape: squircle;
+  color: inherit;
+  cursor: pointer;
+}
+:is(.folder-row.is-action, :root .menu-motion.menu-motion.folder-menu [data-menu-item]) { height: 32px; }
+:is(.folder-row[data-active], :root .menu-motion.menu-motion.folder-menu [data-menu-item]:is(:hover, :focus-visible)) { color: var(--color-fg); }
+:is(.folder-row-icon, :root .menu-motion.menu-motion.folder-menu [data-menu-icon]) { display: grid; flex: none; width: 14px; height: 14px; margin: 0; place-items: center; color: inherit; }
+:root .menu-motion.menu-motion.folder-menu :is([data-menu-icon] svg, .folder-row-icon svg) { width: 14px; height: 14px; }
+:root .menu-motion.menu-motion.folder-menu [data-menu-label] { font-size: 12px; line-height: 16px; }
+.folder-empty { padding: 12px 8px; }
+.folder-note { padding: 6px 8px; color: var(--color-fg4); }
+.folder-soon { padding: 6px 8px 14px; }
+
+/* The button: 28 high, 8 pt in from the box's edge, a quieter icon. */
+[data-composer-footer] .folder-button {
+  display: flex;
+  min-width: 0;
+  max-width: 280px;
+  height: 28px;
+  margin-block: -2px;
+  align-items: center;
+  gap: 6px;
+  padding: 0 8px;
+  border-radius: 8px;
+  color: var(--folder-ink, var(--color-fg2));
+  font-size: 12px;
+  line-height: 16px;
+}
+[data-composer-footer] .folder-button:is(:hover, :focus-visible, [aria-expanded='true']:hover) { color: var(--color-fg); }
+[data-composer-footer] .folder-button:focus-visible { outline: 1px solid var(--color-focus); outline-offset: -1px; }
+[data-composer-footer] .folder-button > svg { flex: none; width: 14px; height: 14px; }
+[data-composer-footer] .folder-button > svg:not([style]) { color: var(--folder-ink-quiet, var(--color-fg3)); }
+:root[data-workspace-look] [data-composer-footer] > .folder-button:first-child { height: 28px; margin-left: 0; padding: 0 8px; }
+:root[data-workspace-look] [data-workspace-home] [data-composer-footer] { margin-top: 8px; }

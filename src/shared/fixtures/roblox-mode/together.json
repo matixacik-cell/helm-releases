@@ -1,0 +1,40 @@
+{
+  "me": {
+    "id": "00000000-0000-4000-8000-000000000001"
+  },
+  "projects": [
+    {
+      "workspace": "__DIR__/rescue-animals",
+      "code": "HELM-0400-20G3-0G2G-C1R8-1450-P30D-1R7Q-P8KB-48X2-4WH2-5GH7-08HT-64S3-6D1N-6RVK-GE9C-49S2-4EH2-CXM3-MRB3-DNJJ-YWK5-EDHQ-AS9D-C5Q6-JVB1-DHSJ-4ZDZ-T0",
+      "kind": "roblox",
+      "repo": "https://github.com/acme/rescue-animals",
+      "branch": "main",
+      "placeId": 123456789,
+      "root": "__DIR__/rescue-animals",
+      "codeAt": 1765000000000,
+      "short": "HELM-2345-67A"
+    },
+    {
+      "workspace": "__DIR__/loose-game",
+      "code": "HELM-0481-24GK-2GAH-C5RR-34D1-P70X-3RFQ-P8KB-48X2-4WH2-5GH7-08HT-6MTQ-TQ9J",
+      "kind": "roblox",
+      "repo": null,
+      "branch": "main",
+      "placeId": 55,
+      "root": "__DIR__/loose-game",
+      "codeAt": 1765000000000,
+      "short": "HELM-JKMN-PQ5"
+    },
+    {
+      "workspace": "__DIR__/bakery-site",
+      "code": "HELM-04G2-28H3-4GJJ-C9S8-54N2-PB1D-5RQQ-P8KJ-48X2-4SV8-79GP-6VB5-5XH6-2TV5-E9WJ-TWV9-EHJJ-4ZAZ-9G",
+      "kind": "git",
+      "repo": "https://github.com/acme/bakery-site",
+      "branch": "main",
+      "placeId": null,
+      "root": "__DIR__/bakery-site",
+      "codeAt": 1765000000000,
+      "short": "HELM-3456-78Y"
+    }
+  ]
+}

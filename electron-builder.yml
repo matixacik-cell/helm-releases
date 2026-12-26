@@ -1,0 +1,195 @@
+# Packs Helm. `npm run package` -> dist/mac-arm64/Helm.app (Mac dir, for the e2e tests).
+# Installers: `npm run dist:mac` (DMG + zip, arm64), `npm run dist:win` (NSIS x64).
+appId: com.matixacik.helm
+productName: Tinihero
+copyright: Tinihero
+directories:
+  output: dist
+  buildResources: build
+files:
+  - package.json
+  - out/**
+  - LICENSE
+  - THIRD_PARTY_NOTICES.md
+  - src/renderer/src/assets/file-types/LICENSE.txt
+  - src/renderer/src/components/ui/step-rail/LICENSE.txt
+  # The browser tools (helm-browser CLI + MCP server) are run by the AI's own
+  # processes, so they must be real files outside the asar archive.
+  - src/main/browser/bin/**
+  - "!src/main/browser/bin/*.test.*"
+  # Same for the knowledge tools (helm-knowledge CLI + helm-knowledge-mcp).
+  - src/main/chat-search/bin/**
+  - src/main/knowledge/bin/**
+  - "!src/main/knowledge/bin/*.test.*"
+  # Same for helm-plan (the AI's checklist, Pi chats).
+  - src/main/plan/bin/**
+  # Same for Claude's shell guard hook.
+  - src/main/shell-guard/bin/**
+  # Same for the connectors' headersHelper (fresh sign-in headers for Claude).
+  - src/main/connectors/bin/**
+  # Same for propose_automation (helm-automation CLI + helm-automation-mcp).
+  - src/main/automations/bin/**
+  - "!**/*.map"
+  # Same for the sites tools (helm-sites CLI + helm-sites-mcp).
+  - src/main/sites/bin/**
+  - "!src/main/sites/bin/*.test.*"
+  # The `node` stand-in for the built-in taste skill's scripts (a computer with no Node).
+  - src/main/skills/bin/**
+  # Helm for Chrome ("Control your Chrome"): Helm copies it to <userData>/chrome-extension for Chrome to load.
+  - src/main/chrome/extension/**
+  # Same for the computer tool (helm-computer CLI + helm-computer-mcp).
+  - src/main/computer/bin/**
+  - "!src/main/computer/bin/*.test.*"
+  # node-pty (Terminal panel): only its runtime + prebuilt binaries (no sources, no debug symbols).
+  - "!node_modules/node-pty/{src,deps,third_party,scripts,typings}/**"
+  - "!node_modules/node-pty/**/*.pdb"
+  - "!node_modules/node-pty/prebuilds/*-arm64/conpty/**"
+  # Only this build's arch of node-pty's binaries (Mac = arm64, Windows = x64; the other OS's
+  # folder of that arch is tiny). Never add a `files:` list under mac:/win: — it REPLACES this
+  # list, and one holding only exclusions packs the whole repo (docs, sources, fixtures).
+  - "!node_modules/node-pty/prebuilds/*-!(${arch})/**"
+  - "!out/browser-harness/**"
+  # The Heroes' program for a Linux computer goes in as one file (scripts/after-pack.cjs).
+  - "!out/runner/**"
+  - "!out/dots-vm/**"
+  - "!out/heroes-computer.tgz"
+  - "!out/e2e-hero-computer/**"
+  # No unit tests of the AI's tools in the app.
+  - "!src/main/*/bin/*.test.*"
+  # Never: keys, local data, the staged Pi (it goes in as extraResources below).
+  - "!**/.env*"
+  - "!build/pi/**"
+asarUnpack:
+  # The Node-mode document writer and its bundled code run outside app.asar.
+  - out/main/document-cli.js
+  - out/main/chunks/**
+  - src/main/browser/bin/**
+  - src/main/sites/bin/**
+  - src/main/chat-search/bin/**
+  - src/main/knowledge/bin/**
+  - src/main/automations/bin/**
+  - src/main/computer/bin/**
+  - src/main/chrome/extension/**
+  - src/main/shell-guard/bin/**
+  - src/main/connectors/bin/**
+  - src/main/skills/bin/**
+  # node-pty loads pty.node / conpty.node and runs spawn-helper / OpenConsole.exe: real files.
+  - node_modules/node-pty/**
+# node-pty 1.1.0 ships N-API prebuilds (Mac arm64/x64, Windows x64/arm64): ABI-stable,
+# so they load in Electron as-is; no per-Electron native rebuild is needed.
+  - src/main/plan/bin/**
+npmRebuild: false
+# helm://join/<code> links (Work together's Share sheet) open Helm's Join sheet (Mac Info.plist, Windows NSIS registry).
+protocols:
+  - name: Tinihero
+    schemes:
+      - helm
+# Pi, the engine for every API-key brain (scripts/stage-pi.mjs), goes into resources/pi
+# with its node_modules (extraResources would leave those out).
+afterPack: scripts/after-pack.cjs
+# Auto-update feed: the public downloads-only repo's latest release (src/main/updater).
+# electron-builder writes latest.yml / app-update.yml from this; every
+# published download is signed with an Ed25519 key (src/main/updater/public-key.ts). Nothing is uploaded by a build.
+publish:
+  provider: generic
+  url: https://github.com/matixacik-cell/tinihero/releases/latest/download
+mac:
+  # The .app inside the zip keeps the name Helm: an installed Helm.app only accepts an update that holds
+  # Helm.app. It renames itself to Tinihero.app afterwards (src/main/updater/rename.ts). after-pack.cjs calls
+  # the program itself Tinihero and leaves Contents/MacOS/Helm as a link for scheduled tasks.
+  executableName: Helm
+  # `npm run package` makes only the .app (dir); releases add `--mac dmg zip`.
+  target:
+    - target: dir
+      arch: [arm64]
+  artifactName: Tinihero-${version}-arm64-mac.${ext}
+  # Only this build's node-pty binaries.
+  # Logo: `npm run icon` makes these from scripts/logo/tinihero-logo.mjs.
+  # icon.icns = the light icon, the fallback for macOS before 26.
+  icon: build/icon.icns
+  # macOS 26+: Assets.car (build/Helm.icon compiled by actool) + CFBundleIconName give
+  # the closed app light, dark and tinted looks that follow the Mac. The two PNGs are
+  # the Dock icon while Helm runs, following Helm's own theme (src/main/dockIcon.ts).
+  extraResources:
+    # Helm's built-in skills (real files, so the AI can read them). Same on Windows below.
+    - from: skills
+      to: skills
+      # A skill's own tests (ui-ux ships scripts/tests/fixtures) never go in an installer.
+      filter: ['**/*', '!**/tests/**']
+    # The skill market's list as of the build (scripts/skill-market-snapshot.mjs): shown at once on first open.
+    - from: build/hero
+      to: hero
+    - from: build/skill-market-snapshot.json
+      to: skill-market-snapshot.json
+    - from: build/mac/Assets.car
+      to: Assets.car
+    - from: .cache/window-reader/helm-read-window
+      to: helm-read-window
+    # Wraps the key of the saved logins with the Mac's Secure Enclave (native/seal, src/main/logins/seal.ts).
+    - from: .cache/seal/helm-seal
+      to: helm-seal
+    # Computer use's native helper: its OWN app (id in scripts/computer/source-hash.mjs), built
+    # by scripts/computer/build.mjs and committed, so its signature (and the Accessibility /
+    # Screen Recording permissions macOS ties to it) stays the same across Helm updates.
+    # after-pack.cjs checks the packed copy still has the committed cdhash.
+    - from: "build/computer/Tinihero Computer.app"
+      to: "Tinihero Computer.app"
+    # Dictation's native helper: own app, committed, so the Microphone permission survives updates.
+    - from: "build/dictation/Tinihero Dictation.app"
+      to: "Tinihero Dictation.app"
+    - from: build/icon.png
+      to: dock/icon-light.png
+    - from: build/icon-dark.png
+      to: dock/icon-dark.png
+  category: public.app-category.developer-tools
+  # No Apple certificate and no notarising: electron-builder signs nothing here. after-pack.cjs puts a free
+  # (ad hoc) seal over the finished app, without it macOS calls a downloaded copy damaged.
+  identity: null
+  hardenedRuntime: false
+  gatekeeperAssess: false
+  darkModeSupport: true
+  extendInfo:
+    NSMicrophoneUsageDescription: Live uses ElevenLabs to transcribe your voice and speak replies.
+    NSHumanReadableCopyright: Tinihero
+    CFBundleIconName: Helm
+# The DMG installer (when a dmg target is added) and the coming Windows build
+# use the same (light) logo: Windows taskbar icons don't follow dark mode.
+dmg:
+  icon: build/icon.icns
+  artifactName: Tinihero-${version}-arm64.${ext}
+  # A new install is called Tinihero.app. No path = the app that was just packed.
+  contents:
+    - { x: 130, y: 220, type: file, name: Tinihero.app }
+    - { x: 410, y: 220, type: link, path: /Applications }
+win:
+  # Helm.exe stays: scheduled tasks and taskbar pins point at it, and the installer finds the running old one by it.
+  executableName: Helm
+  icon: build/icon.ico
+  target:
+    - target: nsis
+      arch: [x64]
+  # Unsigned: Windows SmartScreen shows "More info > Run anyway" once.
+  extraResources:
+    - from: skills
+      to: skills
+      filter: ['**/*', '!**/tests/**']
+    - from: build/hero
+      to: hero
+    - from: build/skill-market-snapshot.json
+      to: skill-market-snapshot.json
+    # Dictation's helper (scripts/dictation/build-win.mjs). The speech model is never bundled: it downloads on first use.
+    - from: build/dictation-win
+      to: dictation
+      filter:
+        - "*.exe"
+nsis:
+  # One click, per user, no admin: a new install goes to %LOCALAPPDATA%\Programs\Tinihero (build/installer.nsh), an
+  # update into the folder the app is in.
+  oneClick: true
+  perMachine: false
+  artifactName: Tinihero-Setup-${version}.${ext}
+  installerIcon: build/icon.ico
+  uninstallerIcon: build/icon.ico
+  shortcutName: Tinihero
+  # Uninstall removes Helm's automations from Task Scheduler (never on an update).
+  include: build/installer.nsh

@@ -1,0 +1,25 @@
+/* Heroes with no Hero yet (OnShift.tsx). Every size is one in a 1440 x 900 window times --s (crewLayout). */
+.crew-page { background: var(--soft-chat); color: var(--soft-text); }
+.crew-words { position: relative; z-index: 5; width: 100%; display: flex; flex-direction: column; align-items: center; padding: calc(30px * var(--s)) 12px calc(56px * var(--s)); text-align: center; pointer-events: none; }
+.crew-words > button { pointer-events: auto; }
+.crew-title { font-family: var(--font-display); font-weight: var(--font-weight-semibold, 600); font-size: calc(46px * var(--s)); line-height: 1.1; letter-spacing: -0.025em; text-wrap: balance; }
+.crew-line { margin-top: calc(12px * var(--s)); color: var(--soft-dim); font-size: calc(18px * var(--s)); line-height: 1.4; text-wrap: balance; }
+.crew-go { height: calc(52px * var(--s)); margin-top: calc(26px * var(--s)); padding: 0 calc(28px * var(--s)); border-radius: 999px; font-size: calc(17px * var(--s)); font-weight: var(--font-weight-semibold, 600); white-space: nowrap; }
+.crew-more { --hover-inset: -4px -10px; margin-top: calc(18px * var(--s)); border-radius: 8px; color: var(--soft-dim); font-size: max(12px, calc(14.5px * var(--s))); }
+.crew-more:hover { color: var(--soft-text); }
+:is(.crew-go, .crew-more):focus-visible { outline: 2px solid var(--color-focus); outline-offset: 3px; }
+
+.crew-hero { position: absolute; transform-origin: 50% 100%; transition: transform 460ms cubic-bezier(.22, 1.2, .36, 1); }
+.crew-hero.is-forward { transform: scale(1.06); }
+/* Head and cape, roughly: between two Heroes the page is the page. */
+.crew-hit { position: absolute; z-index: 4; outline: none; clip-path: polygon(20% 2%, 80% 2%, 86% 45%, 97% 98%, 3% 98%, 14% 45%); }
+/* Yours has no colour until you come for it. */
+.crew-hero path[data-part] { transition: fill 320ms ease-out, stroke 320ms ease-out; }
+.crew-hero.is-waiting path[data-part='0'] { fill: color-mix(in srgb, var(--soft-text) 32%, var(--soft-chat)); stroke: color-mix(in srgb, var(--soft-text) 32%, var(--soft-chat)); }
+.crew-hero.is-waiting path[data-part='1'] { fill: color-mix(in srgb, var(--soft-text) 46%, var(--soft-chat)); stroke: color-mix(in srgb, var(--soft-text) 46%, var(--soft-chat)); }
+.crew-hero.is-waiting path[data-part='2'] { fill: var(--soft-chat); stroke: var(--soft-chat); }
+.crew-job { position: absolute; z-index: 6; translate: -50% 0; padding: calc(8px * var(--s)) calc(15px * var(--s)); border-radius: 999px; background: var(--soft-text); color: var(--soft-chat); font-size: max(12px, calc(15px * var(--s))); line-height: 1.35; font-weight: var(--font-weight-medium, 500); white-space: nowrap; pointer-events: none; animation: crew-job-in 160ms ease-out; }
+@keyframes crew-job-in { from { opacity: 0; } }
+
+:root[data-motion='reduce'] .crew-page :is(.crew-hero, .crew-job, path) { transition: none; animation: none; }
+@media (prefers-reduced-motion: reduce) { .crew-page :is(.crew-hero, .crew-job, path) { transition: none; animation: none; } }

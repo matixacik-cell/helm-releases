@@ -1,0 +1,5 @@
+Category,Issue,Platform,Description,Do
+Keyboard,Focus return,Web,Dialog closes,Return focus to the control that opened it
+Forms,Error recovery,All,Invalid contact form,Keep the values and explain each error beside the field
+Motion,Reduced motion,All,Animation preference,Show the final state immediately when motion is reduced
+Layout,Text zoom,Web,Large type can clip button labels,Let labels wrap and test at double size

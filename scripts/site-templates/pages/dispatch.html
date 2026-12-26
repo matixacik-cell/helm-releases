@@ -1,0 +1,376 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dispatch | Ridgeway Landscaping</title>
+<style>
+  :root {
+    --bg: #ebe9e4;
+    --panel: #f6f5f1;
+    --card: #fcfbf9;
+    --line: #d8d4cc;
+    --line-soft: #e3e0d9;
+    --ink: #1f201d;
+    --ink-2: #3d3e39;
+    --muted: #6d6b64;
+    --green: #2e7a4c;
+    --green-bg: #dfeee3;
+    --amber: #a8640a;
+    --amber-bg: #f7e9cc;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font: 14px/1.45 -apple-system, "SF Pro Text", "Segoe UI", system-ui, sans-serif;
+    min-width: 1280px;
+    -webkit-font-smoothing: antialiased;
+  }
+  svg { display: block; }
+  .num { font-variant-numeric: tabular-nums; }
+
+  /* top bar */
+  .top {
+    height: 60px; background: var(--ink); color: #f1efe9;
+    display: flex; align-items: center; gap: 28px; padding: 0 28px;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 650; font-size: 15px; letter-spacing: -0.01em; }
+  .mark { width: 28px; height: 28px; border-radius: 7px; background: #e9e5da; color: var(--ink); display: grid; place-items: center; }
+  .tabs { display: flex; gap: 4px; }
+  .tabs a { color: #b9b6ad; text-decoration: none; padding: 7px 12px; border-radius: 7px; font-size: 13.5px; }
+  .tabs a.on { color: #fff; background: #34352f; }
+  .search {
+    margin-left: auto; width: 300px; height: 36px; border-radius: 8px; background: #2c2d28;
+    border: 1px solid #3c3d37; display: flex; align-items: center; gap: 8px; padding: 0 12px; color: #9a978d; font-size: 13px;
+  }
+  .search kbd { margin-left: auto; font: 11px ui-monospace, "SF Mono", monospace; color: #8b887f; border: 1px solid #45463f; border-radius: 4px; padding: 1px 5px; }
+  .btn-new {
+    height: 36px; padding: 0 14px 0 12px; border-radius: 8px; border: 0; background: #f1efe9; color: var(--ink);
+    font: 600 13.5px -apple-system, system-ui, sans-serif; display: flex; align-items: center; gap: 7px;
+    box-shadow: 0 2px 0 #9f9b90;
+  }
+  .me { width: 34px; height: 34px; border-radius: 50%; background: #c9b48a; color: var(--ink); display: grid; place-items: center; font-weight: 650; font-size: 12.5px; }
+
+  /* sub header */
+  .sub { padding: 26px 28px 18px; display: flex; align-items: flex-end; gap: 24px; }
+  .sub h1 { font-size: 26px; letter-spacing: -0.02em; font-weight: 700; }
+  .week { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 13.5px; margin-top: 4px; }
+  .arrow { width: 26px; height: 26px; border-radius: 6px; border: 1px solid var(--line); background: var(--card); display: grid; place-items: center; color: var(--ink-2); }
+  .sub-right { margin-left: auto; display: flex; gap: 10px; }
+  .stat { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 9px 14px; min-width: 128px; box-shadow: 0 1px 0 var(--line); }
+  .stat b { display: block; font-size: 20px; letter-spacing: -0.02em; }
+  .stat span { color: var(--muted); font-size: 12px; }
+  .stat.amber b { color: var(--amber); }
+  .stat.green b { color: var(--green); }
+
+  .filters { padding: 0 28px 18px; display: flex; gap: 8px; align-items: center; }
+  .chip {
+    height: 32px; border-radius: 16px; border: 1px solid var(--line); background: var(--card);
+    padding: 0 13px 0 6px; display: flex; align-items: center; gap: 7px; font-size: 13px; color: var(--ink-2);
+  }
+  .chip.plain { padding-left: 13px; }
+  .chip.on { background: var(--ink); color: #f6f4ee; border-color: var(--ink); }
+  .chip .ct { font-size: 11.5px; color: var(--muted); }
+  .chip.on .ct { color: #b7b4aa; }
+  .filters .sep { width: 1px; height: 20px; background: var(--line); margin: 0 6px; }
+  .filters .sort { margin-left: auto; color: var(--muted); font-size: 13px; display: flex; gap: 6px; align-items: center; }
+  .filters .sort b { color: var(--ink); font-weight: 600; }
+
+  /* avatars */
+  .av { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-size: 9.5px; font-weight: 700; color: #fff; letter-spacing: 0.02em; border: 2px solid var(--card); }
+  .avs { display: flex; }
+  .avs .av + .av { margin-left: -6px; }
+  .c-md { background: #4f6b52; } .c-tb { background: #7d6a4a; }
+  .c-ar { background: #8a5a4f; } .c-dp { background: #44607a; }
+  .c-lf { background: #5c5f8a; } .c-ko { background: #6a7b3c; }
+  .av.none { background: transparent; border: 1.5px dashed #a9a59b; color: #8d897f; }
+
+  /* board */
+  .board { padding: 0 28px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; align-items: start; }
+  .col { background: var(--panel); border: 1px solid var(--line-soft); border-radius: 12px; padding: 12px; }
+  .col-h { display: flex; align-items: center; gap: 8px; padding: 2px 4px 12px; font-weight: 650; font-size: 13.5px; }
+  .col-h .n { font-weight: 600; color: var(--muted); background: var(--bg); border-radius: 10px; padding: 0 8px; font-size: 12px; }
+  .col-h .plus { margin-left: auto; color: var(--muted); }
+  .cards { display: grid; gap: 10px; }
+  .card {
+    background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 12px 13px 11px;
+    box-shadow: 0 1px 0 #d2cec5;
+  }
+  .card .who { font-weight: 650; font-size: 14px; letter-spacing: -0.01em; }
+  .card .addr { color: var(--muted); font-size: 12.5px; margin-top: 1px; }
+  .tag { display: inline-flex; align-items: center; gap: 5px; margin-top: 9px; font-size: 12px; color: var(--ink-2); background: #efede7; border: 1px solid var(--line-soft); border-radius: 6px; padding: 2px 7px; }
+  .tag.pl { background: #e9ecf1; border-color: #dce1e8; }
+  .meta { display: flex; align-items: center; gap: 8px; margin-top: 11px; padding-top: 10px; border-top: 1px solid var(--line-soft); font-size: 12px; color: var(--muted); }
+  .meta .when { margin-left: auto; display: flex; align-items: center; gap: 5px; }
+  .pill { display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; font-weight: 600; border-radius: 6px; padding: 2px 7px; margin-top: 9px; margin-left: 4px; }
+  .pill.wait { background: var(--amber-bg); color: var(--amber); }
+  .pill.done { background: var(--green-bg); color: var(--green); margin-left: 0; }
+  .card.is-done .who { color: var(--ink-2); }
+  .bar { height: 4px; border-radius: 2px; background: #e6e3dc; margin-top: 10px; overflow: hidden; }
+  .bar i { display: block; height: 100%; background: var(--ink-2); border-radius: 2px; }
+  .progress-l { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--muted); margin-top: 6px; }
+  .amt { margin-left: auto; color: var(--ink); font-weight: 600; }
+
+  /* crew load */
+  .load { margin: 28px 28px 40px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 1px 0 var(--line); }
+  .load-h { display: flex; align-items: center; padding: 16px 20px; border-bottom: 1px solid var(--line-soft); }
+  .load-h h2 { font-size: 16px; letter-spacing: -0.01em; }
+  .load-h span { margin-left: auto; color: var(--muted); font-size: 12.5px; }
+  table { width: 100%; border-collapse: collapse; }
+  th { text-align: left; font-size: 12px; color: var(--muted); font-weight: 500; padding: 10px 20px; }
+  td { padding: 13px 20px; border-top: 1px solid var(--line-soft); font-size: 13.5px; vertical-align: middle; }
+  .crew { display: flex; align-items: center; gap: 10px; font-weight: 600; }
+  .hours { display: flex; align-items: center; gap: 10px; }
+  .hbar { width: 180px; height: 8px; border-radius: 4px; background: #ebe8e1; overflow: hidden; }
+  .hbar i { display: block; height: 100%; background: var(--ink-2); }
+  .hbar i.full { background: var(--amber); }
+  .muted { color: var(--muted); }
+  footer { padding: 0 28px 32px; color: var(--muted); font-size: 12px; display: flex; gap: 18px; }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="brand">
+    <div class="mark">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M2 13 L6.5 5 L9.5 10 L11.5 7 L14 13 Z" fill="#1f201d"/></svg>
+    </div>
+    Ridgeway Landscaping
+  </div>
+  <nav class="tabs">
+    <a class="on" href="#">Board</a>
+    <a href="#">Calendar</a>
+    <a href="#">Customers</a>
+    <a href="#">Invoices</a>
+    <a href="#">Crews</a>
+  </nav>
+  <div class="search">
+    <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="7" cy="7" r="4.8"/><path d="M10.6 10.6 L14 14"/></svg>
+    Search jobs, customers, addresses
+    <kbd>/</kbd>
+  </div>
+  <button class="btn-new">
+    <svg width="14" height="14" viewBox="0 0 14 14" stroke="currentColor" stroke-width="1.8"><path d="M7 2v10M2 7h10"/></svg>
+    New job
+  </button>
+  <div class="me">JR</div>
+</header>
+
+<section class="sub">
+  <div>
+    <h1>Jobs board</h1>
+    <div class="week">
+      <span class="arrow"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M7.5 2.5 L4 6 L7.5 9.5"/></svg></span>
+      <span class="arrow"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4.5 2.5 L8 6 L4.5 9.5"/></svg></span>
+      Week of Nov 10 to Nov 15
+    </div>
+  </div>
+  <div class="sub-right">
+    <div class="stat"><b class="num">12</b><span>Open jobs</span></div>
+    <div class="stat amber"><b class="num">3</b><span>Waiting on something</span></div>
+    <div class="stat green"><b class="num">$3,000</b><span>Invoiced since Wed</span></div>
+  </div>
+</section>
+
+<div class="filters">
+  <span class="chip on plain">All crews <span class="ct">16</span></span>
+  <span class="chip"><span class="avs"><span class="av c-md">MD</span><span class="av c-tb">TB</span></span>Crew 1, Marcos <span class="ct">3</span></span>
+  <span class="chip"><span class="avs"><span class="av c-ar">AR</span><span class="av c-dp">DP</span></span>Crew 2, Ana <span class="ct">4</span></span>
+  <span class="chip"><span class="avs"><span class="av c-lf">LF</span><span class="av c-ko">KO</span></span>Plumbing, Lou <span class="ct">5</span></span>
+  <span class="chip plain">Unassigned <span class="ct">4</span></span>
+  <span class="sep"></span>
+  <span class="chip plain">Landscaping</span>
+  <span class="chip plain">Plumbing</span>
+  <span class="sort">Sort by <b>Date</b>
+    <svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 3.5 L5 6.5 L8 3.5"/></svg>
+  </span>
+</div>
+
+<main class="board">
+  <!-- New requests -->
+  <section class="col">
+    <div class="col-h">New requests <span class="n">4</span>
+      <svg class="plus" width="14" height="14" viewBox="0 0 14 14" stroke="currentColor" stroke-width="1.6"><path d="M7 2v10M2 7h10"/></svg>
+    </div>
+    <div class="cards">
+      <article class="card">
+        <div class="who">Patricia Holm</div>
+        <div class="addr">418 Birchwood Ln</div>
+        <span class="tag">Fall cleanup + mulch</span>
+        <div class="meta"><span class="avs"><span class="av none">?</span></span>Est. 4 hrs<span class="when">Asked Nov 6</span></div>
+      </article>
+      <article class="card">
+        <div class="who">Greer Family Dental</div>
+        <div class="addr">2290 Commerce Pkwy</div>
+        <span class="tag pl">Irrigation winterize, 14 zones</span>
+        <div class="meta"><span class="avs"><span class="av none">?</span></span>Est. 2 hrs<span class="when">Asked Nov 7</span></div>
+      </article>
+      <article class="card">
+        <div class="who">Dale Whitaker</div>
+        <div class="addr">77 Orchard Rd</div>
+        <span class="tag pl">Leaking hose bib</span><span class="pill wait">Waiting on photos</span>
+        <div class="meta"><span class="avs"><span class="av none">?</span></span>Est. 1 hr<span class="when">Asked Nov 7</span></div>
+      </article>
+      <article class="card">
+        <div class="who">Sunny Acres HOA</div>
+        <div class="addr">1 Meadowview Ct</div>
+        <span class="tag">Leaf removal, common areas</span>
+        <div class="meta"><span class="avs"><span class="av none">?</span></span>Est. 1.5 days<span class="when">Asked Nov 5</span></div>
+      </article>
+    </div>
+  </section>
+
+  <!-- Scheduled -->
+  <section class="col">
+    <div class="col-h">Scheduled <span class="n">5</span>
+      <svg class="plus" width="14" height="14" viewBox="0 0 14 14" stroke="currentColor" stroke-width="1.6"><path d="M7 2v10M2 7h10"/></svg>
+    </div>
+    <div class="cards">
+      <article class="card">
+        <div class="who">Rosa Navarro</div>
+        <div class="addr">1203 Kettle Creek Dr</div>
+        <span class="tag">Paver patio repair</span>
+        <div class="meta"><span class="avs"><span class="av c-md">MD</span><span class="av c-tb">TB</span></span>7:30 AM<span class="when">Mon, Nov 10</span></div>
+      </article>
+      <article class="card">
+        <div class="who">Hank &amp; June Ostrowski</div>
+        <div class="addr">56 Laurel St</div>
+        <span class="tag pl">Water heater swap, 50 gal</span><span class="pill wait">Waiting on parts</span>
+        <div class="meta"><span class="avs"><span class="av c-lf">LF</span></span>9:00 AM<span class="when">Tue, Nov 11</span></div>
+      </article>
+      <article class="card">
+        <div class="who">Pine Hollow Library</div>
+        <div class="addr">300 Main St</div>
+        <span class="tag">Shrub trim + bed edging</span>
+        <div class="meta"><span class="avs"><span class="av c-ar">AR</span><span class="av c-dp">DP</span></span>8:00 AM<span class="when">Tue, Nov 11</span></div>
+      </article>
+      <article class="card">
+        <div class="who">Brian Callahan</div>
+        <div class="addr">9 Fox Run</div>
+        <span class="tag pl">Sprinkler blowout</span>
+        <div class="meta"><span class="avs"><span class="av c-ko">KO</span></span>1:30 PM<span class="when">Wed, Nov 12</span></div>
+      </article>
+      <article class="card">
+        <div class="who">Mei Lin Park</div>
+        <div class="addr">640 Grove Ave</div>
+        <span class="tag">Aeration + overseed</span>
+        <div class="meta"><span class="avs"><span class="av c-ar">AR</span><span class="av c-dp">DP</span></span>10:00 AM<span class="when">Thu, Nov 13</span></div>
+      </article>
+    </div>
+  </section>
+
+  <!-- In progress -->
+  <section class="col">
+    <div class="col-h">In progress <span class="n">3</span>
+      <svg class="plus" width="14" height="14" viewBox="0 0 14 14" stroke="currentColor" stroke-width="1.6"><path d="M7 2v10M2 7h10"/></svg>
+    </div>
+    <div class="cards">
+      <article class="card">
+        <div class="who">Tom Reyes</div>
+        <div class="addr">2215 Ridge Rd</div>
+        <span class="tag">Block retaining wall, 32 ft</span>
+        <div class="bar"><i style="width:62%"></i></div>
+        <div class="progress-l"><span>Day 2 of 3</span><span>Caps go on Fri</span></div>
+        <div class="meta"><span class="avs"><span class="av c-md">MD</span><span class="av c-tb">TB</span></span>On site<span class="when">Since 7:10 AM</span></div>
+      </article>
+      <article class="card">
+        <div class="who">Cedar Point Apartments</div>
+        <div class="addr">18 Lakeshore Blvd, Bldg C</div>
+        <span class="tag pl">Main line clog, camera + jet</span>
+        <div class="bar"><i style="width:35%"></i></div>
+        <div class="progress-l"><span>Jetting now</span><span>3 units without water</span></div>
+        <div class="meta"><span class="avs"><span class="av c-lf">LF</span><span class="av c-ko">KO</span></span>On site<span class="when">Since 8:40 AM</span></div>
+      </article>
+      <article class="card">
+        <div class="who">Allison Burke</div>
+        <div class="addr">75 Hawthorne Way</div>
+        <span class="tag">Drainage swale + dry well</span><span class="pill wait">Waiting on inspection</span>
+        <div class="bar"><i style="width:84%"></i></div>
+        <div class="progress-l"><span>Gravel in, sod Thursday</span><span>County visit Wed</span></div>
+        <div class="meta"><span class="avs"><span class="av c-ar">AR</span><span class="av c-dp">DP</span></span>Paused<span class="when">Since Nov 7</span></div>
+      </article>
+    </div>
+  </section>
+
+  <!-- Done -->
+  <section class="col">
+    <div class="col-h">Done <span class="n">4</span>
+      <svg class="plus" width="14" height="14" viewBox="0 0 14 14" stroke="currentColor" stroke-width="1.6"><path d="M7 2v10M2 7h10"/></svg>
+    </div>
+    <div class="cards">
+      <article class="card is-done">
+        <div class="who">Gary Lindqvist</div>
+        <div class="addr">1440 Quarry Hill Rd</div>
+        <span class="pill done"><svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2"><path d="M2.5 6.5 L5 9 L9.5 3.5"/></svg>Sump pump install</span>
+        <div class="meta"><span class="avs"><span class="av c-lf">LF</span></span>Nov 6<span class="amt num">$1,240.00</span></div>
+      </article>
+      <article class="card is-done">
+        <div class="who">Westfield Elementary</div>
+        <div class="addr">500 School House Rd</div>
+        <span class="pill done"><svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2"><path d="M2.5 6.5 L5 9 L9.5 3.5"/></svg>Leaf cleanup, front lots</span>
+        <div class="meta"><span class="avs"><span class="av c-ar">AR</span><span class="av c-dp">DP</span></span>Nov 6<span class="amt num">$860.00</span></div>
+      </article>
+      <article class="card is-done">
+        <div class="who">Nora Fitzgerald</div>
+        <div class="addr">23 Ashby Ct</div>
+        <span class="pill done"><svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2"><path d="M2.5 6.5 L5 9 L9.5 3.5"/></svg>Mulch beds, 6 yards</span>
+        <div class="meta"><span class="avs"><span class="av c-md">MD</span><span class="av c-tb">TB</span></span>Nov 5<span class="amt num">$715.00</span></div>
+      </article>
+      <article class="card is-done">
+        <div class="who">Ray Odom</div>
+        <div class="addr">812 Linden Ave, Apt 2</div>
+        <span class="pill done"><svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2"><path d="M2.5 6.5 L5 9 L9.5 3.5"/></svg>Toilet rebuild</span>
+        <div class="meta"><span class="avs"><span class="av c-ko">KO</span></span>Nov 5<span class="amt num">$185.00</span></div>
+      </article>
+    </div>
+  </section>
+</main>
+
+<section class="load">
+  <div class="load-h">
+    <h2>Crew load this week</h2>
+    <span>Booked hours out of 40 per crew</span>
+  </div>
+  <table>
+    <thead><tr><th>Crew</th><th>Jobs</th><th>Booked</th><th>Next stop</th><th>Truck</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><div class="crew"><span class="avs"><span class="av c-md">MD</span><span class="av c-tb">TB</span></span>Crew 1, Marcos Delgado</div></td>
+        <td class="num">3</td>
+        <td><div class="hours"><div class="hbar"><i style="width:82%"></i></div><span class="num">33 hrs</span></div></td>
+        <td>Tom Reyes, 2215 Ridge Rd</td>
+        <td class="muted">F-350 dump, #3</td>
+      </tr>
+      <tr>
+        <td><div class="crew"><span class="avs"><span class="av c-ar">AR</span><span class="av c-dp">DP</span></span>Crew 2, Ana Ruiz</div></td>
+        <td class="num">4</td>
+        <td><div class="hours"><div class="hbar"><i class="full" style="width:100%"></i></div><span class="num">41 hrs</span></div></td>
+        <td>Pine Hollow Library, 300 Main St</td>
+        <td class="muted">Silverado + trailer, #5</td>
+      </tr>
+      <tr>
+        <td><div class="crew"><span class="avs"><span class="av c-lf">LF</span><span class="av c-ko">KO</span></span>Plumbing, Lou Ferraro</div></td>
+        <td class="num">5</td>
+        <td><div class="hours"><div class="hbar"><i style="width:55%"></i></div><span class="num">22 hrs</span></div></td>
+        <td>Cedar Point Apartments, Bldg C</td>
+        <td class="muted">Transit van, #2</td>
+      </tr>
+      <tr>
+        <td><div class="crew"><span class="avs"><span class="av none">?</span></span>Unassigned</div></td>
+        <td class="num">4</td>
+        <td><div class="hours"><div class="hbar"><i style="width:21%"></i></div><span class="num">8.5 hrs</span></div></td>
+        <td class="muted">Needs a crew before Monday</td>
+        <td class="muted">None</td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+
+<footer>
+  <span>Ridgeway Landscaping &amp; Plumbing, 1180 Old Mill Rd, Xenia OH</span>
+  <span>Office (937) 555-0148</span>
+</footer>
+
+</body>
+</html>

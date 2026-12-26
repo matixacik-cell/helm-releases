@@ -1,0 +1,62 @@
+App Store
+Automator
+Books
+Calculator
+Calendar
+ChatGPT
+Chess
+Claude
+Clock
+Contacts
+Dictionary
+Discord
+FaceTime
+FindMy
+Font Book
+Freeform
+GarageBand
+GitHub Desktop
+Google Chrome
+Grok Bot
+Helm
+Home
+Image Capture
+Journal
+Keynote
+LibreOffice
+Mail
+Maps
+Messages
+Microsoft Teams
+Mission Control
+Music
+News
+Notes
+Notion
+Numbers
+Pages
+Passwords
+Phone
+Photo Booth
+Photos
+Podcasts
+Preview
+QuickTime Player
+Reminders
+Safari
+Shortcuts
+Stickies
+Stocks
+System Settings
+Telegram
+TextEdit
+Time Machine
+Tips
+TV
+Visual Studio Code
+VoiceMemos
+Weather
+WezTerm
+WhatsApp
+Xcode
+zoom.us

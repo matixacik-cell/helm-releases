@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tidewater Food &amp; Music Fest | May 15, Charleston Harbor</title>
+<style>
+  :root {
+    --navy: #0d1f38;
+    --navy-2: #142b4b;
+    --navy-3: #1e3a60;
+    --coral: #f0674f;
+    --coral-2: #d9523b;
+    --sand: #ecdcbf;
+    --sand-2: #e2cda8;
+    --foam: #f7f0e2;
+    --muted: #93a3bb;
+    --line: #27446c;
+    --cond: "Avenir Next Condensed", "Helvetica Neue", -apple-system, "SF Pro Display", Arial Narrow, sans-serif;
+    --sans: -apple-system, "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--navy); color: var(--foam); font-family: var(--sans); -webkit-font-smoothing: antialiased; line-height: 1.5; }
+  a { color: inherit; text-decoration: none; }
+  .wrap { max-width: 1200px; margin: 0 auto; padding: 0 40px; }
+  .cond { font-family: var(--cond); font-stretch: condensed; font-weight: 800; text-transform: uppercase; letter-spacing: -0.01em; }
+
+  nav { height: 72px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--line); }
+  .logo { display: flex; align-items: center; gap: 10px; font-size: 22px; }
+  .nav-links { display: flex; gap: 30px; align-items: center; font-size: 15px; color: #c8d2e2; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; height: 46px; padding: 0 22px; border-radius: 6px; font-weight: 700; font-size: 15px; white-space: nowrap; }
+  .btn-coral { background: var(--coral); color: #1a0f0b; box-shadow: 3px 3px 0 var(--sand); }
+  .btn-line { border: 1.5px solid var(--sand); color: var(--sand); }
+  .btn-sm { height: 38px; padding: 0 16px; font-size: 14px; box-shadow: 2px 2px 0 var(--sand); }
+
+  /* hero */
+  .hero { display: grid; grid-template-columns: minmax(0, 1fr) 420px; gap: 44px; padding: 40px 0 44px; align-items: stretch; }
+  .when { font-size: 22px; color: var(--sand); letter-spacing: 0.02em; }
+  .when b { color: var(--coral); }
+  h1 { font-size: 142px; line-height: 0.86; margin-top: 18px; color: var(--foam); letter-spacing: -0.02em; }
+  h1 span { display: block; color: var(--coral); }
+  .sub { font-size: 30px; color: var(--sand); margin-top: 14px; letter-spacing: 0.01em; }
+  .hero p.lede { font-size: 18px; color: #c8d2e2; max-width: 30em; margin-top: 18px; }
+  .ctas { display: flex; gap: 14px; margin-top: 28px; }
+
+  .scene { position: relative; border-radius: 10px; overflow: hidden; background: var(--sand); border: 2px solid var(--sand); min-height: 520px; }
+  .scene .sky { position: absolute; inset: 0 0 46% 0; background: var(--sand); }
+  .scene .sun { position: absolute; width: 220px; height: 220px; border-radius: 50%; background: var(--coral); left: 50%; margin-left: -110px; top: 96px; }
+  .scene .sea { position: absolute; left: 0; right: 0; bottom: 0; height: 46%; background: var(--navy-3); }
+  .scene .band { position: absolute; left: 0; right: 0; height: 10px; background: var(--coral); }
+  .date-tag { position: absolute; left: 20px; top: 20px; background: var(--navy); color: var(--foam); border-radius: 6px; padding: 12px 16px; line-height: 1; }
+  .date-tag b { display: block; font-size: 54px; color: var(--coral); }
+  .date-tag small { font-size: 15px; color: var(--sand); letter-spacing: 0.04em; }
+
+  /* lineup */
+  section { padding-top: 60px; }
+  h2 { font-size: 64px; line-height: 0.95; color: var(--foam); }
+  h2 em { font-style: normal; color: var(--coral); }
+  .lineup { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 28px; }
+  .act { background: var(--navy-2); border: 1px solid var(--line); border-radius: 8px; padding: 18px 20px; min-height: 100px; display: flex; flex-direction: column; justify-content: space-between; }
+  .act .n { font-size: 28px; line-height: 0.95; color: var(--foam); }
+  .act small { color: var(--muted); font-size: 13px; }
+  .act.head { grid-column: span 2; background: var(--coral); border-color: var(--coral); min-height: 150px; }
+  .act.head .n { font-size: 52px; color: var(--navy); }
+  .act.head small { color: #3a1810; font-weight: 600; font-size: 14px; }
+  .act.co { grid-column: span 2; background: var(--sand); border-color: var(--sand); min-height: 150px; }
+  .act.co .n { font-size: 46px; color: var(--navy); }
+  .act.co small { color: #5b4a2f; font-weight: 600; font-size: 14px; }
+
+  /* food + schedule */
+  .split { display: grid; grid-template-columns: 0.92fr 1.08fr; gap: 28px; margin-top: 28px; }
+  .board { background: var(--sand); color: var(--navy); border-radius: 10px; padding: 26px 28px; box-shadow: 6px 6px 0 var(--coral); }
+  .board h3 { font-size: 30px; }
+  .dish { display: grid; grid-template-columns: 1fr auto; gap: 12px; padding: 11px 0; border-top: 1.5px dashed #b8a27c; }
+  .dish:first-of-type { margin-top: 12px; }
+  .dish b { display: block; font-size: 16px; }
+  .dish span { font-size: 14px; color: #5b4a2f; }
+  .dish i { font-style: normal; font-weight: 700; font-size: 16px; }
+  .sched { background: var(--navy-2); border: 1px solid var(--line); border-radius: 10px; padding: 26px 28px; }
+  .sched h3 { font-size: 30px; color: var(--foam); }
+  .tl { margin-top: 16px; position: relative; padding-left: 26px; }
+  .tl::before { content: ""; position: absolute; left: 6px; top: 8px; bottom: 8px; width: 2px; background: var(--line); }
+  .slot { position: relative; display: grid; grid-template-columns: 82px 1fr auto; gap: 14px; padding: 9px 0; align-items: baseline; }
+  .slot::before { content: ""; position: absolute; left: -25px; top: 15px; width: 12px; height: 12px; border-radius: 50%; background: var(--navy-2); border: 2px solid var(--muted); }
+  .slot.hot::before { background: var(--coral); border-color: var(--coral); }
+  .slot .t { font-family: var(--cond); font-stretch: condensed; font-weight: 700; font-size: 19px; color: var(--sand); }
+  .slot .w { font-size: 16px; color: var(--foam); }
+  .slot .s { font-size: 13px; color: var(--muted); }
+  .slot.hot .w { color: var(--coral); font-weight: 700; }
+
+  /* tickets + map */
+  .tm { display: grid; grid-template-columns: 1fr 1fr 1.15fr; gap: 16px; margin-top: 28px; }
+  .tix { border-radius: 10px; padding: 26px; display: flex; flex-direction: column; border: 2px solid var(--sand); }
+  .tix .k { font-size: 26px; }
+  .tix .p { font-family: var(--cond); font-stretch: condensed; font-weight: 800; font-size: 76px; line-height: 1; margin-top: 10px; }
+  .tix ul { list-style: none; margin: 16px 0 22px; font-size: 15px; display: grid; gap: 8px; }
+  .tix li { padding-left: 18px; position: relative; }
+  .tix li::before { content: ""; position: absolute; left: 0; top: 9px; width: 8px; height: 2px; background: currentColor; }
+  .tix .btn { margin-top: auto; }
+  .tix.ga { color: var(--sand); }
+  .tix.ga .btn { background: var(--sand); color: var(--navy); }
+  .tix.dock { background: var(--coral); border-color: var(--coral); color: var(--navy); box-shadow: 6px 6px 0 var(--sand); }
+  .tix.dock .btn { background: var(--navy); color: var(--foam); }
+  .map { position: relative; background: var(--sand); border-radius: 10px; overflow: hidden; min-height: 330px; }
+  .map .water { position: absolute; right: 0; top: 0; bottom: 0; width: 38%; background: var(--navy-3); }
+  .map .pier { position: absolute; right: 8%; top: 46%; width: 36%; height: 24px; background: #b9a07a; }
+  .m-stage { position: absolute; background: var(--navy); color: var(--foam); font-family: var(--cond); font-stretch: condensed; font-weight: 800; text-transform: uppercase; font-size: 15px; display: grid; place-items: center; border-radius: 4px; }
+  .m-food { position: absolute; left: 8%; top: 64%; width: 44%; display: flex; gap: 5px; }
+  .m-food i { flex: 1; height: 26px; background: var(--coral); border-radius: 3px; }
+  .m-lbl { position: absolute; font-size: 12px; font-weight: 700; color: var(--navy); text-transform: uppercase; letter-spacing: 0.04em; }
+  .m-gate { position: absolute; left: 0; bottom: 14%; width: 16px; height: 46px; background: var(--coral); }
+  .m-path { position: absolute; left: 16px; bottom: calc(14% + 20px); width: 54%; border-top: 3px dotted var(--navy); }
+
+  footer { margin-top: 60px; border-top: 1px solid var(--line); padding: 30px 0 36px; }
+  footer .wrap { display: flex; justify-content: space-between; align-items: center; font-size: 14px; color: var(--muted); }
+  footer .links { display: flex; gap: 24px; }
+  @media (max-width: 900px) {
+    .hero, .split, .tm { grid-template-columns: 1fr; }
+    .lineup { grid-template-columns: 1fr 1fr; }
+    h1 { font-size: 110px; }
+    .nav-links a:not(.btn) { display: none; }
+  }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <nav>
+      <a class="logo cond" href="#">
+        <svg width="30" height="30" viewBox="0 0 30 30"><circle cx="15" cy="13" r="8" fill="#f0674f"/><path d="M2 20c3 0 3-2 6.5-2s3.5 2 6.5 2 3-2 6.5-2 3.5 2 6.5 2M2 25c3 0 3-2 6.5-2s3.5 2 6.5 2 3-2 6.5-2 3.5 2 6.5 2" stroke="#ecdcbf" stroke-width="2" fill="none"/></svg>
+        Tidewater
+      </a>
+      <div class="nav-links">
+        <a href="#lineup">Lineup</a>
+        <a href="#food">Food</a>
+        <a href="#schedule">Schedule</a>
+        <a href="#map">Getting there</a>
+        <a class="btn btn-coral btn-sm" href="#tickets">Get tickets</a>
+      </div>
+    </nav>
+
+    <header class="hero">
+      <div>
+        <div class="when cond">Saturday · <b>May 15, 2027</b></div>
+        <h1 class="cond">Tidewater<span>Fest</span></h1>
+        <div class="sub cond">Food &amp; Music on Charleston Harbor</div>
+        <p class="lede">Twelve bands, twenty-two Lowcountry kitchens and one long sunset over the water. Gates at 11, last song at 10.</p>
+        <div class="ctas">
+          <a class="btn btn-coral" href="#tickets">Get tickets</a>
+          <a class="btn btn-line" href="#lineup">See the lineup</a>
+        </div>
+      </div>
+      <div class="scene" aria-hidden="true">
+        <div class="sky"></div>
+        <div class="sun"></div>
+        <div class="sea"></div>
+        <div class="band" style="bottom:46%"></div>
+        <svg style="position:absolute;left:0;right:0;bottom:0" width="100%" height="46%" viewBox="0 0 460 258" preserveAspectRatio="none">
+          <g stroke="#ecdcbf" stroke-width="3" fill="none" opacity=".9">
+            <path d="M0 40c20 0 20-10 40-10s20 10 40 10 20-10 40-10 20 10 40 10 20-10 40-10 20 10 40 10 20-10 40-10 20 10 40 10 20-10 40-10 20 10 40 10 20-10 40-10 20 10 40 10"/>
+            <path d="M0 90c20 0 20-10 40-10s20 10 40 10 20-10 40-10 20 10 40 10 20-10 40-10 20 10 40 10 20-10 40-10 20 10 40 10 20-10 40-10 20 10 40 10 20-10 40-10 20 10 40 10"/>
+          </g>
+          <rect x="0" y="150" width="460" height="108" fill="#0d1f38"/>
+          <g fill="#ecdcbf"><rect x="40" y="128" width="8" height="40"/><rect x="110" y="128" width="8" height="40"/><rect x="180" y="128" width="8" height="40"/><rect x="250" y="128" width="8" height="40"/><rect x="320" y="128" width="8" height="40"/><rect x="390" y="128" width="8" height="40"/><rect x="20" y="122" width="400" height="10"/></g>
+        </svg>
+        <svg style="position:absolute;right:46px;top:250px" width="120" height="90" viewBox="0 0 120 90">
+          <path d="M60 4v62" stroke="#0d1f38" stroke-width="3"/>
+          <path d="M62 8l40 52H62z" fill="#f7f0e2" stroke="#0d1f38" stroke-width="2"/>
+          <path d="M58 16L24 60h34z" fill="#0d1f38"/>
+          <path d="M14 66h92l-12 18H26z" fill="#0d1f38"/>
+        </svg>
+        <div class="date-tag cond"><b>05.15</b><small>Old Salt Pier</small></div>
+      </div>
+    </header>
+  </div>
+
+  <div class="wrap">
+    <section id="lineup">
+      <h2 class="cond">The <em>lineup</em></h2>
+      <div class="lineup">
+        <div class="act head"><div class="n cond">The Marsh Kings</div><small>Harbor Stage, 8:45 pm</small></div>
+        <div class="act co"><div class="n cond">June Pepper</div><small>Harbor Stage, 7:15 pm</small></div>
+        <div class="act"><div class="n cond">Sea Island Soul Revue</div><small>Harbor Stage, 5:30 pm</small></div>
+        <div class="act"><div class="n cond">Ola &amp; the Ferrymen</div><small>Porch Stage, 6:30 pm</small></div>
+        <div class="act"><div class="n cond">Lowcountry Brass Collective</div><small>Roams the grounds</small></div>
+        <div class="act"><div class="n cond">Delia Vance</div><small>Porch Stage, 4:00 pm</small></div>
+        <div class="act"><div class="n cond">Cooper River Band</div><small>Harbor Stage, 3:45 pm</small></div>
+        <div class="act"><div class="n cond">Shrimp Boat Radio</div><small>Porch Stage, 2:30 pm</small></div>
+        <div class="act"><div class="n cond">Wando Street Choir</div><small>Harbor Stage, 1:30 pm</small></div>
+        <div class="act"><div class="n cond">The Pluff Mud Five</div><small>Porch Stage, 12:00 pm</small></div>
+      </div>
+    </section>
+
+    <section id="food">
+      <h2 class="cond">Eat <em>first</em>, dance later</h2>
+      <div class="split">
+        <div class="board">
+          <h3 class="cond">On the food row</h3>
+          <div class="dish"><div><b>Hattie's Crab Rice</b><span>Red rice, blue crab, bacon</span></div><i>$14</i></div>
+          <div class="dish"><div><b>Folly Road Fish Tacos</b><span>Blackened mahi, slaw, lime crema</span></div><i>$12</i></div>
+          <div class="dish"><div><b>Palmetto Smoke</b><span>Whole hog, mustard sauce, hoecake</span></div><i>$15</i></div>
+          <div class="dish"><div><b>Low Tide Oyster Roast</b><span>A bushel shared, saltines, hot sauce</span></div><i>$38</i></div>
+          <div class="dish"><div><b>Sweetgrass Creamery</b><span>Benne seed and peach ice cream</span></div><i>$6</i></div>
+          <div class="dish"><div><b>+ 17 more kitchens</b><span>Full list posted April 1</span></div><i></i></div>
+        </div>
+        <div class="sched" id="schedule">
+          <h3 class="cond">The day</h3>
+          <div class="tl">
+            <div class="slot"><span class="t">11:00 am</span><span class="w">Gates open, food row fires up</span><span class="s">Main gate</span></div>
+            <div class="slot"><span class="t">12:00 pm</span><span class="w">The Pluff Mud Five</span><span class="s">Porch</span></div>
+            <div class="slot"><span class="t">2:30 pm</span><span class="w">Shrimp Boat Radio</span><span class="s">Porch</span></div>
+            <div class="slot"><span class="t">3:45 pm</span><span class="w">Cooper River Band</span><span class="s">Harbor</span></div>
+            <div class="slot"><span class="t">5:00 pm</span><span class="w">Oyster roast on the pier</span><span class="s">Dock Pass</span></div>
+            <div class="slot"><span class="t">5:30 pm</span><span class="w">Sea Island Soul Revue</span><span class="s">Harbor</span></div>
+            <div class="slot"><span class="t">7:15 pm</span><span class="w">June Pepper at sunset</span><span class="s">Harbor</span></div>
+            <div class="slot hot"><span class="t">8:45 pm</span><span class="w">The Marsh Kings</span><span class="s">Harbor</span></div>
+            <div class="slot"><span class="t">10:00 pm</span><span class="w">Last song, water taxis run till 11</span><span class="s">Pier</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="tickets">
+      <h2 class="cond">Tickets &amp; <em>getting there</em></h2>
+      <div class="tm">
+        <div class="tix ga">
+          <div class="k cond">General Admission</div>
+          <div class="p">$45</div>
+          <ul><li>All day, both stages</li><li>Kids 12 and under free</li><li>Re-entry until 6 pm</li></ul>
+          <a class="btn" href="#">Get tickets</a>
+        </div>
+        <div class="tix dock">
+          <div class="k cond">Dock Pass</div>
+          <div class="p">$125</div>
+          <ul><li>Shaded deck on the pier</li><li>Oyster roast plate, 2 drinks</li><li>Front section at Harbor Stage</li></ul>
+          <a class="btn" href="#">Get Dock Pass</a>
+        </div>
+        <div class="map" id="map" aria-label="Festival map">
+          <div class="water"></div>
+          <div class="pier"></div>
+          <div class="m-stage" style="left:33%;top:10%;width:26%;height:60px">Harbor Stage</div>
+          <div class="m-stage" style="left:6%;top:10%;width:20%;height:44px;background:#1e3a60">Porch</div>
+          <div class="m-food"><i></i><i></i><i></i><i></i><i></i></div>
+          <span class="m-lbl" style="left:8%;top:55%">Food row</span>
+          <span class="m-lbl" style="right:12%;top:38%;color:#ecdcbf">Pier</span>
+          <span class="m-lbl" style="right:6%;bottom:8%;color:#ecdcbf">Water taxi</span>
+          <div class="m-gate"></div>
+          <div class="m-path"></div>
+          <span class="m-lbl" style="left:24px;bottom:5%">Main gate, Concord St</span>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <footer>
+    <div class="wrap">
+      <span>Tidewater Food &amp; Music Fest · Old Salt Pier, 40 Concord St, Charleston, SC</span>
+      <div class="links"><a href="#">FAQ</a><a href="#">Volunteer</a><a href="#">Vendors apply</a><a href="#">hello@tidewaterfest.example</a></div>
+    </div>
+  </footer>
+</body>
+</html>

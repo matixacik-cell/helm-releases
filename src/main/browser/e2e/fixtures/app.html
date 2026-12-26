@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Helm test page</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='7' fill='%2334c37a'/%3E%3C/svg%3E" />
+    <style>
+      body { font: 15px -apple-system, system-ui, sans-serif; margin: 0; padding: 32px; color: #1d1d1f; background: #fbfbfd; }
+      .card { max-width: 520px; background: #fff; border: 1px solid #e3e3e8; border-radius: 14px; padding: 24px; box-shadow: 0 1px 2px rgba(0,0,0,.04), 0 8px 24px rgba(0,0,0,.06); }
+      h1 { font-size: 24px; margin: 0 0 6px; }
+      p { color: #6e6e73; margin: 0 0 18px; }
+      label { display: block; font-size: 13px; font-weight: 600; margin: 12px 0 6px; }
+      input[type=text], input[type=password], select { width: 100%; box-sizing: border-box; padding: 9px 11px; border: 1px solid #d2d2d7; border-radius: 9px; font: inherit; }
+      button { margin-top: 16px; padding: 9px 16px; border: 0; border-radius: 9px; background: #1d1d1f; color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+      #count-btn { background: #e8e8ed; color: #1d1d1f; margin-left: 8px; }
+      #greeting { margin-top: 16px; font-weight: 600; color: #1a7f4b; min-height: 1.2em; }
+      .spacer { height: 1400px; }
+      .hidden-thing { display: none; }
+    </style>
+  </head>
+  <body>
+    <div class="card">
+      <h1>Sign up for the newsletter</h1>
+      <p>A tiny page Helm's tests drive through the control API.</p>
+      <form id="form">
+        <label for="name">Your name</label>
+        <input id="name" type="text" placeholder="Ada Lovelace" />
+        <label for="pw">Password</label>
+        <input id="pw" type="password" />
+        <label for="plan">Plan</label>
+        <select id="plan"><option>Free</option><option>Pro</option></select>
+        <label><input id="agree" type="checkbox" /> I agree to the terms</label>
+        <button type="submit">Say hello</button>
+        <button type="button" id="count-btn" onclick="this.dataset.n = (+this.dataset.n || 0) + 1; document.getElementById('count').textContent = 'Clicked ' + this.dataset.n + ' times'">Count</button>
+      </form>
+      <div id="count">Clicked 0 times</div>
+      <div id="greeting"></div>
+      <a href="page2.html">Go to page two</a>
+      <button class="hidden-thing">Secret hidden button</button>
+      <div aria-hidden="true"><button>Hidden from screen readers</button></div>
+    </div>
+    <div class="spacer"></div>
+    <a href="#top" id="bottom-link">Back to top</a>
+    <script>
+      document.getElementById('form').addEventListener('submit', function (e) {
+        e.preventDefault()
+        var name = document.getElementById('name').value
+        document.getElementById('greeting').textContent = 'Hello, ' + name + '!'
+        setTimeout(function () {
+          var done = document.createElement('div')
+          done.id = 'later'
+          done.textContent = 'Saved for later'
+          document.body.appendChild(done)
+        }, 400)
+      })
+      console.error('fixture: something went wrong on purpose')
+      if (location.protocol.indexOf('http') === 0) fetch('missing.json').catch(function () {})
+    </script>
+  </body>
+</html>

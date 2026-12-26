@@ -1,0 +1,4 @@
+#!/bin/sh
+# Last on the AI's PATH: only runs when this computer has no Node of its own, so the
+# built-in skills that run Node still work. Helm's own Electron runs as Node.
+ELECTRON_RUN_AS_NODE=1 exec "$HELM_SKILLS_NODE" "$@"

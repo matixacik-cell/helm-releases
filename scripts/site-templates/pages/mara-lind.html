@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mara Lind Photography</title>
+<style>
+  :root {
+    --bg: #111111;
+    --bg-2: #181816;
+    --ink: #ece7de;
+    --ink-2: #a9a399;
+    --ink-3: #6f6a62;
+    --brass: #b39a6b;
+    --line: #2a2926;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg); color: var(--ink);
+    font-family: ui-serif, "New York", Georgia, serif;
+    font-size: 17px; line-height: 1.6; -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; text-decoration: none; }
+  .wrap { max-width: 1200px; margin: 0 auto; padding: 0 40px; }
+  .sc { font-variant: all-small-caps; letter-spacing: .14em; font-size: 15px; font-family: ui-serif, "New York", Georgia, serif; }
+
+  nav { position: absolute; top: 0; left: 0; right: 0; z-index: 2; }
+  nav .wrap { height: 80px; display: flex; align-items: center; justify-content: space-between; max-width: none; padding: 0 48px; }
+  .logo { font-size: 23px; letter-spacing: .02em; }
+  .logo span { color: var(--brass); }
+  .links { display: flex; gap: 38px; }
+  .links a { color: var(--ink); opacity: .85; }
+  .inq { border: 1px solid var(--ink); padding: 9px 20px; }
+
+  .hero { position: relative; height: 630px; overflow: hidden; background: #2b2a26; }
+  .hero svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .hero .copy { position: absolute; left: 48px; bottom: 64px; max-width: 640px; }
+  .hero h1 { font-size: 64px; line-height: 1.04; font-weight: 400; letter-spacing: -0.01em; }
+  .hero h1 i { color: #e3cfa5; }
+  .hero p { margin-top: 18px; font-size: 19px; color: #d9d3c8; max-width: 44ch; }
+  .hero .cta { margin-top: 28px; display: flex; gap: 22px; align-items: center; }
+  .btn { background: var(--ink); color: var(--bg); padding: 14px 26px; display: inline-block; box-shadow: 4px 4px 0 var(--brass); }
+  .hero .loc { position: absolute; right: 48px; bottom: 64px; text-align: right; color: #d9d3c8; }
+
+  section { padding: 54px 0; }
+  .intro { display: grid; grid-template-columns: 1fr 2fr; gap: 64px; align-items: center; }
+  h2 { font-size: 46px; line-height: 1.1; font-weight: 400; letter-spacing: -0.01em; }
+  .intro p { color: var(--ink-2); font-size: 17px; max-width: 60ch; }
+
+  .grid { columns: 4; column-gap: 18px; margin-top: 36px; }
+  figure { break-inside: avoid; margin-bottom: 22px; }
+  figure .ph { width: 100%; display: block; }
+  figcaption { margin-top: 9px; color: var(--ink-2); font-size: 14px; line-height: 1.4; }
+  figcaption span { display: block; color: var(--ink-3); }
+  figcaption b { color: var(--ink); font-weight: 400; }
+
+  .pk-head { text-align: left; }
+  .packages { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--line); margin-top: 28px; }
+  .pk { padding: 28px 36px 8px 0; border-right: 1px solid var(--line); }
+  .pk + .pk { padding-left: 36px; }
+  .pk:last-child { border-right: 0; }
+  .pk h3 { font-size: 30px; font-weight: 400; margin-top: 10px; }
+  .pk .price { font-size: 22px; color: var(--brass); margin-top: 6px; }
+  .pk ul { list-style: none; margin-top: 14px; color: var(--ink-2); }
+  .pk li { padding: 4px 0; }
+  .pk .lbl { color: var(--ink-3); }
+  .pk.feature h3 { font-style: italic; }
+
+  .quote { background: var(--bg-2); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .quote { padding: 48px 0; }
+  .quote .wrap { display: grid; grid-template-columns: 150px 1fr; gap: 56px; align-items: center; }
+  .quote blockquote { font-size: 30px; line-height: 1.3; font-style: italic; }
+  .quote cite { display: block; margin-top: 24px; font-style: normal; color: var(--ink-2); }
+
+  .inquiry { display: grid; grid-template-columns: 1fr 1.25fr; gap: 80px; }
+  .inquiry p.lead { color: var(--ink-2); margin-top: 18px; max-width: 40ch; }
+  .note { margin-top: 30px; display: grid; grid-template-columns: 70px 1fr; gap: 20px; padding: 22px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .note blockquote { font-style: italic; font-size: 19px; line-height: 1.45; }
+  .note cite { display: block; margin-top: 10px; font-style: normal; color: var(--ink-3); }
+  .contact-line { margin-top: 20px; }
+  .contact-line span { color: var(--ink-3); font-size: 15px; }
+  .inquiry dl { margin-top: 24px; color: var(--ink-2); }
+  .inquiry dt { color: var(--ink-3); margin-top: 14px; }
+  .inquiry dd { color: var(--ink); }
+  form { display: grid; grid-template-columns: 1fr 1fr; gap: 20px 24px; }
+  label { display: block; color: var(--ink-2); margin-bottom: 8px; }
+  .field { border-bottom: 1px solid #55524c; padding: 8px 0 10px; color: var(--ink); font-size: 18px; min-height: 44px; }
+  .field.ph { color: #8a847a; }
+  .full { grid-column: 1 / -1; }
+  .chips { display: flex; gap: 10px; flex-wrap: wrap; }
+  .chip { border: 1px solid #55524c; padding: 7px 16px; color: var(--ink-2); font-size: 15px; }
+  .chip.on { border-color: var(--brass); color: var(--ink); background: #1f1c16; }
+  textarea, input { all: unset; }
+  .submit { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; margin-top: 8px; }
+  .submit span { color: var(--ink-3); font-size: 15px; }
+
+  footer { border-top: 1px solid var(--line); padding: 44px 0 52px; color: var(--ink-2); }
+  footer .wrap { display: flex; justify-content: space-between; align-items: center; }
+  footer .links a { font-size: 15px; }
+  @media (max-width: 860px) {
+    .intro, .inquiry, .quote .wrap, .packages, form { grid-template-columns: 1fr; }
+    .grid { columns: 1; }
+    .links { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <a class="logo" href="#">Mara Lind<span>.</span></a>
+    <div class="links sc">
+      <a href="#work">Weddings</a>
+      <a href="#work">Portraits</a>
+      <a href="#packages">Packages</a>
+      <a href="#about">About</a>
+      <a class="inq" href="#inquire">Inquire</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero">
+  <!-- composed duotone scene: couple on a ridge at dusk -->
+  <svg viewBox="0 0 1280 760" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <rect width="1280" height="760" fill="#3b3a35"/>
+    <rect width="1280" height="420" fill="#6e6656"/>
+    <circle cx="930" cy="330" r="96" fill="#c9b48a"/>
+    <path d="M0 400 L160 330 L290 372 L430 290 L560 350 L700 300 L860 360 L1000 310 L1140 352 L1280 300 V760 H0Z" fill="#4d4a42"/>
+    <path d="M0 470 L200 420 L380 460 L600 410 L820 456 L1040 418 L1280 450 V760 H0Z" fill="#35342f"/>
+    <path d="M0 560 C300 520 600 600 1280 540 V760 H0Z" fill="#23221f"/>
+    <!-- couple silhouette -->
+    <g fill="#141412">
+      <ellipse cx="884" cy="420" rx="15" ry="18"/>
+      <path d="M866 438 Q884 430 902 438 L908 520 L860 520 Z"/>
+      <path d="M858 520 L912 520 L944 566 L824 566 Z"/>
+      <ellipse cx="920" cy="410" rx="15" ry="18"/>
+      <path d="M904 428 Q920 422 936 428 L940 500 L902 500 Z"/>
+      <rect x="906" y="498" width="13" height="68"/>
+      <rect x="923" y="498" width="13" height="68"/>
+      <path d="M876 412 Q850 470 836 560 L850 560 Q862 480 884 420Z" opacity=".55"/>
+    </g>
+  </svg>
+  <div class="copy">
+    <div class="sc" style="color:#e3cfa5">Wedding and portrait photographer</div>
+    <h1 style="margin-top:14px">Quiet light, real people, <i>the day as it was.</i></h1>
+    <p>Documentary wedding photography for couples who would rather be present than posed. Based in Asheville, booking 2027.</p>
+    <div class="cta"><a class="btn sc" href="#inquire">Check my date</a><a class="sc" href="#work" style="border-bottom:1px solid var(--ink-2);padding-bottom:2px">View the work</a></div>
+  </div>
+  <div class="loc sc">Max Patch, North Carolina<br>Elena &amp; Theo, October</div>
+</header>
+
+<section id="work">
+  <div class="wrap">
+    <div class="intro">
+      <h2>Recent work</h2>
+      <p>Twenty-two weddings a year, never more. That leaves room for the slow part: the walk before the ceremony, the toast your uncle swore he would not give.</p>
+    </div>
+    <div class="grid">
+      <figure>
+        <svg class="ph" viewBox="0 60 400 440" aria-hidden="true"><rect width="400" height="520" fill="#4a3f33"/><rect x="0" y="0" width="400" height="300" fill="#8b7559"/><path d="M120 520 V250 Q200 160 280 250 V520Z" fill="#2e271f"/><circle cx="200" cy="300" r="20" fill="#d8c3a0"/><path d="M178 322 Q200 312 222 322 L238 470 L162 470Z" fill="#ede3d0"/></svg>
+        <figcaption><b>Ashley &amp; Sam</b><span>Asheville, NC</span></figcaption>
+      </figure>
+      <figure>
+        <svg class="ph" viewBox="0 0 400 300" aria-hidden="true"><rect width="400" height="300" fill="#2f3a3a"/><rect y="170" width="400" height="130" fill="#46564f"/><rect y="164" width="400" height="6" fill="#a8b5a8"/><circle cx="96" cy="100" r="34" fill="#c9cdb8"/><g fill="#1a1f1e"><ellipse cx="250" cy="196" rx="8" ry="9"/><path d="M240 206 H260 L264 250 H236Z"/><ellipse cx="274" cy="192" rx="8" ry="9"/><path d="M265 202 H283 L286 250 H262Z"/></g></svg>
+        <figcaption><b>Nadia &amp; Ruth</b><span>Outer Banks, NC</span></figcaption>
+      </figure>
+      <figure>
+        <svg class="ph" viewBox="0 50 400 410" aria-hidden="true"><rect width="400" height="480" fill="#c8bba3"/><circle cx="200" cy="230" r="120" fill="#9a6b55"/><circle cx="160" cy="200" r="46" fill="#b9877a"/><circle cx="238" cy="190" r="40" fill="#e6d9c3"/><circle cx="214" cy="262" r="50" fill="#7d4f43"/><circle cx="150" cy="276" r="30" fill="#e6d9c3"/><path d="M190 340 L200 470 L212 470 L210 340Z" fill="#5d6a4d"/></svg>
+        <figcaption><b>The bouquet, by Fern &amp; Twig</b><span>Black Mountain</span></figcaption>
+      </figure>
+      <figure>
+        <svg class="ph" viewBox="0 0 400 360" aria-hidden="true"><rect width="400" height="360" fill="#1c1b19"/><rect x="40" y="200" width="320" height="18" fill="#3a332a"/><g fill="#e6c98d"><rect x="90" y="120" width="10" height="80"/><rect x="150" y="100" width="10" height="100"/><rect x="230" y="110" width="10" height="90"/><rect x="290" y="128" width="10" height="72"/></g><g fill="#f3e2b8"><ellipse cx="95" cy="110" rx="5" ry="10"/><ellipse cx="155" cy="90" rx="5" ry="10"/><ellipse cx="235" cy="100" rx="5" ry="10"/><ellipse cx="295" cy="118" rx="5" ry="10"/></g><rect x="40" y="218" width="320" height="142" fill="#2a2621"/></svg>
+        <figcaption><b>Reception at Highland Brewing</b><span>Asheville, NC</span></figcaption>
+      </figure>
+      <figure>
+        <svg class="ph" viewBox="0 60 400 440" aria-hidden="true"><rect width="400" height="540" fill="#6c6f68"/><rect x="230" width="170" height="540" fill="#55584f"/><ellipse cx="190" cy="200" rx="62" ry="74" fill="#2a2724"/><ellipse cx="200" cy="214" rx="52" ry="64" fill="#c49a7c"/><path d="M90 540 Q100 330 200 310 Q300 330 310 540Z" fill="#2a2724"/><path d="M150 300 Q200 330 250 300 L240 340 H160Z" fill="#c49a7c"/></svg>
+        <figcaption><b>Josephine, portrait</b><span>Studio, West Asheville</span></figcaption>
+      </figure>
+      <figure>
+        <svg class="ph" viewBox="0 0 400 280" aria-hidden="true"><rect width="400" height="280" fill="#a39373"/><path d="M0 200 L90 120 L170 180 L260 90 L400 190 V280 H0Z" fill="#6e6248"/><path d="M0 240 C120 210 260 260 400 220 V280 H0Z" fill="#40392a"/><circle cx="320" cy="64" r="22" fill="#e8dcc0"/></svg>
+        <figcaption><b>Morning of, Blue Ridge Parkway</b><span>Milepost 431</span></figcaption>
+      </figure>
+      <figure>
+        <svg class="ph" viewBox="0 0 400 420" aria-hidden="true"><rect width="400" height="420" fill="#2c2f36"/><rect x="60" y="60" width="280" height="300" fill="#4a4f59"/><rect x="72" y="72" width="124" height="276" fill="#7f8796"/><rect x="204" y="72" width="124" height="276" fill="#7f8796"/><g fill="#15171b"><ellipse cx="190" cy="250" rx="10" ry="12"/><path d="M178 262 H202 L210 348 H170Z"/><ellipse cx="216" cy="246" rx="10" ry="12"/><path d="M206 258 H226 L228 348 H204Z"/></g></svg>
+        <figcaption><b>Imani &amp; Cole</b><span>Charleston, SC</span></figcaption>
+      </figure>
+      <figure>
+        <svg class="ph" viewBox="0 0 400 300" aria-hidden="true"><rect width="400" height="300" fill="#d9cdb7"/><path d="M0 210 C120 180 240 250 400 200 V300 H0Z" fill="#c6b89e"/><path d="M0 120 C140 100 260 150 400 110" stroke="#cbbda3" stroke-width="18" fill="none"/><circle cx="178" cy="160" r="44" fill="none" stroke="#a88a52" stroke-width="10"/><circle cx="232" cy="168" r="38" fill="none" stroke="#c9ad74" stroke-width="8"/><circle cx="214" cy="126" r="7" fill="#f4efe4"/></svg>
+        <figcaption><b>The rings, morning of</b><span>Greenville, SC</span></figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section id="packages" style="padding-top:8px">
+  <div class="wrap">
+    <h2 class="pk-head">Packages</h2>
+    <div class="packages">
+      <div class="pk">
+        <div class="sc lbl">Elopements</div>
+        <h3>The Small Day</h3>
+        <div class="price">from $3,400</div>
+        <ul><li>Up to 4 hours of coverage</li><li>Location scouting help</li><li>300+ edited images in 5 weeks</li><li>Private online gallery</li></ul>
+      </div>
+      <div class="pk feature">
+        <div class="sc lbl" style="color:var(--brass)">Most booked</div>
+        <h3>The Full Story</h3>
+        <div class="price">from $6,200</div>
+        <ul><li>9 hours, getting ready to last dance</li><li>Second photographer</li><li>Engagement session included</li><li>700+ images, 40-page linen album</li></ul>
+      </div>
+      <div class="pk">
+        <div class="sc lbl">Portraits</div>
+        <h3>Sittings</h3>
+        <div class="price">from $650</div>
+        <ul><li>90 minutes, studio or outdoors</li><li>Families, couples, maternity</li><li>40 edited images in 2 weeks</li><li>Archival prints available</li></ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<section id="inquire">
+  <div class="wrap inquiry">
+    <div>
+      <h2>Tell me about your day</h2>
+      <p class="lead">I reply within two days with availability and a short video call link. A 30% retainer holds your date.</p>
+      <div class="note" id="about">
+        <svg viewBox="0 0 300 360" width="70" height="84" aria-hidden="true"><rect width="300" height="360" fill="#2a2925"/><rect x="0" y="210" width="300" height="150" fill="#4b463c"/><ellipse cx="150" cy="150" rx="46" ry="56" fill="#1a1917"/><ellipse cx="156" cy="162" rx="38" ry="48" fill="#b08c74"/><path d="M60 360 Q72 236 150 222 Q228 236 240 360Z" fill="#1a1917"/></svg>
+        <div>
+          <blockquote>“We forgot she was there. Then the gallery came back and we cried for an hour. She caught my dad laughing, which nobody ever does.”</blockquote>
+          <cite class="sc">Ashley Moreno, married at The Ruth</cite>
+        </div>
+      </div>
+      <p class="contact-line">studio@maralind.example<br><span>58 Haywood Road, Asheville. No travel fee within 150 miles.</span></p>
+    </div>
+    <form onsubmit="return false">
+      <div><label class="sc">Your names</label><div class="field">Priya Shah &amp; Daniel Ortiz</div></div>
+      <div><label class="sc">Email</label><div class="field">priya.shah@example.com</div></div>
+      <div><label class="sc">Date</label><div class="field">September 18, 2027</div></div>
+      <div><label class="sc">Venue or area</label><div class="field ph">Not booked yet</div></div>
+      <div class="full"><label class="sc">What you need</label>
+        <div class="chips"><span class="chip on">Wedding</span><span class="chip">Elopement</span><span class="chip on">Engagement</span><span class="chip">Portraits</span><span class="chip">Album</span></div>
+      </div>
+      <div class="submit"><span>No spam, no newsletters. Just a reply from me.</span><a class="btn sc" href="#">Send inquiry</a></div>
+    </form>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <a class="logo" href="#">Mara Lind<span>.</span></a>
+    <div class="links sc"><a href="#">Instagram</a><a href="#">Pinterest</a><a href="#">Client galleries</a></div>
+    <span style="font-size:15px">© 2026 Mara Lind Photography</span>
+  </div>
+</footer>
+</body>
+</html>

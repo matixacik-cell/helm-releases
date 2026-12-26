@@ -1,0 +1,24 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <style>
+    body { margin: 0; width: 260px; font: 13px/18px -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; color: #111; background: #fff; }
+    @media (prefers-color-scheme: dark) { body { color: #eee; background: #1c1c1e; } .muted { color: #a1a1aa !important; } }
+    main { padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+    h1 { margin: 0; font-size: 14px; font-weight: 600; }
+    .muted { color: #6b7280; }
+    button { all: unset; cursor: pointer; text-align: center; padding: 7px 10px; border-radius: 8px; background: #2563eb; color: #fff; font-weight: 600; }
+    button[hidden] { display: none; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Tinihero for Chrome</h1>
+    <div id="status" class="muted">Checking…</div>
+    <button id="stop" type="button" hidden>Stop Tinihero in Chrome</button>
+    <button id="resume" type="button" hidden>Resume</button>
+  </main>
+  <script src="popup.js" type="module"></script>
+</body>
+</html>

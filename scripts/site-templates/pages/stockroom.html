@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stockroom | Low Tide Roasters</title>
+<style>
+  :root {
+    --bg: #f4f5ef;
+    --surface: #fcfcf9;
+    --line: #dde1d6;
+    --line-soft: #e8eae3;
+    --ink: #15372a;
+    --ink-2: #2f4f42;
+    --muted: #64746a;
+    --green: #1f6b4a;
+    --green-bg: #e1eee6;
+    --red: #b6372a;
+    --red-bg: #f7e1dc;
+    --side: #15372a;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg); color: var(--ink);
+    font: 13.5px/1.45 -apple-system, "SF Pro Text", "Segoe UI", system-ui, sans-serif;
+    min-width: 1280px; -webkit-font-smoothing: antialiased;
+  }
+  svg { display: block; }
+  .num, td, .tile b { font-variant-numeric: tabular-nums; }
+  .mono { font-family: ui-monospace, "SF Mono", Menlo, monospace; }
+  .app { display: grid; grid-template-columns: 180px 1fr 316px; min-height: 1400px; }
+
+  /* sidebar */
+  aside.side { background: var(--side); color: #dfe8e1; padding: 20px 14px; display: flex; flex-direction: column; }
+  .brand { display: flex; align-items: center; gap: 9px; padding: 0 6px 22px; }
+  .brand .logo { width: 30px; height: 30px; border-radius: 8px; background: #e9efe6; display: grid; place-items: center; }
+  .brand b { font-size: 14px; color: #fff; letter-spacing: -0.01em; display: block; line-height: 1.15; }
+  .brand span { font-size: 11.5px; color: #9db3a6; }
+  .nav a { display: flex; align-items: center; gap: 9px; color: #b8cabe; text-decoration: none; padding: 8px 9px; border-radius: 7px; font-size: 13px; margin-bottom: 2px; }
+  .nav a.on { background: #24493a; color: #fff; }
+  .nav a .badge { margin-left: auto; font-size: 11px; background: var(--red); color: #fff; border-radius: 9px; padding: 0 6px; font-weight: 600; }
+  .side h6 { font-size: 11px; font-weight: 600; color: #7f998b; padding: 18px 9px 6px; }
+  .side .loc { margin-top: auto; border-top: 1px solid #2c5244; padding: 14px 9px 0; font-size: 12px; color: #9db3a6; }
+  .side .loc b { color: #fff; font-weight: 600; display: block; font-size: 12.5px; }
+
+  /* main */
+  main { padding: 22px 24px 40px; min-width: 0; }
+  .head { display: flex; align-items: center; gap: 10px; }
+  .head h1 { font-size: 24px; letter-spacing: -0.02em; font-weight: 700; }
+  .head .crumbs { color: var(--muted); font-size: 12.5px; margin-bottom: 2px; }
+  .head .actions { margin-left: auto; display: flex; gap: 8px; }
+  .btn { height: 34px; border-radius: 8px; padding: 0 13px; display: inline-flex; align-items: center; gap: 7px; font: 600 13px -apple-system, system-ui, sans-serif; border: 1px solid var(--line); background: var(--surface); color: var(--ink); box-shadow: 0 1px 0 var(--line); }
+  .btn.primary { background: var(--ink); color: #f3f6f1; border-color: var(--ink); box-shadow: 0 2px 0 #0a2219; }
+
+  .tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; margin-top: 18px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 1px 0 var(--line); }
+  .tile { padding: 13px 16px; }
+  .tile + .tile { border-left: 1px solid var(--line-soft); }
+  .tile span { color: var(--muted); font-size: 12px; display: block; }
+  .tile b { font-size: 22px; letter-spacing: -0.02em; display: block; margin-top: 1px; }
+  .tile small { font-size: 11.5px; color: var(--muted); }
+  .tile.red b { color: var(--red); }
+
+  .filters { display: flex; align-items: center; gap: 8px; margin: 16px 0 10px; }
+  .search { height: 32px; width: 168px; white-space: nowrap; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); display: flex; align-items: center; gap: 7px; padding: 0 10px; color: var(--muted); font-size: 12.5px; }
+  .seg { display: flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--surface); }
+  .seg span { white-space: nowrap; padding: 6px 10px; font-size: 12.5px; color: var(--ink-2); }
+  .seg span + span { border-left: 1px solid var(--line-soft); }
+  .seg span.on { background: var(--ink); color: #fff; }
+  .toggle { margin-left: auto; white-space: nowrap; display: flex; align-items: center; gap: 7px; font-size: 12.5px; color: var(--ink-2); }
+  .switch { width: 30px; height: 18px; border-radius: 9px; background: #c7cec4; position: relative; }
+  .switch i { position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: #fff; }
+
+  /* table */
+  .table { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; box-shadow: 0 1px 0 var(--line); }
+  table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+  th { text-align: left; font-size: 11.5px; font-weight: 600; color: var(--muted); padding: 9px 8px; background: #f0f2eb; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  td { padding: 0 8px; height: 44px; border-bottom: 1px solid var(--line-soft); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  tr:last-child td { border-bottom: 0; }
+  td.sku { font: 10.5px ui-monospace, "SF Mono", Menlo, monospace; color: var(--muted); }
+  td.item { font-weight: 600; color: var(--ink); }
+  td.cat { color: var(--muted); }
+  tr.sel td { background: #e6efe8; }
+  tr.sel td:first-child { box-shadow: inset 3px 0 0 var(--ink); }
+  .oh { display: flex; flex-direction: column; gap: 4px; }
+  .oh b { font-weight: 600; font-size: 12.5px; }
+  .oh b em { font-style: normal; font-weight: 400; color: var(--muted); font-size: 11px; }
+  .meter { position: relative; height: 5px; width: 80px; background: #e6e9e0; border-radius: 3px; }
+  .meter i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--green); border-radius: 3px; }
+  .meter.low i { background: var(--red); }
+  .meter u { position: absolute; top: -2px; width: 2px; height: 9px; background: var(--ink); border-radius: 1px; }
+  .pill { display: inline-block; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 10px; }
+  .pill.ok { background: var(--green-bg); color: var(--green); }
+  .pill.low { background: var(--red-bg); color: var(--red); }
+  .pill.ord { background: transparent; color: var(--ink-2); box-shadow: inset 0 0 0 1px #b9c4b8; }
+  .foot { display: flex; padding: 10px 12px; color: var(--muted); font-size: 12px; border-top: 1px solid var(--line); background: #f0f2eb; }
+  .foot span:last-child { margin-left: auto; }
+
+  .pos { margin-top: 22px; }
+  .pos h2 { font-size: 15px; letter-spacing: -0.01em; margin-bottom: 10px; }
+  .po { display: grid; grid-template-columns: 90px 1fr 120px 110px; gap: 12px; align-items: center; padding: 12px 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; margin-bottom: 8px; box-shadow: 0 1px 0 var(--line); }
+  .po .id { font: 600 12px ui-monospace, "SF Mono", monospace; }
+  .po .what b { display: block; font-size: 13px; }
+  .po .what span { color: var(--muted); font-size: 12px; }
+  .po .eta { font-size: 12.5px; }
+  .po .eta span { color: var(--muted); display: block; font-size: 11.5px; }
+  .po .amt { text-align: right; font-weight: 600; }
+
+  /* drawer */
+  .drawer { background: var(--surface); border-left: 1px solid var(--line); padding: 20px 22px; }
+  .d-top { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 12px; }
+  .d-top .x { margin-left: auto; width: 26px; height: 26px; border-radius: 6px; border: 1px solid var(--line); display: grid; place-items: center; color: var(--ink-2); }
+  .bean { margin-top: 14px; height: 120px; border-radius: 10px; background: #d9e4d6; position: relative; overflow: hidden; border: 1px solid var(--line); }
+  .drawer h3 { font-size: 18px; letter-spacing: -0.02em; margin-top: 14px; line-height: 1.25; }
+  .drawer .sub { color: var(--muted); font-size: 12.5px; margin-top: 3px; }
+  .dtabs { display: flex; gap: 16px; border-bottom: 1px solid var(--line); margin-top: 14px; }
+  .dtabs span { padding: 8px 0; font-size: 12.5px; color: var(--muted); }
+  .dtabs span.on { color: var(--ink); font-weight: 600; box-shadow: inset 0 -2px 0 var(--ink); }
+  .big { display: flex; align-items: flex-end; gap: 10px; margin-top: 16px; }
+  .big b { font-size: 34px; letter-spacing: -0.03em; line-height: 1; color: var(--red); }
+  .big span { color: var(--muted); font-size: 12.5px; padding-bottom: 3px; }
+  .warn { margin-top: 12px; background: var(--red-bg); color: #7d2419; border-radius: 8px; padding: 9px 11px; font-size: 12.5px; }
+  .warn b { color: var(--red); }
+  .chart { margin-top: 16px; }
+  .chart .lbl { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--muted); margin-bottom: 6px; }
+  dl { margin-top: 16px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px; }
+  dt { font-size: 11.5px; color: var(--muted); }
+  dd { font-size: 13px; font-weight: 600; }
+  .moves { margin-top: 18px; }
+  .moves h4 { font-size: 12.5px; margin-bottom: 4px; }
+  .mv { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-top: 1px solid var(--line-soft); font-size: 12.5px; }
+  .mv:first-of-type { border-top: 0; }
+  .mv span { color: var(--muted); width: 48px; font-size: 11.5px; }
+  .mv b { margin-left: auto; font-weight: 600; }
+  .mv b.minus { color: var(--ink-2); }
+  .mv b.plus { color: var(--green); }
+  .d-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 18px; }
+  .d-actions .btn { justify-content: center; }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <aside class="side">
+    <div class="brand">
+      <div class="logo">
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="#15372a" stroke-width="1.8" stroke-linecap="round"><path d="M2 11 C4.5 8.5 6.5 8.5 9 11 S13.5 13.5 16 11"/><path d="M2 6.5 C4.5 4 6.5 4 9 6.5 S13.5 9 16 6.5"/></svg>
+      </div>
+      <div><b>Low Tide</b><span>Stockroom</span></div>
+    </div>
+    <nav class="nav">
+      <a class="on" href="#"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="2.5" width="12" height="11" rx="1.5"/><path d="M2 6.5h12M6 6.5v7"/></svg>Inventory<span class="badge">6</span></a>
+      <a href="#"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 2.5h7l3 3v8H3z"/><path d="M5.5 8h5M5.5 10.5h5"/></svg>Purchase orders</a>
+      <a href="#"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1.5 5h9v6.5h-9zM10.5 7.5h2.5l1.5 2v2h-4"/><circle cx="4.5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/></svg>Suppliers</a>
+      <a href="#"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><ellipse cx="8" cy="8" rx="3.8" ry="5.5" transform="rotate(30 8 8)"/><path d="M6 4.2 C8.5 7 7.5 9 10 11.8"/></svg>Roast log</a>
+      <a href="#"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 3.5h10M3 8h10M3 12.5h6"/></svg>Stock counts</a>
+      <a href="#"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2.5 13.5h11M4.5 11V8M8 11V4M11.5 11V6.5"/></svg>Reports</a>
+    </nav>
+    <h6>Saved views</h6>
+    <nav class="nav">
+      <a href="#">Green coffee only</a>
+      <a href="#">Cafe bar, weekly order</a>
+      <a href="#">Merch for holiday</a>
+    </nav>
+    <div class="loc"><b>Shop + roastery</b>2214 Marine Dr, Astoria OR</div>
+  </aside>
+
+  <main>
+    <div class="head">
+      <div>
+        <div class="crumbs">Inventory</div>
+        <h1>All items</h1>
+      </div>
+      <div class="actions">
+        <button class="btn"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M8 2.5v8M4.5 7 8 10.5 11.5 7M3 13.5h10"/></svg>Export CSV</button>
+        <button class="btn primary"><svg width="13" height="13" viewBox="0 0 14 14" stroke="currentColor" stroke-width="1.8"><path d="M7 2v10M2 7h10"/></svg>Add item</button>
+      </div>
+    </div>
+
+    <div class="tiles">
+      <div class="tile"><span>Items tracked</span><b>148</b><small>across 5 categories</small></div>
+      <div class="tile red"><span>Low stock</span><b>6</b><small>below reorder point</small></div>
+      <div class="tile"><span>On order</span><b>3 POs</b><small>$4,912.60 open</small></div>
+      <div class="tile"><span>Stock value</span><b>$41,286.40</b><small>at last cost, Nov 7</small></div>
+    </div>
+
+    <div class="filters">
+      <div class="search"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="7" cy="7" r="4.8"/><path d="M10.6 10.6 L14 14"/></svg>Search SKU or name</div>
+      <div class="seg">
+        <span class="on">All</span><span>Green</span><span>Roasted</span><span>Packaging</span><span>Cafe</span><span>Retail</span>
+      </div>
+      <div class="toggle"><div class="switch"><i></i></div>Low stock only</div>
+    </div>
+
+    <div class="table">
+      <table>
+        <colgroup>
+          <col style="width:92px"><col><col style="width:72px"><col style="width:100px"><col style="width:58px"><col style="width:96px"><col style="width:86px">
+        </colgroup>
+        <thead><tr><th>SKU</th><th>Item</th><th>Category</th><th>On hand</th><th>Reorder</th><th>Supplier</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr class="sel"><td class="sku">GRN-ETH-YRG</td><td class="item">Ethiopia Yirgacheffe Kochere</td><td class="cat">Green</td><td><div class="oh"><b>41 <em>kg</em></b><div class="meter low"><i style="width:14%"></i><u style="left:40%"></u></div></div></td><td>120</td><td>Copperline</td><td><span class="pill low">Low</span></td></tr>
+          <tr><td class="sku">GRN-COL-HUI</td><td class="item">Colombia Huila Excelso</td><td class="cat">Green</td><td><div class="oh"><b>286 <em>kg</em></b><div class="meter"><i style="width:76%"></i><u style="left:40%"></u></div></div></td><td>150</td><td>Copperline</td><td><span class="pill ok">In stock</span></td></tr>
+          <tr><td class="sku">GRN-GTM-ANT</td><td class="item">Guatemala Antigua Pastoral</td><td class="cat">Green</td><td><div class="oh"><b>198 <em>kg</em></b><div class="meter"><i style="width:66%"></i><u style="left:40%"></u></div></div></td><td>120</td><td>Sol y Altura</td><td><span class="pill ok">In stock</span></td></tr>
+          <tr><td class="sku">GRN-SUM-GAY</td><td class="item">Sumatra Gayo Wet-hulled</td><td class="cat">Green</td><td><div class="oh"><b>64 <em>kg</em></b><div class="meter low"><i style="width:28%"></i><u style="left:40%"></u></div></div></td><td>90</td><td>Sol y Altura</td><td><span class="pill low">Low</span></td></tr>
+          <tr><td class="sku">GRN-BRA-CER</td><td class="item">Brazil Cerrado Natural</td><td class="cat">Green</td><td><div class="oh"><b>412 <em>kg</em></b><div class="meter"><i style="width:82%"></i><u style="left:40%"></u></div></div></td><td>200</td><td>Copperline</td><td><span class="pill ok">In stock</span></td></tr>
+          <tr><td class="sku">RST-HSE-12</td><td class="item">Breakwater House Blend, 12 oz</td><td class="cat">Roasted</td><td><div class="oh"><b>84 <em>bags</em></b><div class="meter"><i style="width:56%"></i><u style="left:40%"></u></div></div></td><td>60</td><td>In-house</td><td><span class="pill ok">In stock</span></td></tr>
+          <tr><td class="sku">RST-DEC-12</td><td class="item">Swiss Water Decaf, 12 oz</td><td class="cat">Roasted</td><td><div class="oh"><b>18 <em>bags</em></b><div class="meter low"><i style="width:24%"></i><u style="left:40%"></u></div></div></td><td>30</td><td>In-house</td><td><span class="pill low">Low</span></td></tr>
+          <tr><td class="sku">RST-ESP-5LB</td><td class="item">Tidewater Espresso, 5 lb</td><td class="cat">Roasted</td><td><div class="oh"><b>22 <em>bags</em></b><div class="meter"><i style="width:73%"></i><u style="left:40%"></u></div></div></td><td>12</td><td>In-house</td><td><span class="pill ok">In stock</span></td></tr>
+          <tr><td class="sku">PKG-BAG-12K</td><td class="item">Kraft valve bag, 12 oz</td><td class="cat">Pkg</td><td><div class="oh"><b>1,850</b><div class="meter low"><i style="width:37%"></i><u style="left:40%"></u></div></div></td><td>2,000</td><td>Pacific Bag</td><td><span class="pill ord">On order</span></td></tr>
+          <tr><td class="sku">PKG-LBL-RND</td><td class="item">Round labels, 2 in, matte</td><td class="cat">Pkg</td><td><div class="oh"><b>3,400</b><div class="meter"><i style="width:90%"></i><u style="left:40%"></u></div></div></td><td>1,500</td><td>NW Label</td><td><span class="pill ok">In stock</span></td></tr>
+          <tr><td class="sku">CAF-MLK-OAT</td><td class="item">Oat milk, barista, 32 oz</td><td class="cat">Cafe</td><td><div class="oh"><b>9 <em>cases</em></b><div class="meter low"><i style="width:26%"></i><u style="left:40%"></u></div></div></td><td>14</td><td>Hearth Foods</td><td><span class="pill low">Low</span></td></tr>
+          <tr><td class="sku">CAF-MLK-WHL</td><td class="item">Whole milk, half gallon</td><td class="cat">Cafe</td><td><div class="oh"><b>26</b><div class="meter"><i style="width:52%"></i><u style="left:40%"></u></div></div></td><td>20</td><td>Twin Oaks</td><td><span class="pill ok">In stock</span></td></tr>
+          <tr><td class="sku">CAF-CUP-12H</td><td class="item">Hot cups 12 oz, sleeve of 50</td><td class="cat">Cafe</td><td><div class="oh"><b>14 <em>sleeves</em></b><div class="meter low"><i style="width:28%"></i><u style="left:40%"></u></div></div></td><td>20</td><td>Bellwether</td><td><span class="pill ord">On order</span></td></tr>
+          <tr><td class="sku">CAF-LID-SIP</td><td class="item">Sip lids, 12 to 16 oz</td><td class="cat">Cafe</td><td><div class="oh"><b>6 <em>sleeves</em></b><div class="meter low"><i style="width:12%"></i><u style="left:40%"></u></div></div></td><td>20</td><td>Bellwether</td><td><span class="pill low">Low</span></td></tr>
+          <tr><td class="sku">RTL-MUG-STN</td><td class="item">Stoneware mug, wave logo</td><td class="cat">Retail</td><td><div class="oh"><b>38</b><div class="meter"><i style="width:88%"></i><u style="left:40%"></u></div></div></td><td>12</td><td>Saltbox</td><td><span class="pill ok">In stock</span></td></tr>
+          <tr><td class="sku">RTL-TEE-NVM</td><td class="item">Crew tee, navy, medium</td><td class="cat">Retail</td><td><div class="oh"><b>4</b><div class="meter low"><i style="width:27%"></i><u style="left:40%"></u></div></div></td><td>6</td><td>Fog Line</td><td><span class="pill low">Low</span></td></tr>
+        </tbody>
+      </table>
+      <div class="foot"><span>Showing 16 of 148 items</span><span>Page 1 of 10</span></div>
+    </div>
+
+    <section class="pos">
+      <h2>Open purchase orders</h2>
+      <div class="po"><span class="id">PO-1192</span><div class="what"><b>Copperline Imports</b><span>4 sacks Ethiopia Yirgacheffe Kochere, 240 kg</span></div><div class="eta">Fri, Nov 14<span>In transit from Oakland</span></div><div class="amt num">$3,396.00</div></div>
+      <div class="po"><span class="id">PO-1190</span><div class="what"><b>Bellwether Paper</b><span>12 cases hot cups 12 oz, 6 cases sip lids</span></div><div class="eta">Tue, Nov 11<span>Confirmed</span></div><div class="amt num">$1,046.40</div></div>
+      <div class="po"><span class="id">PO-1187</span><div class="what"><b>Pacific Bag Co.</b><span>2,500 kraft valve bags, 12 oz</span></div><div class="eta">Mon, Nov 17<span>Printing</span></div><div class="amt num">$470.20</div></div>
+    </section>
+  </main>
+
+  <aside class="drawer">
+    <div class="d-top">
+      <span class="mono">GRN-ETH-YRG</span>
+      <span class="x"><svg width="11" height="11" viewBox="0 0 12 12" stroke="currentColor" stroke-width="1.6"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7"/></svg></span>
+    </div>
+    <div class="bean">
+      <svg width="100%" height="120" viewBox="0 0 296 120" preserveAspectRatio="xMidYMid slice">
+        <rect width="296" height="120" fill="#d9e4d6"/>
+        <rect x="0" y="78" width="296" height="42" fill="#c6d6c2"/>
+        <g fill="#7f9a76">
+          <ellipse cx="62" cy="64" rx="22" ry="30" transform="rotate(-24 62 64)"/>
+          <ellipse cx="128" cy="70" rx="20" ry="27" transform="rotate(18 128 70)"/>
+          <ellipse cx="236" cy="62" rx="21" ry="29" transform="rotate(-8 236 62)"/>
+        </g>
+        <g fill="#6d8964">
+          <ellipse cx="186" cy="74" rx="19" ry="26" transform="rotate(40 186 74)"/>
+        </g>
+        <g fill="none" stroke="#d9e4d6" stroke-width="3" stroke-linecap="round">
+          <path d="M56 38 C70 58 52 74 68 92" />
+          <path d="M136 46 C120 64 140 78 122 95" />
+          <path d="M231 36 C245 56 228 72 242 90" />
+          <path d="M170 60 C190 66 184 84 202 90" />
+        </g>
+      </svg>
+    </div>
+    <h3>Ethiopia Yirgacheffe Kochere</h3>
+    <div class="sub">Grade 1 washed, 2025 harvest. 60 kg GrainPro sacks.</div>
+
+    <div class="dtabs"><span class="on">Overview</span><span>History</span><span>Supplier</span><span>Notes</span></div>
+
+    <div class="big"><b class="num">41 kg</b><span>on hand, reorder at 120 kg</span></div>
+    <div class="warn">About <b>9 days</b> left at the current pace of 4.6 kg a day. PO-1192 lands Nov 14.</div>
+
+    <div class="chart">
+      <div class="lbl"><span>Used per week, last 8 weeks</span><span>kg</span></div>
+      <svg width="100%" height="72" viewBox="0 0 296 78" preserveAspectRatio="none">
+        <g fill="#b9cbbd">
+          <rect x="0" y="34" width="28" height="44" rx="3"/>
+          <rect x="37" y="28" width="28" height="50" rx="3"/>
+          <rect x="74" y="38" width="28" height="40" rx="3"/>
+          <rect x="111" y="24" width="28" height="54" rx="3"/>
+          <rect x="148" y="30" width="28" height="48" rx="3"/>
+          <rect x="185" y="18" width="28" height="60" rx="3"/>
+        </g>
+        <g fill="#15372a">
+          <rect x="222" y="10" width="28" height="68" rx="3"/>
+          <rect x="259" y="14" width="28" height="64" rx="3"/>
+        </g>
+      </svg>
+    </div>
+
+    <dl>
+      <div><dt>Last cost</dt><dd class="num">$14.15 / kg</dd></div>
+      <div><dt>Value on hand</dt><dd class="num">$580.15</dd></div>
+      <div><dt>Location</dt><dd>Rack B, shelf 2</dd></div>
+      <div><dt>Lead time</dt><dd>6 to 8 days</dd></div>
+      <div><dt>Used in</dt><dd>Kochere single origin, Breakwater</dd></div>
+      <div><dt>Last counted</dt><dd>Nov 3 by Priya</dd></div>
+    </dl>
+
+    <div class="moves">
+      <h4>Recent movements</h4>
+      <div class="mv"><span>Nov 7</span>Roast batch #882<b class="minus num">-18.0 kg</b></div>
+      <div class="mv"><span>Nov 5</span>Roast batch #879<b class="minus num">-12.0 kg</b></div>
+      <div class="mv"><span>Nov 3</span>Count adjustment<b class="plus num">+1.2 kg</b></div>
+      <div class="mv"><span>Oct 31</span>Roast batch #871<b class="minus num">-15.0 kg</b></div>
+      <div class="mv"><span>Oct 29</span>Received PO-1171<b class="plus num">+120.0 kg</b></div>
+    </div>
+
+    <div class="d-actions">
+      <button class="btn">Adjust count</button>
+      <button class="btn primary">Reorder</button>
+    </div>
+  </aside>
+</div>
+</body>
+</html>

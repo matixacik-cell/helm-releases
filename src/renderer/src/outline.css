@@ -1,0 +1,283 @@
+/*
+ * The Helm outline look (Settings > Appearance > Look). True black and white: no accent colour, so the colour on screen is
+ * your dots', each chat's AI mark and each project's dot. One thin outline (white at ~26% in dark,
+ * black at ~18% in light) marks only what matters right now: the message box, a card that waits
+ * for you or is under the pointer, the selected row, the Working pill. Focus and selection add
+ * `--id-lift`, a very soft shadow. Every press shrinks a little.
+ * Off unless `data-identity='outline'` (lib/appearance.ts). Light mode is the same, inverted.
+ */
+
+:root[data-identity='outline'] {
+  --color-frame: #000000;
+  --color-app: #000000;
+  --color-raised: #0c0c0c;
+  --color-field: #000000;
+  --color-shelf: #0c0c0c;
+  --color-tile: #161616;
+  --color-pop: #0e0e0e;
+  --color-pill: #181818;
+  --color-line: #1d1d1d;
+  --color-line2: #2a2a2a;
+  --color-line3: #3a3a3a;
+  --color-focus: #ffffff;
+  --color-fg: #ffffff;
+  --color-fg2: #d9d9d9;
+  --color-fg3: #a3a3a3;
+  --color-fg4: #858585;
+  --color-fg5: #575757;
+  --color-action: #ffffff;
+  --color-action-hi: #e6e6e6;
+  --color-action-ink: #000000;
+  --color-press: #cfcfcf;
+  --color-link: #ffffff;
+  --color-accent-a: #ffffff;
+  --color-accent-b: #bdbdbd;
+  --color-success: #ffffff;
+  --color-bubble: #ffffff;
+  --color-blue-bubble: #ffffff;
+  --color-bubble-line: #ffffff;
+  --color-select: rgb(255 255 255 / 0.25);
+  --color-seg-on: #262626;
+  --color-btn: #111111;
+  --color-btn-hi: #1d1d1d;
+  --color-plus: #000000;
+  --color-plus-line: #3a3a3a;
+  --color-knob: #000000;
+  --color-avatar: #333333;
+  --color-avatar-ink: #000000;
+  --color-hatch: #3a3a3a;
+  --color-unread: #ffffff;
+  --color-voice: #ffffff;
+  --color-voice-hi: #e6e6e6;
+  --color-voice-ink: #000000;
+  --color-access-full: #d9d9d9;
+  /* Makers' marks in one colour: the only colour is your dots'. (Gemini's tips lie on its star: off, the star alone.) */
+  --color-brand-claude: currentColor;
+  --color-brand-deepseek: currentColor;
+  --color-brand-gemini: currentColor;
+  --color-brand-gemini-green: transparent;
+  --color-brand-gemini-red: transparent;
+  --color-brand-gemini-yellow: transparent;
+  --color-brand-openrouter: currentColor;
+  --color-brand-qwen: currentColor;
+  --color-brand-mistral-1: currentColor;
+  --color-brand-mistral-2: currentColor;
+  --color-brand-mistral-3: currentColor;
+  --color-brand-mistral-4: currentColor;
+  --color-brand-mistral-5: currentColor;
+  --color-brand-meta: currentColor;
+  --color-brand-kimi: currentColor;
+  --color-brand-zhipu: currentColor;
+  --color-brand-minimax-pink: currentColor;
+  --color-brand-minimax-orange: currentColor;
+  --color-brand-gemma-1: currentColor;
+  --color-brand-gemma-2: currentColor;
+  --color-brand-gemma-3: currentColor;
+  --color-brand-microsoft-red: currentColor;
+  --color-brand-microsoft-green: currentColor;
+  --color-brand-microsoft-blue: currentColor;
+  --color-brand-microsoft-yellow: currentColor;
+  --color-brand-cohere-green: currentColor;
+  --color-brand-cohere-lilac: currentColor;
+  --color-brand-cohere-coral: currentColor;
+  --color-brand-nvidia: currentColor;
+  --color-brand-together-pink: currentColor;
+  --color-brand-together-lilac: currentColor;
+  --color-brand-together-orange: currentColor;
+  --color-brand-fireworks: currentColor;
+  --color-brand-perplexity: currentColor;
+  --color-brand-cerebras: currentColor;
+
+  /* The outline: one 1px line, brighter when it matters, and the soft lift under it. */
+  --id-ink: #ffffff;
+  --id-ground: #000000;
+  --id-line: rgb(255 255 255 / 0.24);
+  --id-line-on: rgb(255 255 255 / 0.36);
+  --id-lift: 0 10px 30px -14px rgb(255 255 255 / 0.16);
+  --id-answer: #121212;
+}
+
+:root[data-identity='outline'][data-theme='light'] {
+  --color-frame: #ffffff;
+  --color-app: #ffffff;
+  --color-raised: #f7f7f7;
+  --color-field: #ffffff;
+  --color-shelf: #f4f4f4;
+  --color-tile: #ededed;
+  --color-pop: #ffffff;
+  --color-pill: #f0f0f0;
+  --color-line: #ececec;
+  --color-line2: #dedede;
+  --color-line3: #c9c9c9;
+  --color-focus: #000000;
+  --color-fg: #000000;
+  --color-fg2: #262626;
+  --color-fg3: #5c5c5c;
+  --color-fg4: #808080;
+  --color-fg5: #b3b3b3;
+  --color-action: #000000;
+  --color-action-hi: #1f1f1f;
+  --color-action-ink: #ffffff;
+  --color-press: #333333;
+  --color-link: #000000;
+  --color-accent-a: #000000;
+  --color-accent-b: #4d4d4d;
+  --color-success: #000000;
+  --color-bubble: #000000;
+  --color-blue-bubble: #000000;
+  --color-bubble-line: #000000;
+  --color-select: rgb(0 0 0 / 0.16);
+  --color-seg-on: #ffffff;
+  --color-btn: #ffffff;
+  --color-btn-hi: #f2f2f2;
+  --color-plus: #ffffff;
+  --color-plus-line: #c9c9c9;
+  --color-knob: #ffffff;
+  --color-avatar: #d6d6d6;
+  --color-avatar-ink: #ffffff;
+  --color-hatch: #c9c9c9;
+  --color-unread: #000000;
+  --color-voice: #000000;
+  --color-voice-hi: #1f1f1f;
+  --color-voice-ink: #ffffff;
+  --color-access-full: #262626;
+
+  --id-ink: #000000;
+  --id-ground: #ffffff;
+  --id-line: rgb(0 0 0 / 0.16);
+  --id-line-on: rgb(0 0 0 / 0.28);
+  --id-lift: 0 10px 28px -14px rgb(0 0 0 / 0.28);
+  --id-answer: #f3f3f3;
+}
+
+/* ------------------------------------------------------------- the Dots side and the Code sidebar */
+
+:root[data-identity='outline'] :is([data-dots-desktop], [data-dot-chat], [data-code-sidebar]) {
+  --soft-side: #000000;
+  --soft-chat: #000000;
+  --soft-raised: #121212;
+  --soft-selected: #000000;
+  --soft-hover: #111111;
+  --soft-round: #161616;
+  --soft-round-hover: #262626;
+  --soft-text: #ffffff;
+  --soft-dim: #8c8c8c;
+  --soft-label: #6e6e6e;
+  --soft-unread: #ffffff;
+  --soft-waiting: #ffffff;
+  --soft-chip: #222222;
+  --soft-chip-on: #343434;
+  --soft-row: #1c1c1c;
+  --soft-answered: #8c8c8c;
+}
+:root[data-identity='outline'][data-theme='light'] :is([data-dots-desktop], [data-dot-chat], [data-code-sidebar]) {
+  --soft-side: #ffffff;
+  --soft-chat: #ffffff;
+  --soft-raised: #f3f3f3;
+  --soft-selected: #ffffff;
+  --soft-hover: #f4f4f4;
+  --soft-round: #f0f0f0;
+  --soft-round-hover: #e3e3e3;
+  --soft-text: #000000;
+  --soft-dim: #707070;
+  --soft-label: #8c8c8c;
+  --soft-unread: #000000;
+  --soft-waiting: #000000;
+  --soft-chip: #e8e8e8;
+  --soft-chip-on: #d4d4d4;
+  --soft-row: #ececec;
+  --soft-answered: #808080;
+}
+/* A dot's chat column (the shared sidebar width is styles.css `[data-shell]`). */
+:root[data-identity='outline']:not([data-content-width='wide'], [data-content-width='full']) { --desktop-column-max: 776px; }
+/* The sidebar and the chat are one black sheet; a hairline is the only seam. */
+:root[data-identity='outline'] [data-main-panel] { box-shadow: inset 1px 0 0 var(--color-line); border-radius: 0; }
+:root[data-identity='outline'] [data-dots-sidebar] { box-shadow: inset -1px 0 0 var(--color-line); }
+/* The selected Dots row keeps its outline. Code uses a flat fill. */
+:root[data-identity='outline'] :is(.dots-row, .dots-pinned-dot).is-selected:not([data-code-sidebar] *) {
+  box-shadow: inset 0 0 0 1px var(--id-line-on), var(--id-lift);
+}
+:root[data-identity='outline'] .dots-row { transition: transform 120ms ease-out; }
+/* Waiting for you: a ring; unread: a solid dot (no colour to tell them apart). */
+:root[data-identity='outline'] .dots-status-dot[data-state='waiting'] { background: transparent; box-shadow: inset 0 0 0 2px var(--soft-waiting); }
+/* The Skills page's tiles of the AIs: one flat colour each (a model's own icon is components/ui/BrandIcon.tsx). */
+.row-brand { color: var(--soft-dim, var(--color-fg4)); }
+.row-brand[data-mark='claude'] { color: #d97757; }
+.row-brand[data-mark='gemini'] { color: #4c8df6; }
+.row-brand[data-mark='openai'] { color: #c4c4c4; }
+.row-brand[data-mark='deepseek'] { color: #4d6bfe; }
+:root[data-theme='light'] .row-brand[data-mark='claude'] { color: #c96442; }
+:root[data-theme='light'] .row-brand[data-mark='gemini'] { color: #2f74e6; }
+:root[data-theme='light'] .row-brand[data-mark='openai'] { color: #6e6e6e; }
+
+/* ------------------------------------------------------------- the message box */
+
+:root[data-identity='outline'] :is([data-composer], [data-dot-composer]) {
+  border: 1px solid var(--id-line);
+  border-radius: 22px;
+  background: var(--id-ground);
+  box-shadow: none;
+  transition: border-color 160ms ease-out, box-shadow 200ms ease-out;
+}
+:root[data-identity='outline'] :is([data-composer], [data-dot-composer]):focus-within {
+  border-color: var(--id-line-on);
+  box-shadow: var(--id-lift);
+}
+
+/* ------------------------------------------------------------- the conversation, like a dot's */
+
+/* The user's messages: a solid pill (white on black, black on white). A dot's stay in its own colour. */
+:root[data-identity='outline'] [data-user-message] [data-chat-text] {
+  color: var(--color-action-ink);
+  border-radius: 18px 18px 6px 18px;
+  font-weight: var(--font-weight-medium, 500);
+  padding: 7px 13px 8px;
+}
+:root[data-identity='outline'] [data-dots-chat-mode] [data-user-message] [data-chat-text] { color: #ffffff; }
+/* Code answers sit in a raised grey bubble, like a dot's (cards inside keep the full width). */
+:root[data-identity='outline'] [data-main-panel] main [data-answer-text]:not([data-dot-chat] *) {
+  background: var(--id-answer);
+  border-radius: 14px;
+  padding: 10px 14px;
+}
+/* Cards: quiet until they matter; then the outline. */
+:root[data-identity='outline'] :is(.reply-card, .md-table) {
+  border: 1px solid var(--color-line2);
+  border-radius: 14px;
+  background: var(--id-ground);
+  transition: border-color 140ms ease-out, box-shadow 140ms ease-out;
+}
+:root[data-identity='outline'] :is(.reply-card, .md-table):focus-within { border-color: var(--id-line-on); }
+:root[data-identity='outline'] .choice-card:not(.is-answered),
+:root[data-identity='outline'] [data-approval='waiting'] {
+  border: 1px solid var(--id-line-on);
+  box-shadow: var(--id-lift);
+}
+:root[data-identity='outline'] .reply-card-header { border-bottom: 1px solid var(--color-line2); }
+:root[data-identity='outline'] .reply-card { --reply-chart-blue: var(--id-ink); --reply-chart-violet: #8c8c8c; --reply-chart-orange: #bdbdbd; }
+:root[data-identity='outline'] .reply-card { --reply-chart-pink: #6e6e6e; --reply-chart-amber: #d9d9d9; --reply-chart-grey: #4d4d4d; }
+:root[data-identity='outline'][data-theme='light'] .reply-card { --reply-chart-blue: #000000; --reply-chart-violet: #7a7a7a; --reply-chart-orange: #b3b3b3; --reply-chart-pink: #999999; --reply-chart-amber: #4d4d4d; --reply-chart-grey: #cccccc; }
+:root[data-identity='outline'] [data-running-pill] > div {
+  border: 1px solid var(--id-line-on);
+  border-radius: 999px;
+  background: var(--id-ground);
+  color: var(--color-fg);
+  box-shadow: var(--id-lift);
+}
+:root[data-identity='outline'] .md a { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+
+/* ------------------------------------------------------------- menus, the model picker */
+
+:root[data-identity='outline'] [data-menu]:not([data-look='soft']) {
+  border-radius: 14px;
+  border-color: var(--id-line);
+  border-width: 1px;
+  box-shadow: var(--id-lift);
+}
+
+/* ------------------------------------------------------------- Settings */
+
+:root[data-identity='outline'] :is([data-settings-title], .md h1, .md h2) { font-weight: var(--font-weight-bold, 700); letter-spacing: -0.035em; }
+:root[data-identity='outline'] [data-settings-title] { font-size: 40px; line-height: 46px; }
+:root[data-identity='outline'] [data-settings-group-head] { border-bottom: 1px solid var(--id-line-on); }
+:root[data-identity='outline'] [data-settings-group-title] { font-weight: var(--font-weight-bold, 700); font-size: 15px; letter-spacing: -0.01em; }

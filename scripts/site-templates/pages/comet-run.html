@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Comet Run | Arcade</title>
+<style>
+  :root {
+    --night: #0d1020;
+    --panel: #151a31;
+    --panel-2: #1b2140;
+    --line: #2a3160;
+    --text: #e9eaf4;
+    --muted: #8e93b8;
+    --amber: #ffb547;
+    --coral: #ff6b5b;
+    --mint: #6fe0c4;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--night); color: var(--text);
+    font: 15px/1.5 -apple-system, "SF Pro Text", system-ui, sans-serif;
+    min-width: 1280px; -webkit-font-smoothing: antialiased;
+  }
+  svg { display: block; }
+  .mono { font-family: ui-monospace, "SF Mono", Menlo, monospace; }
+  .page { width: 1180px; margin: 0 auto; }
+
+  nav { height: 72px; display: flex; align-items: center; gap: 30px; }
+  .logo { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 19px; letter-spacing: -0.01em; }
+  .links { display: flex; gap: 22px; font-size: 14px; font-weight: 600; color: var(--muted); }
+  .links a { color: inherit; text-decoration: none; }
+  .links a.on { color: var(--text); }
+  .credits { margin-left: auto; font: 600 13px ui-monospace, "SF Mono", monospace; color: var(--muted); display: flex; gap: 18px; }
+  .credits b { color: var(--amber); font-weight: 700; }
+
+  /* game frame */
+  .frame { position: relative; width: 1180px; height: 640px; border-radius: 14px; overflow: hidden; border: 2px solid var(--line); box-shadow: 0 6px 0 #070914; }
+  canvas { display: block; width: 1176px; height: 636px; }
+  .hud { position: absolute; top: 18px; left: 22px; display: flex; gap: 28px; font-family: ui-monospace, "SF Mono", Menlo, monospace; }
+  .hud div span { display: block; font-size: 11px; font-weight: 600; color: var(--muted); letter-spacing: 0.12em; }
+  .hud div b { font-size: 26px; font-weight: 700; letter-spacing: -0.01em; }
+  .hud .best b { color: var(--amber); }
+  .lives { position: absolute; top: 22px; right: 22px; display: flex; gap: 10px; align-items: center; font: 600 11px ui-monospace, "SF Mono", monospace; color: var(--muted); letter-spacing: 0.12em; }
+  .wave { position: absolute; bottom: 18px; left: 22px; font: 600 12px ui-monospace, "SF Mono", monospace; color: var(--muted); display: flex; gap: 14px; align-items: center; }
+  .fuel { width: 160px; height: 8px; border-radius: 4px; background: #232947; overflow: hidden; }
+  .fuel i { display: block; width: 72%; height: 100%; background: var(--mint); }
+
+  .start {
+    position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+    width: 440px; background: var(--panel); border: 2px solid var(--line); border-radius: 16px;
+    box-shadow: 8px 8px 0 #070914; padding: 28px 30px 26px; text-align: center;
+  }
+  .start h1 { font-size: 40px; letter-spacing: -0.03em; font-weight: 800; line-height: 1; }
+  .start h1 span { color: var(--amber); }
+  .start p { color: var(--muted); font-size: 14.5px; margin-top: 10px; }
+  .press { margin-top: 22px; display: inline-flex; align-items: center; gap: 12px; background: var(--amber); color: #1a1406; font-weight: 800; font-size: 16px; border-radius: 10px; padding: 12px 20px; box-shadow: 0 4px 0 #a86b12; }
+  .press kbd { font: 700 12px ui-monospace, "SF Mono", monospace; background: #1a1406; color: var(--amber); border-radius: 5px; padding: 3px 8px; }
+  .keys { margin-top: 22px; display: flex; justify-content: center; gap: 26px; padding-top: 18px; border-top: 1px solid var(--line); }
+  .keys div { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--muted); }
+  .arrows { display: grid; grid-template-columns: repeat(3, 24px); grid-template-rows: 24px 24px; gap: 3px; }
+  .k { display: grid; place-items: center; background: var(--panel-2); border: 1px solid #36407a; border-radius: 5px; box-shadow: 0 2px 0 #0a0d1c; color: var(--text); font: 700 11px ui-monospace, "SF Mono", monospace; }
+  .arrows .k { font: 700 14px -apple-system, system-ui, sans-serif; }
+  .arrows .up { grid-column: 2; }
+  .arrows .l { grid-column: 1; grid-row: 2; }
+  .arrows .d { grid-column: 2; grid-row: 2; }
+  .arrows .r { grid-column: 3; grid-row: 2; }
+  .k.space { width: 108px; height: 26px; }
+
+  /* below */
+  .below { display: grid; grid-template-columns: 1.55fr 1fr; gap: 22px; margin-top: 48px; align-items: start; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 4px 0 #070914; }
+  .card-h { display: flex; align-items: center; padding: 18px 22px 14px; }
+  .card-h h2 { font-size: 20px; letter-spacing: -0.02em; }
+  .card-h .seg { margin-left: auto; display: flex; background: var(--night); border: 1px solid var(--line); border-radius: 8px; padding: 2px; }
+  .card-h .seg span { font-size: 12.5px; font-weight: 600; color: var(--muted); padding: 4px 10px; border-radius: 6px; }
+  .card-h .seg span.on { background: var(--panel-2); color: var(--text); }
+  table { width: 100%; border-collapse: collapse; }
+  th { text-align: left; font-size: 11px; letter-spacing: 0.1em; color: var(--muted); font-weight: 600; padding: 8px 22px; border-bottom: 1px solid var(--line); }
+  td { padding: 11px 22px; font: 600 14px ui-monospace, "SF Mono", Menlo, monospace; border-bottom: 1px solid #20264a; }
+  tbody tr:last-child td { border-bottom: 0; }
+  td.rank { color: var(--muted); width: 60px; }
+  tr.top1 td.rank { color: var(--amber); }
+  td.pilot { color: var(--text); letter-spacing: 0.1em; }
+  td.score { text-align: right; }
+  th.score { text-align: right; }
+  td.dim { color: var(--muted); font-weight: 500; }
+  tr.you td { background: #1d2346; }
+  tr.you td.pilot::after { content: "YOU"; font-size: 10px; letter-spacing: 0.08em; color: #1a1406; background: var(--amber); border-radius: 4px; padding: 1px 5px; margin-left: 10px; }
+
+  .ctl { padding: 4px 22px 20px; }
+  .ctl-row { display: flex; align-items: center; gap: 14px; padding: 12px 0; border-bottom: 1px solid #20264a; }
+  .ctl-row:last-child { border-bottom: 0; }
+  .ctl-row .ks { display: flex; gap: 4px; width: 112px; }
+  .ctl-row .ks .k { min-width: 26px; height: 26px; padding: 0 6px; font: 700 14px -apple-system, system-ui, sans-serif; }
+  .ctl-row .ks .k.w { font: 700 11px ui-monospace, "SF Mono", monospace; }
+  .ctl-row b { font-size: 14px; font-weight: 650; display: block; }
+  .ctl-row span { font-size: 13px; color: var(--muted); }
+  .pickups { display: flex; gap: 10px; margin: 0 22px 20px; }
+  .pickups div { flex: 1; background: var(--night); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; display: flex; gap: 10px; align-items: center; font-size: 12.5px; color: var(--muted); }
+  .pickups b { color: var(--text); display: block; font-size: 13px; }
+
+  footer { margin-top: 64px; padding: 22px 0 36px; border-top: 1px solid var(--line); display: flex; gap: 24px; font-size: 13px; color: var(--muted); }
+  footer b { color: var(--text); }
+  footer span.r { margin-left: auto; }
+</style>
+</head>
+<body>
+<div class="page">
+  <nav>
+    <div class="logo">
+      <svg width="26" height="26" viewBox="0 0 26 26"><path d="M4 22 L15 11" stroke="#ffb547" stroke-width="3" stroke-linecap="round"/><path d="M7 24 L14 17" stroke="#ff6b5b" stroke-width="2.5" stroke-linecap="round"/><circle cx="18" cy="8" r="6" fill="#e9eaf4"/></svg>
+      Comet Run
+    </div>
+    <div class="links">
+      <a class="on" href="#">Play</a>
+      <a href="#">High scores</a>
+      <a href="#">Controls</a>
+      <a href="#">Changelog</a>
+    </div>
+    <div class="credits"><span>PILOT <b>NOVA</b></span><span>RUNS TODAY <b>7</b></span></div>
+  </nav>
+
+  <div class="frame">
+    <canvas id="sky" width="1176" height="636"></canvas>
+    <script>
+      (function () {
+        var c = document.getElementById("sky");
+        var W = 1176, H = 636, dpr = Math.max(1, Math.min(3, window.devicePixelRatio || 1));
+        c.width = W * dpr; c.height = H * dpr;
+        var g = c.getContext("2d");
+        g.scale(dpr, dpr);
+        var seed = 20481;
+        function rnd() { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }
+
+        g.fillStyle = "#0d1020"; g.fillRect(0, 0, W, H);
+
+        // far stars
+        for (var i = 0; i < 230; i++) {
+          var x = rnd() * W, y = rnd() * H, r = rnd();
+          g.fillStyle = r > 0.88 ? "#e9eaf4" : r > 0.6 ? "#9aa0c8" : "#4b5180";
+          var s = r > 0.93 ? 2.4 : r > 0.6 ? 1.6 : 1.1;
+          g.fillRect(x, y, s, s);
+        }
+        // a few cross stars
+        [[176, 96], [940, 470], [612, 74], [1080, 150]].forEach(function (p) {
+          g.fillStyle = "#e9eaf4";
+          g.fillRect(p[0] - 4, p[1] - 0.75, 9, 1.5);
+          g.fillRect(p[0] - 0.75, p[1] - 4, 1.5, 9);
+        });
+
+        // ringed planet, bottom right
+        g.fillStyle = "#1e2447"; g.beginPath(); g.arc(1046, 560, 120, 0, Math.PI * 2); g.fill();
+        g.fillStyle = "#262d58"; g.beginPath(); g.arc(1046, 560, 120, Math.PI * 1.05, Math.PI * 1.75); g.lineTo(1046, 560); g.fill();
+        g.strokeStyle = "#3a4277"; g.lineWidth = 7;
+        g.beginPath(); g.ellipse(1046, 560, 196, 34, -0.28, Math.PI * 0.98, Math.PI * 2.02); g.stroke();
+
+        // small moon, top
+        g.fillStyle = "#2b3263"; g.beginPath(); g.arc(842, 104, 26, 0, Math.PI * 2); g.fill();
+        g.fillStyle = "#222852"; g.beginPath(); g.arc(834, 98, 6, 0, Math.PI * 2); g.fill();
+        g.beginPath(); g.arc(852, 114, 4, 0, Math.PI * 2); g.fill();
+
+        // comets: flat tapered tails
+        function comet(x, y, len, ang, size, tail, head) {
+          var dx = Math.cos(ang), dy = Math.sin(ang), nx = -dy, ny = dx;
+          g.fillStyle = tail;
+          g.beginPath();
+          g.moveTo(x + nx * size, y + ny * size);
+          g.lineTo(x - dx * len, y - dy * len);
+          g.lineTo(x - nx * size, y - ny * size);
+          g.closePath(); g.fill();
+          g.fillStyle = head; g.beginPath(); g.arc(x, y, size, 0, Math.PI * 2); g.fill();
+        }
+        comet(318, 132, 190, 0.42, 7, "#3b3a5e", "#ffb547");
+        comet(1010, 300, 140, 0.42, 5, "#33375c", "#ff6b5b");
+
+        // asteroids: faceted polygons
+        function rock(cx, cy, rad, rot, pts) {
+          var verts = [];
+          for (var i = 0; i < pts; i++) {
+            var a = rot + i / pts * Math.PI * 2;
+            var rr = rad * (0.78 + rnd() * 0.3);
+            verts.push([cx + Math.cos(a) * rr, cy + Math.sin(a) * rr]);
+          }
+          g.fillStyle = "#4a5080"; g.beginPath();
+          verts.forEach(function (v, i) { i ? g.lineTo(v[0], v[1]) : g.moveTo(v[0], v[1]); });
+          g.closePath(); g.fill();
+          // lit facet (upper left)
+          g.fillStyle = "#5d6496"; g.beginPath(); g.moveTo(cx, cy);
+          for (var j = Math.floor(pts * 0.45); j <= Math.floor(pts * 0.8); j++) g.lineTo(verts[j % pts][0], verts[j % pts][1]);
+          g.closePath(); g.fill();
+          // craters
+          g.fillStyle = "#383d68";
+          g.beginPath(); g.arc(cx + rad * 0.22, cy + rad * 0.18, rad * 0.2, 0, Math.PI * 2); g.fill();
+          g.beginPath(); g.arc(cx - rad * 0.3, cy + rad * 0.32, rad * 0.11, 0, Math.PI * 2); g.fill();
+        }
+        rock(118, 292, 44, 0.3, 9);
+        rock(318, 586, 24, 1.1, 8);
+        rock(470, 236, 30, 0.6, 8);
+        rock(676, 578, 46, 0.2, 10);
+        rock(918, 222, 34, 1.4, 9);
+        rock(1110, 400, 20, 0.5, 7);
+        rock(520, 612, 15, 0.9, 7);
+        rock(380, 60, 16, 0.4, 7);
+        rock(1000, 70, 22, 1.0, 8);
+
+        // stardust pickups
+        function dust(x, y) {
+          g.fillStyle = "#6fe0c4";
+          g.beginPath(); g.moveTo(x, y - 8); g.lineTo(x + 6, y); g.lineTo(x, y + 8); g.lineTo(x - 6, y); g.closePath(); g.fill();
+          g.fillStyle = "#c9f5ea"; g.fillRect(x - 1.5, y - 3, 3, 3);
+        }
+        dust(296, 392); dust(326, 374); dust(356, 356);
+        dust(208, 196); dust(880, 470);
+
+        // ship trail
+        g.fillStyle = "#2c335e";
+        for (var t = 0; t < 6; t++) g.fillRect(58 + t * 24, 536 - t * 11, 12, 3);
+
+        // ship, pointing up-right
+        g.save();
+        g.translate(232, 448); g.rotate(-0.46);
+        g.fillStyle = "#ff6b5b"; // flame
+        g.beginPath(); g.moveTo(-26, -7); g.lineTo(-50, 0); g.lineTo(-26, 7); g.closePath(); g.fill();
+        g.fillStyle = "#ffb547";
+        g.beginPath(); g.moveTo(-26, -4); g.lineTo(-38, 0); g.lineTo(-26, 4); g.closePath(); g.fill();
+        g.fillStyle = "#c4c8e4"; // wings
+        g.beginPath(); g.moveTo(-6, -8); g.lineTo(-24, -24); g.lineTo(-18, -6); g.closePath(); g.fill();
+        g.beginPath(); g.moveTo(-6, 8); g.lineTo(-24, 24); g.lineTo(-18, 6); g.closePath(); g.fill();
+        g.fillStyle = "#e9eaf4"; // body
+        g.beginPath(); g.moveTo(30, 0); g.lineTo(-26, -11); g.lineTo(-20, 0); g.lineTo(-26, 11); g.closePath(); g.fill();
+        g.fillStyle = "#2b3263"; // cockpit
+        g.beginPath(); g.ellipse(6, 0, 8, 4, 0, 0, Math.PI * 2); g.fill();
+        g.restore();
+      })();
+    </script>
+
+    <div class="hud">
+      <div><span>SCORE</span><b>2,480</b></div>
+      <div class="best"><span>BEST</span><b>9,120</b></div>
+    </div>
+    <div class="lives">
+      LIVES
+      <svg width="22" height="22" viewBox="0 0 22 22"><path d="M11 2 L19 19 L11 15 L3 19 Z" fill="#e9eaf4"/></svg>
+      <svg width="22" height="22" viewBox="0 0 22 22"><path d="M11 2 L19 19 L11 15 L3 19 Z" fill="#e9eaf4"/></svg>
+      <svg width="22" height="22" viewBox="0 0 22 22"><path d="M11 2 L19 19 L11 15 L3 19 Z" fill="none" stroke="#4b5180" stroke-width="1.6" stroke-linejoin="round"/></svg>
+    </div>
+    <div class="wave">WAVE 4 <span>BOOST</span><div class="fuel"><i></i></div></div>
+
+    <div class="start">
+      <h1>Comet <span>Run</span></h1>
+      <p>Weave through the belt, scoop up stardust, and save your boost for the tight gaps.</p>
+      <div class="press">Press <kbd>SPACE</kbd> to start</div>
+      <div class="keys">
+        <div>
+          <div class="arrows"><span class="k up">↑</span><span class="k l">←</span><span class="k d">↓</span><span class="k r">→</span></div>
+          Steer
+        </div>
+        <div><span class="k space">SPACE</span>Boost</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="below">
+    <section class="card">
+      <div class="card-h">
+        <h2>High scores</h2>
+        <div class="seg"><span class="on">All time</span><span>This week</span><span>Today</span></div>
+      </div>
+      <table>
+        <thead><tr><th>RANK</th><th>PILOT</th><th>WAVE</th><th>STARDUST</th><th class="score">SCORE</th></tr></thead>
+        <tbody>
+          <tr class="top1"><td class="rank">01</td><td class="pilot">KAI</td><td class="dim">14</td><td class="dim">212</td><td class="score">18,640</td></tr>
+          <tr><td class="rank">02</td><td class="pilot">MRZ</td><td class="dim">12</td><td class="dim">187</td><td class="score">15,905</td></tr>
+          <tr><td class="rank">03</td><td class="pilot">JLO</td><td class="dim">11</td><td class="dim">160</td><td class="score">13,270</td></tr>
+          <tr><td class="rank">04</td><td class="pilot">BEE</td><td class="dim">9</td><td class="dim">131</td><td class="score">10,415</td></tr>
+          <tr class="you"><td class="rank">05</td><td class="pilot">NOVA</td><td class="dim">8</td><td class="dim">118</td><td class="score">9,120</td></tr>
+          <tr><td class="rank">06</td><td class="pilot">TDG</td><td class="dim">8</td><td class="dim">96</td><td class="score">8,760</td></tr>
+          <tr><td class="rank">07</td><td class="pilot">ACE</td><td class="dim">7</td><td class="dim">88</td><td class="score">7,335</td></tr>
+          <tr><td class="rank">08</td><td class="pilot">RYO</td><td class="dim">7</td><td class="dim">80</td><td class="score">6,980</td></tr>
+          <tr><td class="rank">09</td><td class="pilot">LUX</td><td class="dim">6</td><td class="dim">71</td><td class="score">5,410</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="card">
+      <div class="card-h"><h2>Controls</h2></div>
+      <div class="ctl">
+        <div class="ctl-row"><div class="ks"><span class="k">←</span><span class="k">→</span></div><div><b>Turn</b><span>Rotate the ship left or right</span></div></div>
+        <div class="ctl-row"><div class="ks"><span class="k">↑</span><span class="k">↓</span></div><div><b>Thrust and brake</b><span>Momentum carries, so ease off early</span></div></div>
+        <div class="ctl-row"><div class="ks"><span class="k w" style="width:96px">SPACE</span></div><div><b>Boost</b><span>Short burst, refills from stardust</span></div></div>
+        <div class="ctl-row"><div class="ks"><span class="k w">P</span><span class="k w">M</span></div><div><b>Pause and mute</b><span>Sound starts off</span></div></div>
+      </div>
+      <div class="pickups">
+        <div><svg width="16" height="20" viewBox="0 0 16 20"><path d="M8 1 L15 10 L8 19 L1 10 Z" fill="#6fe0c4"/></svg><span><b>Stardust</b>+10, fills boost</span></div>
+        <div><svg width="20" height="20" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8" fill="#ffb547"/></svg><span><b>Comet core</b>+250, rare</span></div>
+      </div>
+    </section>
+  </div>
+
+  <footer>
+    <b>Comet Run</b>
+    <span>Plays in any browser, no install</span>
+    <span>Keyboard or gamepad</span>
+    <span class="r">Built for game night</span>
+  </footer>
+</div>
+</body>
+</html>

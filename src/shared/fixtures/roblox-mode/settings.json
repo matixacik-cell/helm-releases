@@ -1,0 +1,152 @@
+{
+  "profile": {
+    "name": "Morgan",
+    "onboarded": true,
+    "bio": "",
+    "accent": "gray",
+    "avatarColor": "",
+    "avatarShape": "",
+    "avatarBody": "",
+    "avatarCharacter": "",
+    "avatarPrompted": false,
+    "photo": ""
+  },
+  "brains": {
+    "claudeAuth": "login",
+    "custom": null
+  },
+  "general": {
+    "defaultBrain": "claude",
+    "defaultAccess": "full",
+    "chatsDir": null,
+    "launchAtLogin": false,
+    "enterWhileRunning": "steer",
+    "notifications": true,
+    "notifyFinished": true,
+    "notifyApprovals": true,
+    "dockBadge": true,
+    "chatSearch": true,
+    "autoCompactTokens": 50000
+  },
+  "models": {
+    "claude": {
+      "model": "opus",
+      "effort": "high"
+    },
+    "deepseek": {
+      "model": "DeepSeek-V4.1-Flash",
+      "effort": "low"
+    },
+    "cli": {
+      "model": "chatgpt/gpt-6.2-sol",
+      "effort": "medium"
+    }
+  },
+  "commands": {
+    "disabledSkills": [],
+    "disabledCommands": []
+  },
+  "browser": {
+    "homePage": "",
+    "chromeControl": false
+  },
+  "helpers": {
+    "enabled": true,
+    "maxConcurrent": 3
+  },
+  "dictation": {
+    "enabled": true,
+    "language": "auto",
+    "autoSend": false,
+    "smart": true,
+    "holdKey": null,
+    "corrections": []
+  },
+  "computer": {
+    "enabled": true,
+    "showCursor": true,
+    "fast": false,
+    "live": true,
+    "liveTwoHeads": false,
+    "liveIdleSeconds": 180,
+    "liveVoiceId": "",
+    "edgeGlow": true
+  },
+  "taskMonitor": {
+    "mode": "fixed",
+    "showByDefault": false,
+    "openOnLongJobs": true,
+    "sections": {
+      "goal": true,
+      "plan": true,
+      "recap": true,
+      "helpers": true,
+      "processes": true,
+      "tools": true,
+      "steps": true,
+      "screen": true,
+      "files": true,
+      "artifacts": true,
+      "pages": true,
+      "sources": true
+    }
+  },
+  "roblox": {
+    "playtestRounds": 7,
+    "studioMcpPath": "/Applications/RobloxStudio.app/Contents/MacOS/StudioMCP"
+  },
+  "sidebar": {
+    "order": [
+      "automations",
+      "sites",
+      "together",
+      "knowledge",
+      "skills",
+      "terminal",
+      "wiki",
+      "memory",
+      "archive"
+    ],
+    "hidden": [
+      "terminal",
+      "wiki",
+      "memory",
+      "archive"
+    ],
+    "rail": [
+      "sites"
+    ]
+  },
+  "appearance": {
+    "sidebarWidth": 252,
+    "textSize": "default",
+    "compact": false,
+    "theme": "dark",
+    "colorway": "codex",
+    "chatFont": "sans",
+    "contentWidth": "standard",
+    "fileIcons": "colored",
+    "buddyPicture": "",
+    "reduceMotion": false,
+    "layout": "codex",
+    "desktopMode": "code",
+    "look": "codex"
+  },
+  "together": {
+    "friendsType": true
+  },
+  "phone": {
+    "enabled": false
+  },
+  "island": {
+    "enabled": false,
+    "showIdle": true,
+    "otherDisplays": false,
+    "size": "medium"
+  },
+  "connectors": {
+    "helm": [],
+    "user": [],
+    "projects": {}
+  }
+}

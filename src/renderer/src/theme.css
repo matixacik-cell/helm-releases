@@ -1,0 +1,742 @@
+/*
+ * Helm design tokens + the text shimmer. Shared by the app and the browser harness.
+ *
+ * Every color in the renderer goes through these tokens (Tailwind colors:
+ * bg-app, text-fg2, border-line2, bg-ink/[0.05] ...). The defaults below are
+ * for dark mode. The light block and the active theme override them.
+ */
+@theme {
+  /* Cool neutral grays. */
+  --color-frame: #242526; /* window frame + sidebar */
+  --color-app: #191a1b; /* the inset main panel */
+  --color-raised: #232425; /* cards */
+  --color-field: #222325; /* composer */
+  --color-tile: #2e3033; /* icon tiles, row hover */
+  --color-pop: #2a2b2d; /* menus */
+  --color-pill: #45474a; /* selected sidebar row */
+  --color-line: #2c2d30; /* card hairlines */
+  --color-line2: #37393c; /* panel + button hairlines */
+  --color-line3: #424448; /* composer border */
+  --color-focus: #53565a; /* a focused field's border */
+  --color-fg: #f6f6f7;
+  --color-fg2: #d6d7d9;
+  --color-fg3: #adafb3;
+  --color-fg4: #96979a;
+  /* Primary controls (send, switches, Approve). */
+  --color-action: #3c6fd8;
+  --color-action-hi: #4a7be3;
+  --color-action-ink: #ffffff;
+  --color-press: #3562c4;
+  --color-add: #96b7ff; /* diff additions */
+  --color-red: #ec5b56;
+  /* The makers' colors for the model marks (components/ui/brandMarkColors.ts has the source). Where a logo's own color is
+     under 3:1 on a theme, the maker's own lighter or darker one stands in. */
+  --color-brand-claude: #d97757;
+  --color-brand-deepseek: #6b84ff;
+  --color-brand-gemini: #3186ff;
+  --color-brand-gemini-green: #08b962;
+  --color-brand-gemini-red: #f94543;
+  --color-brand-gemini-yellow: #fabc12;
+  --color-brand-openrouter: #c8ff00;
+  --color-brand-qwen: #6f69f7; /* the lighter violet of its logo before 2026 (the blue is 2:1 here) */
+  --color-brand-mistral-1: #ffd700;
+  --color-brand-mistral-2: #ffaf00;
+  --color-brand-mistral-3: #ff8205;
+  --color-brand-mistral-4: #fa500f;
+  --color-brand-mistral-5: #e10500;
+  --color-brand-meta: #0082fb;
+  --color-brand-kimi: #1783ff;
+  --color-brand-zhipu: #3485ff; /* its ChatGLM logo's blue */
+  --color-brand-minimax-pink: #e2167e;
+  --color-brand-minimax-orange: #fe603c;
+  --color-brand-gemma-1: #446eff;
+  --color-brand-gemma-2: #2e96ff;
+  --color-brand-gemma-3: #b1c5ff;
+  --color-brand-microsoft-red: #f25022;
+  --color-brand-microsoft-green: #7fba00;
+  --color-brand-microsoft-blue: #00a4ef;
+  --color-brand-microsoft-yellow: #ffb900;
+  --color-brand-cohere-green: #659a84; /* the lighter green of its own toolkit */
+  --color-brand-cohere-lilac: #d18ee2;
+  --color-brand-cohere-coral: #ff7759;
+  --color-brand-nvidia: #74b71b;
+  --color-brand-together-pink: #ef2cc1;
+  --color-brand-together-lilac: #caaef5;
+  --color-brand-together-orange: #fc4c02;
+  --color-brand-fireworks: #e94bb4; /* the pink of its own dark pages (the purple is 1.7:1 here) */
+  --color-brand-perplexity: #22b8cd;
+  --color-brand-cerebras: #f15a29;
+  --color-err: #ef8a86; /* error text */
+  --color-amber: #efb141;
+  --color-link: #96b7ff; /* links, accent text on the bubble */
+  /* Accent words (.accent-text): two close stops of the palette accent, for one key word in a title. */
+  --color-accent-a: #97afd8;
+  --color-accent-b: #5f7eb3;
+  --color-success: #8295b5; /* the done check */
+  --color-blue-bubble: #223d72;
+  --color-bubble: var(--color-blue-bubble);
+  --color-bubble-line: #365488;
+  --color-select: rgb(60 111 216 / 0.38); /* selected text in a chat (the selection tint) */
+  --color-find: rgb(239 177 65 / 0.3); /* find in chat: every hit */
+  --color-find-now: #efb141; /* find in chat: the hit you are on */
+  --color-find-ink: #1d1502;
+  /* Overlays: hover/press tints are ink at a few percent (white on dark, black on light). */
+  --color-ink: #ffffff;
+  --color-shade: #000000;
+  --color-chip: rgb(0 0 0 / 0.2); /* skill/annotation chips on the user bubble */
+  --color-hi: #ffffff; /* hover of a solid fg button */
+  /* Controls */
+  --color-seg-on: #3a3c3f;
+  --color-btn: #262729;
+  --color-btn-hi: #2e2f32;
+  --color-plus: #1d1e20;
+  --color-plus-line: #454648;
+  --color-knob: #171819; /* switch knob when on (a dark knob on the accent) */
+  --color-avatar: #4c4d4e;
+  --color-avatar-ink: #1d1e1f;
+  --color-badge-ink: #141516;
+  --color-hatch: #46484c;
+  /* Diffs */
+  --color-diff-add: #3c6fd8;
+  --color-diff-add-fg: #d1e0ff;
+  --color-diff-del: #ec5b56;
+  --color-diff-del-fg: #f2c0be;
+  --color-paper: #f3f4f5; /* QR codes: dark modules on a light tile so any phone camera reads them */
+  --color-paper-ink: #111213;
+  /* The Dynamic Island (island.html, its Settings preview): black like the hardware notch, light text, in every theme. */
+  --color-island: #000000;
+  --color-island-line: #1f2021;
+  --color-island-fg: #d9dadc;
+  --color-island-fg2: #d6d7d9;
+  --color-island-fg3: #adafb3;
+  --color-island-fg4: #96979a;
+  --color-island-ink: #ffffff;
+  /* The Codex layout (data-layout='codex'): unread dot, the round voice/send button, Bypass permissions, the location shelf, the quietest text. */
+  --color-unread: #4d81ef;
+  --color-voice: #3c6fd8;
+  --color-voice-hi: #4a7be3;
+  --color-voice-ink: #ffffff;
+  --color-access-full: #ec5b56;
+  --color-shelf: #1f2021;
+  --color-fg5: #6c6d70;
+
+  /* Tiles for icons with no logo (skills, connectors): 8 hues, no purple. Soft tile = the hue at ~14%. */
+  --color-tile-blue: #6fa8f6;
+  --color-tile-blue-bg: rgb(111 168 246 / 0.15);
+  --color-tile-sky: #5cc4dd;
+  --color-tile-sky-bg: rgb(92 196 221 / 0.14);
+  --color-tile-periwinkle: #9dabf5;
+  --color-tile-periwinkle-bg: rgb(157 171 245 / 0.14);
+  --color-tile-denim: #74b5f2;
+  --color-tile-denim-bg: rgb(116 181 242 / 0.14);
+  --color-tile-slate: #9caecc;
+  --color-tile-slate-bg: rgb(156 174 204 / 0.14);
+  --color-tile-amber: #efb54a;
+  --color-tile-amber-bg: rgb(239 181 74 / 0.15);
+  --color-tile-orange: #f28d55;
+  --color-tile-orange-bg: rgb(242 141 85 / 0.15);
+  --color-tile-rose: #f0748a;
+  --color-tile-rose-bg: rgb(240 116 138 / 0.15);
+
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif;
+  --font-display: "SF Pro Display", -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
+  --font-serif: "New York", "Iowan Old Style", "Charter", Georgia, serif;
+
+  --control-motion: 200ms var(--ease-out-quint);
+  --quick-motion: 140ms var(--ease-out-quint);
+  --press-motion: 100ms var(--ease-out-quint);
+  --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Clean white + black, Apple-like: a light gray frame, a white panel, crisp hairlines. */
+
+:root[data-theme='light'] {
+  color-scheme: light;
+  --color-frame: #f2f3f4;
+  --color-app: #ffffff;
+  --color-raised: #fafafb;
+  --color-field: #ffffff;
+  --color-tile: #eaebed;
+  --color-pop: #ffffff;
+  --color-pill: #e1e2e4;
+  --color-line: #e7e8ea;
+  --color-line2: #dddee1;
+  --color-line3: #cfd1d4;
+  --color-focus: #a8aaae;
+  --color-fg: #1b1c1d;
+  --color-fg2: #3c3d3f;
+  --color-fg3: #555659;
+  --color-fg4: #696a6c;
+  --color-action: #2f6fe4;
+  --color-action-hi: #3a78ec;
+  --color-action-ink: #ffffff;
+  --color-press: #2862cf;
+  --color-add: #2559bf;
+  --color-red: #b4332e;
+  --color-brand-claude: #c96442;
+  --color-brand-deepseek: #4d6bfe;
+  --color-brand-gemini: #3186ff;
+  --color-brand-gemini-green: #08b962;
+  --color-brand-gemini-red: #f94543;
+  --color-brand-gemini-yellow: #fabc12;
+  --color-brand-openrouter: currentColor; /* its black version: the lime is 1.2:1 here */
+  --color-brand-qwen: #082dff;
+  --color-brand-mistral-1: #fa500f; /* the pale rows take the logo's own orange */
+  --color-brand-mistral-2: #fa500f;
+  --color-brand-mistral-3: #fa500f;
+  --color-brand-mistral-4: #fa500f;
+  --color-brand-mistral-5: #e10500;
+  --color-brand-meta: #0082fb;
+  --color-brand-kimi: #1783ff;
+  --color-brand-zhipu: #3859ff;
+  --color-brand-minimax-pink: #e2167e;
+  --color-brand-minimax-orange: #fe603c;
+  --color-brand-gemma-1: #446eff;
+  --color-brand-gemma-2: #446eff; /* the pale end takes the logo's own blue */
+  --color-brand-gemma-3: #446eff;
+  --color-brand-microsoft-red: #f25022;
+  --color-brand-microsoft-green: #107c10; /* the darker green, blue and yellow of its Fluent palette */
+  --color-brand-microsoft-blue: #0078d4;
+  --color-brand-microsoft-yellow: #d29200;
+  --color-brand-cohere-green: #39594d;
+  --color-brand-cohere-lilac: #d18ee2;
+  --color-brand-cohere-coral: #ff7759;
+  --color-brand-nvidia: #4d8100; /* the green of its own light docs pages */
+  --color-brand-together-pink: #ef2cc1;
+  --color-brand-together-lilac: #caaef5;
+  --color-brand-together-orange: #fc4c02;
+  --color-brand-fireworks: #5019c5;
+  --color-brand-perplexity: #20808d; /* its brand turquoise */
+  --color-brand-cerebras: #f15a29;
+  --color-err: #c4403b;
+  --color-amber: #8f5a12;
+  --color-link: #215ac5;
+  --color-accent-a: #2c4e8a;
+  --color-accent-b: #1d3e77;
+  --color-success: #3f5d91;
+  --color-blue-bubble: #e4edfd;
+  --color-bubble: var(--color-blue-bubble);
+  --color-bubble-line: #c5d6f6;
+  --color-select: rgb(47 111 228 / 0.2); /* selected text in a chat (the selection tint) */
+  --color-find: rgb(217 150 30 / 0.26);
+  --color-find-now: #e8a93a;
+  --color-find-ink: #1d1502;
+  --color-ink: #000000;
+  --color-shade: #000000;
+  --color-chip: rgb(255 255 255 / 0.7);
+  --color-hi: #000000;
+  --color-seg-on: #ffffff;
+  --color-btn: #ffffff;
+  --color-btn-hi: #f1f2f3;
+  --color-plus: #ffffff;
+  --color-plus-line: #d3d5d8;
+  --color-knob: #ffffff;
+  --color-avatar: #d9dadc;
+  --color-avatar-ink: #3a3b3d;
+  --color-hatch: #c6c8cc;
+  --color-diff-add: #2f6fe4;
+  --color-diff-add-fg: #173e91;
+  --color-diff-del: #d63a34;
+  --color-diff-del-fg: #9d201b;
+  --color-paper: #ffffff;
+  --color-paper-ink: #111213;
+  /* The island stays black in light mode too (it sits on the menu bar, like the notch). */
+  --color-island: #000000;
+  --color-island-line: #1f2021;
+  --color-island-fg: #d9dadc;
+  --color-island-fg2: #d6d7d9;
+  --color-island-fg3: #adafb3;
+  --color-island-fg4: #96979a;
+  --color-island-ink: #ffffff;
+  --color-unread: #3a76ee;
+  --color-voice: #2f6fe4;
+  --color-voice-hi: #3a78ec;
+  --color-voice-ink: #ffffff;
+  --color-access-full: #d63a34;
+  --color-shelf: #eff0f1;
+  --color-fg5: #a2a3a6;
+
+  /* Tiles for icons with no logo: the same 8 hues, deeper for a light page. */
+  --color-tile-blue: #2f6bd0;
+  --color-tile-blue-bg: rgb(47 107 208 / 0.1);
+  --color-tile-sky: #0f7f99;
+  --color-tile-sky-bg: rgb(15 127 153 / 0.1);
+  --color-tile-periwinkle: #4f619b;
+  --color-tile-periwinkle-bg: rgb(79 97 155 / 0.1);
+  --color-tile-denim: #236eac;
+  --color-tile-denim-bg: rgb(35 110 172 / 0.1);
+  --color-tile-slate: #515e72;
+  --color-tile-slate-bg: rgb(81 94 114 / 0.11);
+  --color-tile-amber: #a86f04;
+  --color-tile-amber-bg: rgb(168 111 4 / 0.1);
+  --color-tile-orange: #c0561a;
+  --color-tile-orange-bg: rgb(192 86 26 / 0.1);
+  --color-tile-rose: #c8324f;
+  --color-tile-rose-bg: rgb(200 50 79 / 0.09);
+}
+
+/* ------------------------------------------------------------- the Codex layout
+ * Settings > Appearance > Layout = Codex: neutral grays, a blue accent.
+ */
+:root[data-layout='codex'] {
+  --color-frame: #262628; /* icon rail + sidebar */
+  --color-app: #181819; /* the main pane */
+  --color-raised: #222224;
+  --color-field: #363637; /* the composer */
+  --color-shelf: #282829; /* the "This computer / Choose project" shelf behind it */
+  --color-tile: #2f2f31;
+  --color-pop: #2c2c2e;
+  --color-pill: #383739; /* selected sidebar row, the rail's Home circle */
+  --color-line: #2e2e30;
+  --color-line2: #3a3a3c;
+  --color-line3: #454547;
+  --color-focus: #58585b;
+  --color-fg: #ffffff;
+  --color-fg2: #d5d3d8;
+  --color-fg3: #a9a8ac;
+  --color-fg4: #949196;
+  --color-fg5: #5e5c60;
+  --color-action: #3c6fd8;
+  --color-action-hi: #4a7be3;
+  --color-action-ink: #ffffff;
+  --color-press: #3562c4;
+  --color-link: #539af8;
+  --color-accent-a: #8ab8ff;
+  --color-accent-b: #539af8;
+  --color-bubble: #223d72;
+  --color-bubble-line: #223d72;
+  --color-select: rgb(83 154 248 / 0.35);
+  --color-seg-on: #3a3a3c;
+  --color-btn: #2a2a2c;
+  --color-btn-hi: #323234;
+  --color-plus: #2a2a2c;
+  --color-plus-line: #454547;
+  --color-knob: #ffffff;
+  --color-avatar: #4a4a4c;
+  --color-avatar-ink: #1c1c1d;
+  --color-hatch: #48484a;
+  --color-unread: #4d81ef;
+  --color-voice: #3c6fd8;
+  --color-voice-hi: #4a7be3;
+  --color-voice-ink: #ffffff;
+  --color-access-full: #d8642e;
+}
+
+:root[data-layout='codex'][data-theme='light'] {
+  --color-frame: #f7f7f8;
+  --color-app: #ffffff;
+  --color-raised: #fafafa;
+  --color-field: #f4f4f5;
+  --color-shelf: #ededee;
+  --color-tile: #ececee;
+  --color-pop: #ffffff;
+  --color-pill: #e8e8ea;
+  --color-line: #ececee;
+  --color-line2: #e2e2e4;
+  --color-line3: #d5d5d8;
+  --color-focus: #aeaeb3;
+  --color-fg: #0d0d0e;
+  --color-fg2: #2c2c30;
+  --color-fg3: #5e5e64;
+  --color-fg4: #87868c;
+  --color-fg5: #b1b0b5;
+  --color-action: #2f6fe4;
+  --color-action-hi: #3a78ec;
+  --color-action-ink: #ffffff;
+  --color-press: #2862cf;
+  --color-link: #1f6feb;
+  --color-accent-a: #3a7bea;
+  --color-accent-b: #1f5fd0;
+  --color-bubble: #e4edfd;
+  --color-bubble-line: #e4edfd;
+  --color-select: rgb(47 111 228 / 0.2);
+  --color-seg-on: #ffffff;
+  --color-btn: #ffffff;
+  --color-btn-hi: #f2f2f3;
+  --color-plus: #ffffff;
+  --color-plus-line: #d5d5d8;
+  --color-knob: #ffffff;
+  --color-avatar: #dcdcdf;
+  --color-avatar-ink: #3a3a3e;
+  --color-hatch: #c9c9cd;
+  --color-unread: #3a76ee;
+  --color-voice: #2f6fe4;
+  --color-voice-hi: #3a78ec;
+  --color-voice-ink: #ffffff;
+  --color-access-full: #b0431a;
+}
+
+/* Active status indicators and unbranded tiles use the same blue as the Mac controls (Windows too). */
+:root[data-layout='codex'] {
+  --color-success: var(--color-link);
+  --color-tile-periwinkle: var(--color-tile-sky);
+  --color-tile-periwinkle-bg: var(--color-tile-sky-bg);
+  --color-tile-denim: var(--color-tile-blue);
+  --color-tile-denim-bg: var(--color-tile-blue-bg);
+  --color-tile-slate: var(--color-tile-blue);
+  --color-tile-slate-bg: var(--color-tile-blue-bg);
+}
+
+/*
+ * Light mode, for what is drawn in a hue of its own (a folder's or file's colour, a dot's name, lib/hue.ts)
+ * or in the accent: the same hue, no paler than an icon (0.57) or a word (0.5) needs to be seen on a light page.
+ */
+:root[data-theme='light'] [style*='--hue'] { color: oklch(from var(--hue) min(l, 0.57) c h) !important; }
+:root[data-theme='light'] .dot-mention[style*='--hue'] { color: oklch(from var(--hue) min(l, 0.5) c h) !important; }
+:root[data-theme='light'] .chat-running-glyph { color: oklch(from var(--way-accent, var(--color-action)) min(l, 0.58) c h); }
+:root[data-theme='light'] input[type='range'] { accent-color: oklch(from var(--color-action) min(l, 0.58) c h); }
+/* Faded words have no room to fade on a light page. */
+:root[data-theme='light'] .text-access-full\/85 { color: var(--color-access-full); }
+:root[data-theme='light'] .text-red\/80 { color: var(--color-red); }
+:root[data-theme='light'] .text-link\/70 { color: var(--color-link); }
+:root[data-theme='light'] [data-intent-chip] { background: color-mix(in srgb, var(--color-link) 10%, transparent); }
+
+/*
+ * "Thinking" / "Running 3 tools": Codex's shimmer, painted per letter by
+ * components/ui/Shimmer.tsx (lib/shimmer.ts has the exact algorithm).
+ */
+.shimmer { white-space: pre; }
+.shimmer[data-reduced] > span[aria-hidden] { color: var(--color-fg2) !important; }
+
+/* The next line shares the assistant reply's position, font, and line height. */
+.chat-thinking,
+.activity-step {
+  color: #8a8a8a;
+}
+:root[data-theme='light'] :is(.chat-thinking, .activity-step) {
+  color: #67676c;
+}
+.chat-thinking {
+  font-size: 15.5px;
+  line-height: 22.5px;
+}
+.activity-step {
+  gap: 8px;
+  font-size: 13.5px;
+  min-height: 22.5px;
+  line-height: 22.5px;
+}
+.activity-shimmer {
+  position: relative;
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  overflow: hidden;
+}
+.activity-label-content {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+.activity-sweep {
+  position: absolute;
+  inset: 0;
+  color: var(--color-fg);
+  pointer-events: none;
+  user-select: none;
+  /* The mask crosses the icon and text together. Only the light moves. */
+  mask-image: linear-gradient(to right, transparent 38%, #000 50%, transparent 62%);
+  mask-size: 300% 100%;
+  mask-repeat: no-repeat;
+  animation: helm-activity-sweep 2.4s ease-in-out infinite;
+}
+.activity-sweep [data-activity-copy]::before { content: attr(data-activity-copy); }
+@keyframes helm-activity-sweep {
+  0% { mask-position: 100% 0; }
+  60%, 100% { mask-position: 0 0; }
+}
+
+/* One activity slot, with the icon at the reply's leading edge. */
+.activity-line {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: 22.5px;
+  padding: 0;
+  font-size: 15.5px;
+  line-height: 22.5px;
+  color: #8a8a8a;
+  text-align: left;
+  white-space: nowrap;
+}
+:root[data-theme='light'] .activity-line { color: #67676c; }
+.activity-fold { pointer-events: none; }
+.activity-fold > .activity-layer { --hover-inset: 0 -6px; border-radius: 6px; pointer-events: auto; cursor: default; }
+.activity-fold:hover { color: var(--color-fg2); }
+:is(.activity-layer, .activity-outgoing) {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  max-width: 100%;
+}
+.activity-outgoing {
+  position: absolute;
+  inset: 0 auto 0 0;
+  pointer-events: none;
+  user-select: none;
+  animation: helm-activity-out 120ms ease-in-out both;
+}
+.activity-layer[data-phase='in'] { animation: helm-activity-in 120ms ease-in-out both; }
+.activity-line.activity-caption {
+  width: auto;
+  height: 20px;
+  min-width: 0;
+  font: inherit;
+  color: var(--color-fg2);
+}
+.activity-chevron { transition: transform 160ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+@keyframes helm-activity-out {
+  to { opacity: 0; }
+}
+@keyframes helm-activity-in {
+  from { opacity: 0; }
+}
+:root[data-motion='reduce'] .activity-layer { animation: none; }
+:root[data-motion='reduce'] .activity-outgoing { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  .activity-layer { animation: none; }
+  .activity-outgoing { display: none; }
+}
+
+:root[data-motion='reduce'] .activity-sweep { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  .activity-sweep { display: none; }
+}
+
+/* The step list opening: 0.22 s, 3px drop-in. */
+@keyframes helm-detail-enter {
+  from { opacity: 0; transform: translateY(-3px); }
+  to { opacity: 1; transform: none; }
+}
+.detail-enter { animation: helm-detail-enter 0.22s cubic-bezier(0.2, 0.8, 0.2, 1); }
+
+/* Label swap ("Considering alternatives..." -> "Thinking..."): the old label fades out (0.36 s), then the new one fades in (0.3 s). Never both at once. */
+@keyframes helm-label-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+@keyframes helm-label-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.label-out { animation: helm-label-out 0.36s cubic-bezier(0.4, 0, 1, 1) both; }
+.label-in { animation: helm-label-in 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) 0.38s both; }
+
+/* Code navigation's original 3 × 3 running mark. Only the dots' opacity changes. */
+.chat-running-glyph {
+  display: inline-grid;
+  grid-template-columns: repeat(3, 2.5px);
+  gap: 2.5px;
+  color: var(--way-accent, var(--color-action));
+}
+.chat-running-glyph > i {
+  width: 2.5px;
+  height: 2.5px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.55;
+  animation: helm-matrix 1.2s steps(6, jump-none) infinite;
+}
+@keyframes helm-matrix {
+  0%, 100% { opacity: 0.22; }
+  45% { opacity: 1; }
+  70% { opacity: 0.55; }
+}
+.chat-running-glyph > i:nth-child(1) { animation-delay: -0.1s; }
+.chat-running-glyph > i:nth-child(2) { animation-delay: -0.5s; }
+.chat-running-glyph > i:nth-child(3) { animation-delay: -0.9s; }
+.chat-running-glyph > i:nth-child(4) { animation-delay: -0.3s; }
+.chat-running-glyph > i:nth-child(5) { animation-delay: -0.7s; }
+.chat-running-glyph > i:nth-child(6) { animation-delay: -1.1s; }
+.chat-running-glyph > i:nth-child(7) { animation-delay: -0.6s; }
+.chat-running-glyph > i:nth-child(8) { animation-delay: -1s; }
+.chat-running-glyph > i:nth-child(9) { animation-delay: -0.2s; }
+:root[data-motion='reduce'] .chat-running-glyph > i { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  .chat-running-glyph > i { animation: none; }
+}
+
+/* The Dynamic Island's running glyph: a segmented ring turns once a second. In the chat a running step is a still circle. */
+@keyframes helm-ring-turn {
+  to { transform: rotate(360deg); }
+}
+.step-ring { animation: helm-ring-turn 1s linear infinite; transform-origin: center; }
+
+/* Still circle -> check: the blue check fades in (0.22 s). */
+@keyframes helm-check-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.check-in { animation: helm-check-in 0.22s cubic-bezier(0.2, 0.8, 0.2, 1) 0.06s both; }
+
+/* A new step row: fades in and drops 3px (0.2 s); opening a group staggers its rows 28 ms apart. */
+@keyframes helm-step-enter {
+  from { opacity: 0; transform: translateY(-3px); }
+  to { opacity: 1; transform: none; }
+}
+.step-enter { animation: helm-step-enter var(--control-motion) both; }
+
+/* Collapse and expand through grid rows so surrounding content moves with the list. */
+.disclosure {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition: grid-template-rows var(--quick-motion), opacity var(--quick-motion);
+}
+.disclosure[data-open='true'] { grid-template-rows: 1fr; opacity: 1; }
+@starting-style {
+  .disclosure[data-open='true'] { grid-template-rows: 0fr; opacity: 0; }
+}
+.disclosure-panel { transition: grid-template-rows 220ms var(--ease-out-quint), opacity 220ms var(--ease-out-quint); }
+:root[data-motion='reduce'] .disclosure-panel { transition: none; }
+@media (prefers-reduced-motion: reduce) { .disclosure-panel { transition: none; } }
+/* A card he answered, closing to its answer (components/ui/AnswerFold.tsx): it lies over what slides out from under it. */
+[data-answer-fold='closing'] { position: relative; z-index: 1; overflow: clip; }
+[data-answer-fold='closing'] > [data-answer-card] { position: absolute; inset: 0 0 auto; }
+[data-answer-fold='closing'] > [data-answer-line] { position: relative; }
+.disclosure-chevron { transition: transform var(--control-motion); }
+.disclosure-chevron[data-open='false'] { transform: rotate(-90deg); }
+.disclosure > * { min-height: 0; overflow: hidden; }
+
+.dot-rail-badge { transition: opacity var(--control-motion), background-color var(--control-motion); }
+.dot-rail-badge:not([data-dots-badge]) { opacity: 0; }
+
+.menu-motion {
+  opacity: 0;
+  transform: translateY(var(--pop-from, 0px)) scale(0.97);
+  transition: opacity var(--press-motion), transform var(--press-motion);
+}
+.menu-motion[data-state='open'] { opacity: 1; transform: none; transition-duration: 200ms; }
+@starting-style {
+  .menu-motion[data-state='open'] { opacity: 0; transform: translateY(var(--pop-from, 0px)) scale(0.97); }
+}
+
+/* Cards that arrive in a running turn (approvals, plans): rise 6px and fade. */
+@keyframes helm-card-enter {
+  from { opacity: 0; transform: translateY(6px) scale(0.99); }
+  to { opacity: 1; transform: none; }
+}
+.card-enter { animation: helm-card-enter var(--control-motion) both; }
+
+@keyframes helm-artifact-enter {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+.artifact-enter { animation: helm-artifact-enter 200ms ease-out both; }
+@media (prefers-reduced-motion: reduce) {
+  .artifact-enter { animation: none; }
+}
+:root[data-motion='reduce'] .artifact-enter { animation: none; }
+
+/* Plain fade (the reply action row under a finished answer, "Worked for"). */
+@keyframes helm-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.fade-in { animation: helm-fade-in 0.22s ease-out both; }
+/* The live line's funny word: a soft swap (reduced motion: a plain one). */
+.word-in { animation: helm-fade-in 0.3s ease-out both; }
+@media (prefers-reduced-motion: reduce) { .word-in { animation: none; } }
+[data-motion='reduce'] .word-in { animation: none; }
+
+/* The status capsule leaving when the turn ends. */
+@keyframes helm-fade-down-out {
+  from { opacity: 1; transform: none; }
+  to { opacity: 0; transform: translateY(4px); }
+}
+.fade-down-out { animation: helm-fade-down-out 0.18s cubic-bezier(0.4, 0, 1, 1) both; }
+
+/* Send <-> Stop: the icon swaps with a quick scale + fade (0.16 s). */
+@keyframes helm-icon-swap {
+  from { opacity: 0; transform: scale(0.5); }
+  to { opacity: 1; transform: none; }
+}
+.icon-swap { animation: helm-icon-swap 0.16s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+/* Incoming words only fade, never move. --wave: a word's turn in the wave (WordReveal.tsx). */
+@keyframes word-reveal { from { opacity: 0; } to { opacity: 1; } }
+@keyframes word-retire { from { opacity: 1; } to { opacity: 0; } }
+.word-reveal { animation: word-reveal 180ms ease var(--wave, 0ms) both; }
+.word-correction { position: relative; }
+.word-previous {
+  position: absolute;
+  inset: auto auto auto 0;
+  white-space: pre;
+  animation: word-retire 180ms ease both;
+  pointer-events: none;
+  user-select: none;
+}
+.dictation-input { color: transparent; caret-color: var(--color-fg); }
+.dictation-input:focus::selection { color: var(--color-fg); }
+:root[data-motion='reduce'] .word-previous { display: none; }
+:root[data-motion='reduce'] .word-reveal { animation-delay: 0s; }
+@media (prefers-reduced-motion: reduce) {
+  .word-previous { display: none; }
+  .word-reveal { animation-delay: 0s; }
+}
+
+/* Dictation: the smart text crossfades in over the instant text; cancelled words fade out. */
+@keyframes dictation-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes dictation-out { from { opacity: 1; } to { opacity: 0; } }
+.dictation-fade-in { animation: dictation-in 160ms linear both; }
+.dictation-fade-out { animation: dictation-out 160ms linear both; }
+
+/* The mic button while the user dictates: the same button, its icon fades into a few live bars (VoiceBars.tsx). */
+.mic-button { position: relative; }
+.mic-button > * { transition: opacity 180ms ease-in-out; }
+.mic-tint { position: absolute; inset: 0; border-radius: inherit; background: color-mix(in srgb, var(--color-action) 16%, transparent); opacity: 0; }
+.mic-glyph { position: relative; display: grid; place-items: center; }
+.mic-bars { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 2px; color: var(--mic-live); opacity: 0; }
+.mic-bars > i { width: 2px; height: 14px; background: currentColor; clip-path: inset(5.75px 0 round 1px); }
+.mic-button[data-live] > .mic-glyph { opacity: 0; }
+.mic-button[data-live] > :is(.mic-tint, .mic-bars) { opacity: 1; }
+.dots-composer .mic-button { border-radius: 14px; }
+.mic-cancel { visibility: hidden; opacity: 0; transition: opacity 180ms ease-in-out, visibility 180ms, color 120ms; }
+.mic-cancel[data-live] { visibility: visible; opacity: 1; }
+:root { --mic-live: color-mix(in srgb, var(--color-action) 60%, var(--color-fg)); }
+
+/* A new task row in the sidebar slides in. */
+@keyframes helm-row-in {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: none; }
+}
+.row-in { animation: helm-row-in var(--control-motion) both; }
+
+/* A friend arrives in a shared project: their avatar settles in once (0.22 s), never on first paint. */
+@keyframes helm-avatar-arrive {
+  0% { transform: translateY(3px) scale(0.55); opacity: 0; }
+  65% { transform: translateY(-1px) scale(1.07); opacity: 1; }
+  100% { transform: none; opacity: 1; }
+}
+.avatar-arrive { transform-origin: 50% 92%; animation: helm-avatar-arrive 0.22s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@media (prefers-reduced-motion: reduce) {
+  .avatar-arrive { animation: none; }
+}
+[data-motion='reduce'] .avatar-arrive { animation: none; }
+
+/* A side panel (Browser, Changes) opening: its content slides 12px in from the right as the panel widens (0.24 s). */
+@keyframes helm-panel-in {
+  from { opacity: 0; transform: translateX(12px); }
+  to { opacity: 1; transform: none; }
+}
+.panel-in { animation: helm-panel-in 0.24s cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+.artifact-card {
+  background: color-mix(in srgb, var(--color-raised) 85%, var(--color-app));
+  border: 1px solid var(--color-line2);
+  box-shadow: inset 0 1px color-mix(in srgb, var(--color-ink) 5%, transparent), 0 3px 8px #0000001a;
+}
+.artifact-card:focus-within {
+  background: color-mix(in srgb, var(--color-raised) 94%, var(--color-ink));
+  border-color: var(--color-line3);
+  box-shadow: inset 0 1px color-mix(in srgb, var(--color-ink) 8%, transparent), 0 5px 12px #00000028;
+}
+[data-file-icons='plain'] .artifact-icon { filter: grayscale(1); }
+.artifact-open {
+  color: var(--color-fg);
+  background: color-mix(in srgb, var(--color-ink) 10%, transparent);
+  box-shadow: inset 0 1px color-mix(in srgb, var(--color-ink) 8%, transparent);
+}
